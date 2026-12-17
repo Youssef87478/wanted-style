@@ -9507,9 +9507,9 @@ header.nav .cart-count{right:1px;top:1px}
 .nav-cta:hover::after{animation:wsShine .7s ease}
 .tile img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 @media(hover:hover){.tile:hover img{transform:scale(1.05)}}
-#wsTopBtn{position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:56;width:48px;height:48px;border-radius:50%;border:2px solid #111;background:#fff;color:#111;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s}
+#wsTopBtn{position:fixed;left:14px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:56;width:48px;height:48px;border-radius:50%;border:2px solid #111;background:#fff;color:#111;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s}
 #wsTopBtn.ws-show{opacity:1;pointer-events:auto;transform:none;animation:wsFloat 2.6s ease-in-out infinite}
-@media(min-width:721px){#wsTopBtn{bottom:22px;left:22px}}
+@media(min-width:721px){#wsTopBtn{bottom:86px;left:22px}}
 @media(prefers-reduced-motion:reduce){
   .nc-hero .nc-over,.nc-hero .nc-title,.nc-hero .nc-sub,.nc-hero .nc-cta,.coll-head,
   #v70Cats button.sel,.cart-count.ws-pop,#wsTopBtn.ws-show{animation:none!important}
@@ -9580,6 +9580,29 @@ if(!document.getElementById("wsTopBtn")){
     window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
   });
 }
+})();
+</script>
+<script id="v75-ads-js">
+/* v75 ads: ?produit=<slug> ouvre directement la fiche (landing pub par produit).
+   Les paramètres utm_* de la pub restent dans l'URL pour le suivi. */
+(function(){
+"use strict";
+var slug=null;
+try{slug=new URLSearchParams(location.search).get("produit")}catch(e){}
+if(!slug)return;
+slug=String(slug).replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+var tries=0,done=false;
+(function attempt(){
+  if(done)return;
+  var modal=document.getElementById("productModal");
+  if(modal&&modal.classList.contains("open")){done=true;return}
+  var card=document.querySelector('.card[data-slug="'+slug+'"]');
+  if(card){
+    var opener=card.querySelector("[data-open]");
+    if(opener){done=true;setTimeout(function(){opener.click()},350);return}
+  }
+  if(++tries<32)setTimeout(attempt,300);
+})();
 })();
 </script>
 </body>
