@@ -9265,5 +9265,38 @@ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilte
 setTimeout(sync,300);setTimeout(sync,1200);
 })();
 </script>
+<style id="v69-css">
+/* v69 — COMMANDER mobile: pointures visibles, boutons ne couvrent plus la fiche */
+@media(max-width:720px){
+  #productModal{width:calc(100% - 16px);max-height:calc(100dvh - 16px)}
+  #productModal .gal-main{aspect-ratio:auto;height:32dvh;min-height:210px}
+  #productModal .gal-note{display:none}
+  #productModal .gal-thumbs{padding:6px 10px}
+  #productModal .modal-body{padding:16px 16px 30px}
+  #productModal .modal-notes{padding:10px 12px;font-size:.92rem}
+  #productModal .order-options{position:static!important;padding:0!important;border-top:0!important}
+  #productModal #modalSizeWrap{scroll-margin-top:12px;background:#fafaf7;border:2px solid #111;border-radius:14px;padding:12px;margin-top:14px}
+  #productModal #modalSizeWrap .size-label{margin-top:0;font-size:1rem;font-weight:800}
+  #productModal .sizes{gap:8px}
+  #productModal .size{min-width:54px;min-height:54px;font-size:1.05rem;font-weight:800}
+}
+</style>
+<script id="v69-js">
+(function(){
+"use strict";
+/* Après COMMANDER sur une carte: amener les pointures à l'écran dans la fiche */
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest&&ev.target.closest("[data-buy]");
+  if(!b||b.disabled)return;
+  setTimeout(function(){
+    var modal=document.getElementById("productModal");
+    var wrap=document.getElementById("modalSizeWrap");
+    if(!modal||!modal.classList.contains("open")||!wrap||wrap.offsetParent===null)return;
+    if(window.innerWidth>720)return;
+    wrap.scrollIntoView({behavior:"smooth",block:"center"});
+  },420);
+},true);
+})();
+</script>
 </body>
 </html>
