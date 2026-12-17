@@ -9716,6 +9716,11 @@ document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.targe
 /* v74 smiyat pro bla codes (Youssef) - affichage seulement, IDs/commandes inchanges */
 (function(){
 var MAP=[
+[/Crocs Style Charms/g,"Crocs Classic Charms"],[/Crocs Style H-127-1/g,"Crocs Baya"],[/Crocs Style H-138/g,"Crocs Baya Platform"],
+[/Crocs Style H126/g,"Crocs Baya Band"],[/Crocs Style H111 charms/g,"Crocs Classic Charms"],[/Crocs Style H151 ourson/g,"Crocs Classic Charms Ourson"],
+[/Crocs Style Sport( 8915-8)?/g,"Crocs Echo Sport"],[/Crocs Style AB-77/g,"Crocs Bayaband"],[/Crocs Style homme 349-2/g,"Crocs Bayaband Homme"],
+[/Crocs Style à boucle/g,"Crocs Classic Buckle"],[/Crocs Style brodées/g,"Crocs Classic Crafted"],[/Crocs Style fourrure( AB-\d+)?/g,"Crocs Classic Lined"],
+[/Crocs Style ourson/g,"Crocs Classic Charms Ourson"],[/Crocs Style charms/g,"Crocs Classic Charms"],
 [/Crocs Charms/g,"Crocs Classic Charms"],[/Crocs H-127-1/g,"Crocs Baya"],[/Crocs H-138/g,"Crocs Baya Platform"],
 [/Crocs H126/g,"Crocs Baya Band"],[/Crocs H111 charms/g,"Crocs Classic Charms"],[/Crocs H151 ourson/g,"Crocs Classic Charms Ourson"],
 [/Crocs 60124 Sport/g,"Crocs Echo Sport"],[/Mules Sport 8915-8/g,"Crocs Echo Sport"],[/Crocs Style Sport 8915-8/g,"Crocs Echo Sport"],
@@ -9726,8 +9731,8 @@ var MAP=[
 [/Pantoufles homme/g,"Crocs Classic Lined Homme"],[/Chaussons homme/g,"Crocs Classic Lined Homme"],
 [/Pantoufles chat/g,"Pantoufles Chat Premium"],[/Baskets slip-on confort/g,"Baskets Slip-On Premium"],
 [/Bundle Crocs Charms/g,"Pack Crocs Classic Charms"],[/Bundle Crocs H-127-1/g,"Pack Crocs Baya"],[/Bundle Crocs Sport/g,"Pack Crocs Echo Sport"]];
-function clean(t){if(!/Crocs|Pantoufles|Chaussons|Bundle|Baskets/.test(t))return t;MAP.forEach(function(m){t=t.replace(m[0],m[1])});
-return t.replace(/\s+(AB-\d+|H-?\d+(-\d+)?|ML-\d+|\d{5}|2314)(?=\s|—|$)/g,"").replace(/\s{2,}/g," ")}
+function clean(t){if(!/Crocs|Pantoufles|Chaussons|Bundle|Baskets|Mules/.test(t))return t;MAP.forEach(function(m){t=t.replace(m[0],m[1])});
+return t.replace(/\s+(AB-\d+|H-?\d+(-\d+)?|ML-\d+|\d{5}|2314|349-2|8915-8)(?=\s|—|$)/g,"").replace(/\s{2,}/g," ")}
 function walk(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var v=clean(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
 root.querySelectorAll&&root.querySelectorAll("option,[alt],[title]").forEach(function(el){["alt","title"].forEach(function(a){if(el.getAttribute(a))el.setAttribute(a,clean(el.getAttribute(a)))})})}
 walk(document.body);
