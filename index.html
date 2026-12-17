@@ -9712,5 +9712,28 @@ var t;window.wsToast=function(msg){toast.textContent=msg;toast.classList.add("ws
 document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button");if(!b)return;var txt=(b.textContent||"").trim().toUpperCase();if(txt.indexOf("AJOUTER")>-1)wsToast("Ajouté au panier ✓")});
 })();
 </script>
+<script id="v74-js">
+/* v74 smiyat pro bla codes (Youssef) - affichage seulement, IDs/commandes inchanges */
+(function(){
+var MAP=[
+[/Crocs Charms/g,"Crocs Classic Charms"],[/Crocs H-127-1/g,"Crocs Baya"],[/Crocs H-138/g,"Crocs Baya Platform"],
+[/Crocs H126/g,"Crocs Baya Band"],[/Crocs H111 charms/g,"Crocs Classic Charms"],[/Crocs H151 ourson/g,"Crocs Classic Charms Ourson"],
+[/Crocs 60124 Sport/g,"Crocs Echo Sport"],[/Mules Sport 8915-8/g,"Crocs Echo Sport"],[/Crocs Style Sport 8915-8/g,"Crocs Echo Sport"],
+[/Crocs AB-77/g,"Crocs Bayaband"],[/Crocs homme 349-2/g,"Crocs Bayaband Homme"],[/Crocs à boucle/g,"Crocs Classic Buckle"],
+[/Crocs brodées/g,"Crocs Classic Crafted"],[/Crocs fourrure AB-\d+/g,"Crocs Classic Lined"],
+[/Pantoufles enfants fourrure/g,"Crocs Kids Lined"],[/Pantoufles fourrure plateforme 2314/g,"Crocs Platform Lined"],
+[/Pantoufles fourrure/g,"Crocs Classic Lined"],[/Pantoufles confort 24114/g,"Crocs Comfort Lined"],
+[/Pantoufles homme/g,"Crocs Classic Lined Homme"],[/Chaussons homme/g,"Crocs Classic Lined Homme"],
+[/Pantoufles chat/g,"Pantoufles Chat Premium"],[/Baskets slip-on confort/g,"Baskets Slip-On Premium"],
+[/Bundle Crocs Charms/g,"Pack Crocs Classic Charms"],[/Bundle Crocs H-127-1/g,"Pack Crocs Baya"],[/Bundle Crocs Sport/g,"Pack Crocs Echo Sport"]];
+function clean(t){if(!/Crocs|Pantoufles|Chaussons|Bundle|Baskets/.test(t))return t;MAP.forEach(function(m){t=t.replace(m[0],m[1])});
+return t.replace(/\s+(AB-\d+|H-?\d+(-\d+)?|ML-\d+|\d{5}|2314)(?=\s|—|$)/g,"").replace(/\s{2,}/g," ")}
+function walk(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var v=clean(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+root.querySelectorAll&&root.querySelectorAll("option,[alt],[title]").forEach(function(el){["alt","title"].forEach(function(a){if(el.getAttribute(a))el.setAttribute(a,clean(el.getAttribute(a)))})})}
+walk(document.body);
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)walk(n);else if(n.nodeType===3)n.nodeValue=clean(n.nodeValue)})})}).observe(document.body,{childList:true,subtree:true});
+document.title=clean(document.title);
+})();
+</script>
 </body>
 </html>
