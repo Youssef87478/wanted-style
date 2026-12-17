@@ -9661,5 +9661,28 @@ if(!document.getElementById("wsLandingFoot")){
 window.scrollTo(0,0);
 })();
 </script>
+<style id="v77-landing-fix-css">
+/* v77 landing: boutons commande jamais par-dessus pointures */
+html.ws-landing .order-options{position:static!important}
+html.ws-landing .modal-body{padding-bottom:24px!important}
+</style>
+<script id="v77-landing-fix-js">
+/* v77 landing: après fermeture du formulaire, le produit réapparaît (pas de page vide) */
+(function(){
+"use strict";
+if(!document.documentElement.classList.contains("ws-landing"))return;
+var modal=document.getElementById("productModal");
+if(!modal)return;
+var opened=false;
+new MutationObserver(function(){
+  if(modal.classList.contains("open")){opened=true;return}
+  if(opened){
+    setTimeout(function(){
+      if(!modal.classList.contains("open"))modal.classList.add("open");
+    },250);
+  }
+}).observe(modal,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
 </body>
 </html>
