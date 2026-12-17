@@ -9425,5 +9425,63 @@ setTimeout(syncFromDom,1600);
 #trustBar{display:none!important}
 .coll-head{margin-bottom:14px!important}
 </style>
+<style id="v73-header-css">
+/* v73 header: jamais de lien coupé — liens redondants retirés du header
+   (Catalogue / Nouvelle Collection / Comment commander restent dans la page),
+   menu hamburger sous 1100px avec tous les liens restants. */
+header.nav .wrap{width:min(1440px,100% - 32px)}
+header.nav .nav-in{gap:14px!important;min-width:0}
+header.nav .nav-links{flex:1 1 auto;min-width:0;overflow:visible!important;justify-content:center;gap:0!important}
+header.nav .nav-links a{padding:10px 8px!important;font-size:.78rem!important;letter-spacing:.04em!important;white-space:nowrap}
+header.nav .nav-links a[data-tile="all"],
+header.nav .nav-links a[data-tile="nouvelle-collection"],
+header.nav .nav-links #navHow{display:none!important}
+header.nav .nav-icons{flex:none;gap:2px!important}
+header.nav .cart-count{right:1px;top:1px}
+#wsMenuBtn{display:none;width:44px;height:44px;min-width:44px;border:0;background:transparent;border-radius:50%;cursor:pointer;place-content:center}
+#wsMenuBtn svg{width:23px;height:23px;stroke:#111;fill:none;stroke-width:2;stroke-linecap:round}
+@media(max-width:1500px){header.nav .acc-label{display:none!important}}
+@media(max-width:1100px){
+  #wsMenuBtn{display:grid}
+  header.nav .nav-links{display:none!important}
+  header.nav .nav-links.ws-open{display:flex!important;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;border-bottom:2px solid #111;box-shadow:0 18px 40px rgba(0,0,0,.16);padding:8px 16px 14px;z-index:70}
+  header.nav .nav-links.ws-open a{display:block;padding:13px 6px!important;font-size:.95rem!important;border-bottom:1px solid #eee}
+  header.nav .nav-links.ws-open a[data-tile="all"],
+  header.nav .nav-links.ws-open #navHow{display:block!important}
+  header.nav .nav-links.ws-open a[data-tile="nouvelle-collection"]{display:none!important}
+  header.nav .nav-cta{margin-left:auto}
+}
+@media(max-width:640px){
+  header.nav .wrap{width:calc(100% - 20px)}
+  header.nav .brand .bsub{display:none}
+  header.nav .nav-cta{padding:9px 11px!important;font-size:.7rem!important}
+}
+</style>
+<script id="v73-header-js">
+(function(){
+  var nav=document.querySelector("header.nav .nav-links");
+  var icons=document.querySelector("header.nav .nav-icons");
+  if(!nav||!icons||document.getElementById("wsMenuBtn"))return;
+  var btn=document.createElement("button");
+  btn.type="button";btn.id="wsMenuBtn";
+  btn.setAttribute("aria-label","Menu");
+  btn.setAttribute("aria-expanded","false");
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  icons.insertBefore(btn,icons.firstChild);
+  btn.addEventListener("click",function(){
+    var open=nav.classList.toggle("ws-open");
+    btn.setAttribute("aria-expanded",open?"true":"false");
+  });
+  nav.addEventListener("click",function(ev){
+    if(ev.target.closest&&ev.target.closest("a")){
+      nav.classList.remove("ws-open");
+      btn.setAttribute("aria-expanded","false");
+    }
+  });
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape"){nav.classList.remove("ws-open");btn.setAttribute("aria-expanded","false");}
+  });
+})();
+</script>
 </body>
 </html>
