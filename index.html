@@ -9800,8 +9800,8 @@ if(ms){
 var thumbs=document.querySelectorAll("#galThumbs button");
 var active=0;
 thumbs.forEach(function(b,i){if(b.classList.contains("active")){active=i;}});
-if(active===0){setImg(modalImg,ms);}
-if(thumbs.length){setImg(thumbs[0].querySelector("img"),ms);}
+if(active===0&&(modalImg.getAttribute("src")||"").indexOf("assets/views-hd/")!==0){setImg(modalImg,ms);}
+if(thumbs.length){var t0=thumbs[0].querySelector("img");if(t0&&(t0.getAttribute("src")||"").indexOf("assets/views-hd/")!==0){setImg(t0,ms);}}
 }
 }
 }
@@ -9812,5 +9812,39 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["src","data-name"]});
 })();
 </script>
+
+<!-- v82 views HD: 5-view product sheet galleries, 1600x1600, display only. -->
+<script>
+(function(){
+"use strict";
+var LABELS=["Vue principale","Profil","Arri\u00e8re","Dessus","D\u00e9tail"];
+var VIEWS={
+"Crocs Echo Sport \u2014 Beige":["assets/views-hd/echo-sport-beige/01-main-3-4.jpg","assets/views-hd/echo-sport-beige/02-side-profile.jpg","assets/views-hd/echo-sport-beige/03-back-heel.jpg","assets/views-hd/echo-sport-beige/04-top-view.jpg","assets/views-hd/echo-sport-beige/05-close-up-detail.jpg"],
+"Crocs Baya \u2014 Noir":["assets/views-hd/crocs-baya-noir/01-main.jpg","assets/views-hd/crocs-baya-noir/02-side.jpg","assets/views-hd/crocs-baya-noir/03-back.jpg","assets/views-hd/crocs-baya-noir/04-top.jpg","assets/views-hd/crocs-baya-noir/05-detail.jpg"],
+"Crocs Classic Charms \u2014 Noir":["assets/views-hd/crocs-classic-charms-noir/01-main.jpg","assets/views-hd/crocs-classic-charms-noir/02-side.jpg","assets/views-hd/crocs-classic-charms-noir/03-back.jpg","assets/views-hd/crocs-classic-charms-noir/04-top.jpg","assets/views-hd/crocs-classic-charms-noir/05-detail.jpg"]
+};
+var ALIAS={
+"Echo Sport \u2014 Beige":"Crocs Echo Sport \u2014 Beige",
+"Crocs Echo Sport 8915-8 \u2014 Beige":"Crocs Echo Sport \u2014 Beige",
+"Crocs Style Sport 8915-8 \u2014 Beige":"Crocs Echo Sport \u2014 Beige",
+"Crocs H-127-1 \u2014 Noir":"Crocs Baya \u2014 Noir",
+"Crocs Style H-127-1 \u2014 Noir":"Crocs Baya \u2014 Noir",
+"Crocs Charms \u2014 Noir":"Crocs Classic Charms \u2014 Noir",
+"Crocs H111 charms \u2014 Noir":"Crocs Classic Charms \u2014 Noir",
+"Crocs Style H111 charms \u2014 Noir":"Crocs Classic Charms \u2014 Noir"
+};
+function norm(s){return String(s||"").replace(/\s+/g," ").trim();}
+function viewsFor(name){var n=norm(name);return VIEWS[n]||VIEWS[ALIAS[n]]||null;}
+if(typeof galleryFor==="function"){
+  var origGalleryFor=galleryFor;
+  galleryFor=function(prod){
+    var views=viewsFor(prod&&prod.name);
+    if(views){return views.map(function(src,i){return {src:src,label:LABELS[i]||("Photo "+(i+1))};});}
+    return origGalleryFor(prod);
+  };
+}
+})();
+</script>
+
 </body>
 </html>
