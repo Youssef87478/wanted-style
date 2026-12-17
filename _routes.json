@@ -1,0 +1,1 @@
+{"version": 1, "include": ["/api/*", "/admin", "/admin/*", "/admin.html", "/robots.txt", "/sitemap.xml", "/og-image.jpg", "/", "/index.html"], "exclude": []}
