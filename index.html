@@ -2395,6 +2395,8 @@ function ensureNouvelleCollection(){ v15Normalize();
       if(!ex){ PRODUCTS.unshift(cloneData(np)); }
       else { ex.cat = "enfants"; ex.audience = "enfants"; if(!ex.imgCustom){ ex.img = np.img; } }
     });
+    /* v92 : Crocs Mind Sport (nouveau) en t\u00eate du catalogue, Cr\u00e8me en premier. */
+    ["mind-sport-rouge-rose","mind-sport-noir","mind-sport-gris","mind-sport-blanc-bleu","mind-sport-creme"].forEach(function(mid){ var mi=PRODUCTS.findIndex(function(p){ return p.id===mid; }); if(mi>0){ var mp=PRODUCTS.splice(mi,1)[0]; mp.tag="NOUVEAU"; PRODUCTS.unshift(mp); } });
     /* v34 : photos studio nettes 1080x1350 (fond clair, produit en plein cadre).
        On force la nouvelle photo sauf si le vendeur a mis la sienne (imgCustom). */
     var v34Defaults = {};
