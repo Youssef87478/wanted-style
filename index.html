@@ -1247,6 +1247,36 @@ button,a{touch-action:manipulation}
 #productModal .order-options{position:sticky;bottom:0;z-index:5;background:#fff;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:18px;border-top:1px solid #e6e6e6}
 .card.v63-highlight{outline:3px solid #d92d20;outline-offset:3px}
 </style>
+<script id="v76-landing-early">
+/* landing pub: ?produit=<slug> = page produit seule, sans le reste du site */
+try{if(new URLSearchParams(location.search).get("produit"))document.documentElement.classList.add("ws-landing")}catch(e){}
+</script>
+<style id="v76-landing-css">
+html.ws-landing body{background:#fff}
+html.ws-landing .topbar,html.ws-landing header.nav,html.ws-landing main,html.ws-landing footer,
+html.ws-landing #wsStickyWA,html.ws-landing .ws-ai-fab,html.ws-landing .ws-ai-box,
+html.ws-landing #wsTopBtn,html.ws-landing #wsStickyCats,html.ws-landing .sticky-bar{display:none!important}
+html.ws-landing #overlay{display:none!important}
+html.ws-landing #productModal{position:static!important;transform:none!important;width:min(1100px,100% - 32px);max-height:none;margin:0 auto;opacity:1;visibility:visible;pointer-events:auto;box-shadow:none;border-radius:0;overflow:visible}
+html.ws-landing #productModal.open{display:block;animation:wsFadeUp .55s ease both}
+html.ws-landing #modalClose{display:none!important}
+html.ws-landing .modal-grid{gap:34px}
+html.ws-landing #modalTitle{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.12}
+html.ws-landing #modalPrice{font-size:1.9rem;font-weight:800}
+#wsLandingBar{display:none}
+html.ws-landing #wsLandingBar{display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(1100px,100% - 32px);margin:0 auto;padding:16px 0 6px}
+#wsLandingBar .ws-lb-brand{font-weight:900;letter-spacing:.1em;font-size:1.05rem;color:#111;text-decoration:none}
+#wsLandingBar .ws-lb-trust{font-size:.85rem;font-weight:700;color:#444;text-align:right}
+#wsLandingFoot{display:none}
+html.ws-landing #wsLandingFoot{display:block;width:min(1100px,100% - 32px);margin:8px auto 0;padding:18px 0 44px;text-align:center}
+#wsLandingFoot .ws-lf-trust{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:18px}
+#wsLandingFoot .ws-lf-trust span{border:1px solid #e5e5e5;border-radius:999px;padding:9px 16px;font-size:.88rem;font-weight:700;background:#fafafa}
+#wsLandingFoot a{display:inline-flex;align-items:center;min-height:48px;padding:12px 24px;border:2px solid #111;border-radius:999px;color:#111;font-weight:800;text-decoration:none}
+@media(max-width:720px){
+  html.ws-landing #productModal{width:calc(100% - 24px)}
+  #wsLandingBar .ws-lb-trust{display:none}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#produits">Aller au catalogue</a>
@@ -9597,12 +9627,38 @@ var tries=0,done=false;
   var modal=document.getElementById("productModal");
   if(modal&&modal.classList.contains("open")){done=true;return}
   var card=document.querySelector('.card[data-slug="'+slug+'"]');
+  if(!card){
+    var bare=slug.replace(/-style(?=-|$)/g,"");
+    var cards=document.querySelectorAll(".card[data-slug]");
+    for(var i=0;i<cards.length;i++){
+      if(cards[i].getAttribute("data-slug").replace(/-style(?=-|$)/g,"")===bare){card=cards[i];break}
+    }
+  }
   if(card){
     var opener=card.querySelector("[data-open]");
     if(opener){done=true;setTimeout(function(){opener.click()},350);return}
   }
   if(++tries<32)setTimeout(attempt,300);
 })();
+})();
+</script>
+<script id="v76-landing-js">
+(function(){
+"use strict";
+if(!document.documentElement.classList.contains("ws-landing"))return;
+var modal=document.getElementById("productModal");
+if(!modal)return;
+if(!document.getElementById("wsLandingBar")){
+  var bar=document.createElement("div");bar.id="wsLandingBar";
+  bar.innerHTML='<a class="ws-lb-brand" href="/">WANTED STYLE</a><span class="ws-lb-trust">Livraison offerte à Laâyoune • Paiement à la livraison</span>';
+  modal.parentNode.insertBefore(bar,modal);
+}
+if(!document.getElementById("wsLandingFoot")){
+  var foot=document.createElement("div");foot.id="wsLandingFoot";
+  foot.innerHTML='<div class="ws-lf-trust"><span>Livraison offerte à Laâyoune</span><span>Paiement à la livraison</span><span>Échange de pointure sous 24h selon stock</span></div><a href="/">Voir tout le catalogue</a>';
+  modal.parentNode.insertBefore(foot,modal.nextSibling);
+}
+window.scrollTo(0,0);
 })();
 </script>
 </body>
