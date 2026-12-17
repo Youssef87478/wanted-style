@@ -9483,5 +9483,104 @@ header.nav .cart-count{right:1px;top:1px}
   });
 })();
 </script>
+<style id="v74-anim-css">
+/* v74 animations: douces, rapides, sans librairie. Respecte reduced-motion. */
+@keyframes wsFadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes wsPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes wsShine{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(240%) skewX(-18deg)}}
+@keyframes wsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.nc-hero .nc-over{animation:wsFadeUp .6s ease both}
+.nc-hero .nc-title{animation:wsFadeUp .7s .08s ease both}
+.nc-hero .nc-sub{animation:wsFadeUp .7s .16s ease both}
+.nc-hero .nc-cta{animation:wsFadeUp .7s .24s ease both}
+.coll-head{animation:wsFadeUp .7s ease both}
+.ws-card-in{opacity:0;transform:translateY(24px)}
+.ws-card-in.ws-in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.card{transition:transform .3s ease,box-shadow .3s ease}
+@media(hover:hover){.card:hover{transform:translateY(-5px);box-shadow:0 16px 36px rgba(0,0,0,.10)}}
+.btn,.nav-cta,.chip,#v70Cats button{transition:transform .15s ease,background .2s,color .2s,border-color .2s}
+.btn:active,.nav-cta:active,.chip:active,#v70Cats button:active{transform:scale(.96)}
+#v70Cats button.sel{animation:wsPop .3s ease}
+.cart-count.ws-pop{animation:wsPop .35s ease}
+.nav-cta{position:relative;overflow:hidden}
+.nav-cta::after{content:"";position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none}
+.nav-cta:hover::after{animation:wsShine .7s ease}
+.tile img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover){.tile:hover img{transform:scale(1.05)}}
+#wsTopBtn{position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:56;width:48px;height:48px;border-radius:50%;border:2px solid #111;background:#fff;color:#111;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s}
+#wsTopBtn.ws-show{opacity:1;pointer-events:auto;transform:none;animation:wsFloat 2.6s ease-in-out infinite}
+@media(min-width:721px){#wsTopBtn{bottom:22px;left:22px}}
+@media(prefers-reduced-motion:reduce){
+  .nc-hero .nc-over,.nc-hero .nc-title,.nc-hero .nc-sub,.nc-hero .nc-cta,.coll-head,
+  #v70Cats button.sel,.cart-count.ws-pop,#wsTopBtn.ws-show{animation:none!important}
+  .ws-card-in{opacity:1!important;transform:none!important}
+  .card,.tile img{transition:none!important}
+}
+</style>
+<script id="v74-anim-js">
+(function(){
+"use strict";
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* cartes produits: apparition en cascade au scroll */
+if(!reduced&&"IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        var el=en.target;
+        var sibs=Array.prototype.slice.call(el.parentNode?el.parentNode.children:[]);
+        el.style.transitionDelay=Math.min(sibs.indexOf(el)%8,7)*45+"ms";
+        el.classList.add("ws-in");
+        io.unobserve(el);
+      }
+    });
+  },{rootMargin:"0px 0px -6% 0px",threshold:.08});
+  function watch(root){
+    (root||document).querySelectorAll(".card:not(.ws-card-in)").forEach(function(c){
+      c.classList.add("ws-card-in");io.observe(c);
+    });
+  }
+  watch(document);
+  var grid=document.getElementById("catGrid");
+  if(grid&&"MutationObserver" in window){
+    new MutationObserver(function(){watch(grid)}).observe(grid,{childList:true,subtree:true});
+  }
+  setTimeout(function(){
+    document.querySelectorAll(".ws-card-in:not(.ws-in)").forEach(function(c){
+      var r=c.getBoundingClientRect();
+      if(r.top<window.innerHeight)c.classList.add("ws-in");
+    });
+  },1600);
+}
+/* badge panier: petit pop quand le nombre change */
+var badge=document.getElementById("cartCount");
+if(badge&&"MutationObserver" in window&&!reduced){
+  var last=badge.textContent;
+  new MutationObserver(function(){
+    if(badge.textContent!==last){
+      last=badge.textContent;
+      badge.classList.remove("ws-pop");void badge.offsetWidth;badge.classList.add("ws-pop");
+    }
+  }).observe(badge,{childList:true,characterData:true,subtree:true});
+}
+/* bouton retour en haut */
+if(!document.getElementById("wsTopBtn")){
+  var b=document.createElement("button");
+  b.type="button";b.id="wsTopBtn";b.textContent="↑";
+  b.setAttribute("aria-label","Retour en haut");
+  document.body.appendChild(b);
+  var ticking=false;
+  window.addEventListener("scroll",function(){
+    if(ticking)return;ticking=true;
+    requestAnimationFrame(function(){
+      b.classList.toggle("ws-show",window.pageYOffset>700);
+      ticking=false;
+    });
+  },{passive:true});
+  b.addEventListener("click",function(){
+    window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+  });
+}
+})();
+</script>
 </body>
 </html>
