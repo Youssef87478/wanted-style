@@ -11467,5 +11467,41 @@ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilte
 setTimeout(sync,300);setTimeout(sync,1200);
 })();
 </script>
+<style id="v76-dash-css">
+.dash{background:#f5f5f2!important}.dash-head{background:#111!important;padding:14px 0!important}
+.dash-tab{min-height:48px!important;border-radius:14px!important;font-size:.95rem!important}
+.dash-tab.sel{background:#111!important;color:#fff!important}
+.dash-stat,.dash-card,.dash-row{border:0!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.dash-stat b{font-size:2rem!important}.dash-row img{width:72px!important;height:72px!important;border-radius:14px!important}
+.dash input,.dash select,.dash textarea{min-height:50px!important;border-radius:13px!important;font-size:1rem!important;padding:12px 14px!important}
+.status-nouvelle{background:#fff1f0!important;color:#b42318!important}.status-confirmee{background:#fffaeb!important;color:#b54708!important}
+.status-expediee{background:#eff8ff!important;color:#175cd3!important}.status-livree{background:#ecfdf3!important;color:#027a48!important}
+#wsBottom{display:none}
+@media(max-width:860px){
+.dash-tabs{display:none!important}.dash-menu-btn{display:none!important}
+.dash-main{padding-bottom:110px!important}.dash-stats{grid-template-columns:1fr 1fr!important}.dash-grid{grid-template-columns:1fr!important}
+#wsBottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#111;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));gap:6px}
+#wsBottom button{background:transparent;color:#fff;border:0;border-radius:14px;padding:12px 2px;font-weight:800;font-size:.82rem;min-height:56px}
+#wsBottom button.sel{background:#fff;color:#111}#wsBottom button.plus{background:#d92d20;color:#fff}
+#wsPlus{display:none;position:fixed;left:12px;right:12px;bottom:92px;z-index:10000;background:#fff;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:12px}
+#wsPlus.open{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#wsPlus button{min-height:52px;border:1px solid #e5e5e5;background:#fff;border-radius:14px;font-weight:800;font-size:.95rem}
+}
+</style>
+<script id="v76-dash-js">
+(function(){
+var names={overview:"Accueil",orders:"Commandes",products:"Produits",edit:"+ Produit",sizes:"Pointures",clients:"Clients",promo:"Promo",content:"Contenu",site:"Site",ai:"Assistant AI",publish:"Publier",login:"Sécurité"};
+document.querySelectorAll(".dash-tab[data-dtab]").forEach(function(b){var k=b.getAttribute("data-dtab");if(names[k]){var badge=b.querySelector(".tab-badge");b.textContent=names[k];if(badge)b.appendChild(badge)}});
+function go(k){var b=document.querySelector('.dash-tab[data-dtab="'+k+'"]');if(b)b.click()}
+var dash=document.getElementById("dashboard")||document.body;
+var bar=document.createElement("nav");bar.id="wsBottom";
+[["Accueil","overview"],["Commandes","orders"],["Produits","products"],["+ Produit","edit"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[0];if(x[1]==="edit")b.className="plus";b.onclick=function(){go(x[1]);bar.querySelectorAll("button").forEach(function(y){y.classList.remove("sel")});b.classList.add("sel")};bar.appendChild(b)});
+var plus=document.createElement("div");plus.id="wsPlus";
+[["Pointures","sizes"],["Clients","clients"],["Promo","promo"],["Contenu","content"],["Site","site"],["Assistant AI","ai"],["Publier","publish"],["Sécurité","login"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[0];b.onclick=function(){plus.classList.remove("open");go(x[1])};plus.appendChild(b)});
+var pb=document.createElement("button");pb.type="button";pb.textContent="Plus";pb.onclick=function(){plus.classList.toggle("open")};bar.appendChild(pb);
+dash.appendChild(plus);dash.appendChild(bar);
+})();
+</script>
+
 </body>
 </html>
