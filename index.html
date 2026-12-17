@@ -9356,8 +9356,12 @@ function apply(key,label){
   var reset=$("resetFilters");if(reset)reset.click();
   var fallback=false;
   if(key==="femme"||key==="homme"||key==="enfants"){
-    var aud=document.querySelector('#audienceChips [data-audience-filter="'+key+'"]');
-    if(aud)aud.click();
+    /* v72: #audienceChips est vide (renderCategoryFilters jamais appelé),
+       donc Homme/Femme/Enfants ne filtraient rien. Fallback: boutons
+       statiques .cat-quick [data-audience] (handler goToAudience). */
+    var aud=document.querySelector('#audienceChips [data-audience-filter="'+key+'"]')
+      ||document.querySelector('.cat-quick [data-audience="'+key+'"]');
+    if(aud){aud.click();fallback=true}
   }else if(CATID[key]){
     var cat=document.querySelector('#fCatList [data-cat="'+CATID[key]+'"]');
     if(cat){cat.click()}
@@ -9374,7 +9378,7 @@ function apply(key,label){
   scrollToProducts();
   requestAnimationFrame(scrollToProducts);
   setTimeout(scrollToProducts,90);
-  if(fallback)setTimeout(scrollToProducts,560);
+  if(fallback){setTimeout(scrollToProducts,560);setTimeout(scrollToProducts,820)}
 }
 bar.addEventListener("click",function(ev){
   var b=ev.target.closest&&ev.target.closest("button[data-v70cat]");
@@ -9383,16 +9387,23 @@ bar.addEventListener("click",function(ev){
 });
 /* synchro du bouton actif quand on filtre ailleurs (menu, footer, lien ?categorie=) */
 function syncFromDom(){
-  var aud=document.querySelector("#audienceChips .sel");
+  /* v72: lire aussi les boutons statiques (audienceChips/fCatList vides),
+     sinon le bouton actif retombait toujours sur « Tout ». */
+  var aud=document.querySelector("#audienceChips .sel")||document.querySelector("[data-audience].sel");
   var cat=document.querySelector("#fCatList .sel");
   var catId=cat?cat.getAttribute("data-cat"):"all";
-  var audId=aud?aud.getAttribute("data-audience-filter"):"all";
+  var audId=aud?(aud.getAttribute("data-audience-filter")||aud.getAttribute("data-audience")):"all";
   var key="tout";
-  if(catId&&catId!=="all"){
+  if(audId&&audId!=="all"){
+    key=audId;
+  }else if(catId&&catId!=="all"){
     for(var k in CATID){if(CATID[k]===catId)key=k}
     if(catId==="enfants")key="enfants";
-  }else if(audId&&audId!=="all"){
-    key=audId;
+  }else{
+    var tile=document.querySelector(".tile.sel[data-tile]");
+    var tileId=tile?tile.getAttribute("data-tile"):"all";
+    for(var k2 in CATID){if(CATID[k2]===tileId)key=k2}
+    if(tileId==="enfants")key="enfants";
   }
   setSel(key);
 }
