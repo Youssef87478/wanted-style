@@ -9779,7 +9779,7 @@ var LOT5={
 "Crocs Style brod\u00e9es \u2014 Camel":"assets/lot5/crocs-classic-crafted-camel.jpg"
 };
 function norm(s){return String(s||"").replace(/\s+/g," ").trim();}
-function srcFor(name){return LOT5[norm(name)]||"";}
+function srcFor(name){var n=norm(name);return LOT5[n]||LOT5[n.replace("Crocs Style ","Crocs ")]||LOT5[n.replace("Crocs Style Sport 8915-8","Crocs Echo Sport 8915-8")]||"";}
 function applyList(list){if(Array.isArray(list)){list.forEach(function(p){var s=srcFor(p&&p.name);if(s){p.img=s;}});}}
 function applyProducts(){try{if(typeof PRODUCTS!=="undefined"){applyList(PRODUCTS);}}catch(e){}try{if(typeof DEFAULT_PRODUCTS!=="undefined"){applyList(DEFAULT_PRODUCTS);}}catch(e){}}
 function setImg(img,s){if(img&&s&&img.getAttribute("src")!==s){img.removeAttribute("srcset");img.setAttribute("src",s);}}
@@ -9789,6 +9789,7 @@ document.querySelectorAll(".card").forEach(function(card){
 var s=srcFor(card.getAttribute("data-name"));
 var imgs=card.querySelectorAll("img");
 if(!s&&imgs.length){s=srcFor(imgs[0].getAttribute("alt"));}
+if(!s){var h=card.querySelector("h3");var cols=[];card.querySelectorAll("button").forEach(function(b){var a=b.getAttribute("aria-label")||"";if(a.indexOf("Couleur ")===0){var c=a.slice(8).trim();if(cols.indexOf(c)<0){cols.push(c);}}});if(h&&cols.length){s=srcFor(h.textContent+" \u2014 "+cols.join(" / "));}}
 if(s&&imgs.length){setImg(imgs[0],s);}
 });
 var title=document.getElementById("modalTitle");
