@@ -9847,5 +9847,78 @@ if(typeof galleryFor==="function"){
 })();
 </script>
 
+
+<!-- v83 views HD DOM: 5 clickable sheet thumbnails. -->
+<script>
+(function(){
+"use strict";
+var LABELS=["Vue principale","Profil","Arri\u00e8re","Dessus","D\u00e9tail"];
+var VIEWS={
+"Crocs Echo Sport \u2014 Beige":["assets/views-hd/echo-sport-beige/01-main-3-4.jpg","assets/views-hd/echo-sport-beige/02-side-profile.jpg","assets/views-hd/echo-sport-beige/03-back-heel.jpg","assets/views-hd/echo-sport-beige/04-top-view.jpg","assets/views-hd/echo-sport-beige/05-close-up-detail.jpg"],
+"Crocs Baya \u2014 Noir":["assets/views-hd/crocs-baya-noir/01-main.jpg","assets/views-hd/crocs-baya-noir/02-side.jpg","assets/views-hd/crocs-baya-noir/03-back.jpg","assets/views-hd/crocs-baya-noir/04-top.jpg","assets/views-hd/crocs-baya-noir/05-detail.jpg"],
+"Crocs Classic Charms \u2014 Noir":["assets/views-hd/crocs-classic-charms-noir/01-main.jpg","assets/views-hd/crocs-classic-charms-noir/02-side.jpg","assets/views-hd/crocs-classic-charms-noir/03-back.jpg","assets/views-hd/crocs-classic-charms-noir/04-top.jpg","assets/views-hd/crocs-classic-charms-noir/05-detail.jpg"]
+};
+function norm(s){return String(s||"").replace(/\s+/g," ").trim();}
+var curTitle="",curIndex=0,applying=false;
+function el(id){return document.getElementById(id);}
+function show(i){
+  var views=VIEWS[curTitle];if(!views){return;}
+  curIndex=((i%views.length)+views.length)%views.length;
+  applying=true;
+  var img=el("modalImg");if(img){img.removeAttribute("srcset");img.setAttribute("src",views[curIndex]);img.style.transform="";img.style.transformOrigin="";}
+  var lb=el("lbImg");if(lb){lb.setAttribute("src",views[curIndex]);lb.style.transform="";}
+  var cap=el("galCap");if(cap){cap.textContent=(curIndex+1)+" / "+views.length+" \u2014 "+LABELS[curIndex];}
+  var thumbs=document.querySelectorAll("#galThumbs .gal-thumb");
+  thumbs.forEach(function(b,j){b.classList.toggle("sel",j===curIndex);b.classList.toggle("active",j===curIndex);});
+  ["galPrev","galNext"].forEach(function(id){var b=el(id);if(b){b.style.display="";}});
+  applying=false;
+}
+function applyGallery(){
+  if(applying){return;}
+  var titleEl=el("modalTitle"),thumbsEl=el("galThumbs"),img=el("modalImg");
+  if(!titleEl||!thumbsEl||!img){return;}
+  var title=norm(titleEl.textContent);
+  var views=VIEWS[title];
+  if(!views){curTitle="";return;}
+  var first=thumbsEl.querySelector(".gal-thumb img");
+  var built=thumbsEl.getAttribute("data-views-hd")===title&&thumbsEl.querySelectorAll(".gal-thumb").length===5&&first&&first.getAttribute("src")===views[0];
+  if(curTitle!==title){curTitle=title;curIndex=0;built=false;}
+  if(!built){
+    applying=true;
+    thumbsEl.setAttribute("data-views-hd",title);
+    thumbsEl.innerHTML="";
+    views.forEach(function(src,i){
+      var b=document.createElement("button");
+      b.type="button";b.className="gal-thumb"+(i===curIndex?" sel":"");
+      b.setAttribute("aria-label","Photo "+(i+1)+" : "+LABELS[i]);
+      var ti=document.createElement("img");ti.src=src;ti.alt=title;ti.loading="lazy";
+      b.appendChild(ti);
+      b.addEventListener("click",function(){show(i);});
+      thumbsEl.appendChild(b);
+    });
+    applying=false;
+  }
+  show(curIndex);
+}
+function replaceNav(id,delta){
+  var old=el(id);if(!old||old.getAttribute("data-views-hd-nav")){return;}
+  var b=old.cloneNode(true);b.setAttribute("data-views-hd-nav","1");
+  old.parentNode.replaceChild(b,old);
+  b.addEventListener("click",function(){
+    if(curTitle&&VIEWS[curTitle]){show(curIndex+delta);return;}
+    var thumbs=document.querySelectorAll("#galThumbs .gal-thumb");
+    if(!thumbs.length){return;}
+    var active=0;thumbs.forEach(function(t,j){if(t.classList.contains("sel")||t.classList.contains("active")){active=j;}});
+    thumbs[((active+delta)%thumbs.length+thumbs.length)%thumbs.length].click();
+  });
+}
+var queued=false;
+function queue(){if(queued){return;}queued=true;requestAnimationFrame(function(){queued=false;applyGallery();});}
+function init(){replaceNav("galPrev",-1);replaceNav("galNext",1);applyGallery();}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",init);}else{init();}
+new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["src","class"]});
+})();
+</script>
+
 </body>
 </html>
