@@ -9298,5 +9298,111 @@ document.addEventListener("click",function(ev){
 },true);
 })();
 </script>
+
+<style id="v70-css">
+/* v70 — catégories TEXTE seulement, produits DIRECTEMENT en dessous.
+   Avant: barre sticky + boutons Femme/Homme + grandes tuiles photo + chips = confusion.
+   Maintenant: UNE barre de boutons texte juste au-dessus des produits.
+   Clic = filtre + les produits s'affichent directement sous la barre. */
+.cat-quick{display:none!important}
+#wsStickyCats{display:none!important}
+#chipsList{display:none!important}
+#audienceChips{display:none!important}
+#catTiles{display:none!important}
+#v70Cats{position:sticky;top:64px;z-index:40;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:rgba(255,255,255,.97);padding:10px 2px;margin:2px 0 0;border-bottom:1px solid #e7e7e7}
+#v70Cats::-webkit-scrollbar{display:none}
+#v70Cats button{flex:0 0 auto;min-height:44px;padding:10px 18px;border:2px solid #111;border-radius:999px;background:#fff;color:#111;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;white-space:nowrap}
+#v70Cats button.sel{background:#111;color:#fff}
+#v70Cats button:focus-visible{outline:3px solid #d92d20;outline-offset:2px}
+#catGrid{padding-top:14px}
+@media(max-width:720px){
+  #v70Cats{gap:7px;padding:9px 2px}
+  #v70Cats button{padding:10px 16px;font-size:.92rem}
+}
+</style>
+<script id="v70-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+var grid=$("catGrid");
+if(!grid||$("v70Cats"))return;
+var CATS=[["tout","Tout"],["femme","Femme"],["homme","Homme"],["enfants","Enfants"],["nouveau","Nouveau"],["crocs","Crocs"],["sport","Sport"],["portefeuilles","Portefeuilles"],["packs","Packs"]];
+var CATID={nouveau:"nouvelle-collection",crocs:"clogs",sport:"sport",portefeuilles:"wallets",packs:"bundles"};
+var bar=document.createElement("nav");
+bar.id="v70Cats";bar.setAttribute("aria-label","Catégories");
+bar.innerHTML=CATS.map(function(c){
+  return '<button type="button" data-v70cat="'+c[0]+'"'+(c[0]==="tout"?' class="sel" aria-pressed="true"':' aria-pressed="false"')+'>'+c[1]+'</button>';
+}).join("");
+grid.parentNode.insertBefore(bar,grid);
+function headerH(){var h=document.querySelector("header.nav,header");return h?h.getBoundingClientRect().height:64}
+function placeBar(){bar.style.top=headerH()+"px"}
+placeBar();window.addEventListener("resize",placeBar);
+function setSel(key){
+  bar.querySelectorAll("button").forEach(function(b){
+    var on=b.getAttribute("data-v70cat")===key;
+    b.classList.toggle("sel",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+    if(on){
+      try{bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.clientWidth/2,behavior:"smooth"})}catch(e){}
+    }
+  });
+}
+function scrollToProducts(){
+  var y=grid.getBoundingClientRect().top+window.pageYOffset-headerH()-bar.offsetHeight-6;
+  window.scrollTo({top:Math.max(0,y),behavior:"auto"});
+}
+function apply(key,label){
+  setSel(key);
+  var reset=$("resetFilters");if(reset)reset.click();
+  var fallback=false;
+  if(key==="femme"||key==="homme"||key==="enfants"){
+    var aud=document.querySelector('#audienceChips [data-audience-filter="'+key+'"]');
+    if(aud)aud.click();
+  }else if(CATID[key]){
+    var cat=document.querySelector('#fCatList [data-cat="'+CATID[key]+'"]');
+    if(cat){cat.click()}
+    else{
+      var tile=document.querySelector('.tile[data-tile="'+CATID[key]+'"]');
+      if(tile){tile.click();fallback=true}
+    }
+  }
+  if(window.wsEvent)wsEvent("category_click",label);
+  try{
+    var seo=(key==="femme"||key==="homme"||key==="enfants"||key==="portefeuilles")?"?categorie="+key:"";
+    history.replaceState(null,"",seo+"#produits");
+  }catch(e){}
+  scrollToProducts();
+  requestAnimationFrame(scrollToProducts);
+  setTimeout(scrollToProducts,90);
+  if(fallback)setTimeout(scrollToProducts,560);
+}
+bar.addEventListener("click",function(ev){
+  var b=ev.target.closest&&ev.target.closest("button[data-v70cat]");
+  if(!b)return;
+  apply(b.getAttribute("data-v70cat"),b.textContent.trim());
+});
+/* synchro du bouton actif quand on filtre ailleurs (menu, footer, lien ?categorie=) */
+function syncFromDom(){
+  var aud=document.querySelector("#audienceChips .sel");
+  var cat=document.querySelector("#fCatList .sel");
+  var catId=cat?cat.getAttribute("data-cat"):"all";
+  var audId=aud?aud.getAttribute("data-audience-filter"):"all";
+  var key="tout";
+  if(catId&&catId!=="all"){
+    for(var k in CATID){if(CATID[k]===catId)key=k}
+    if(catId==="enfants")key="enfants";
+  }else if(audId&&audId!=="all"){
+    key=audId;
+  }
+  setSel(key);
+}
+document.addEventListener("click",function(ev){
+  if(ev.target.closest&&ev.target.closest("#v70Cats"))return;
+  setTimeout(syncFromDom,60);
+});
+setTimeout(syncFromDom,700);
+setTimeout(syncFromDom,1600);
+})();
+</script>
 </body>
 </html>
