@@ -917,6 +917,24 @@ async function productOgRoute(request,env,u){
   return new Response(html,{status:200,headers:h});
 }
 
+
+/* v103-fix: idempotent stock adjust. dir=+1 restore, -1 re-decrement */
+async function adjustStock(env,data,dir){
+  const items=Array.isArray(data&&data.items)?data.items:[];
+  if(!items.length) return;
+  const state=await getState(env); if(!state||!Array.isArray(state.products)) return;
+  for(const it of items){
+    if(it.id==='pack-portefeuille-99') continue;
+    const prod=state.products.find(p=>String(p.id)===String(it.id)); if(!prod) continue;
+    const qty=Math.max(0,Math.floor(Number(it.qty)||0)); if(!qty) continue;
+    if(prod.sizes&&it.size){ prod.stock=prod.stock||{};
+      prod.stock[it.size]=Math.max(0,(prod.stock[it.size]??10)+dir*qty); }
+    else if(!prod.sizes){ prod.stockQty=Math.max(0,(prod.stockQty??10)+dir*qty); }
+    else continue;
+    await env.DB.prepare('UPDATE products SET data=? WHERE id=?')
+      .bind(JSON.stringify(prod),prod.id).run();
+  }
+}
 export async function onRequest({request,env,params}){
   const path=(params.path||[]).join('/'); const method=request.method;
   try{
@@ -942,7 +960,7 @@ export async function onRequest({request,env,params}){
       await migrate(env);
       const state=await getState(env);
       const isAdmin=await requireAdmin(request,env).catch(()=>false);
-      if(state&&state.settings&&!isAdmin){ delete state.settings.aiPrompt; delete state.settings.adminPassHash; }
+      if(state&&state.settings&&!isAdmin){ delete state.settings.aiPrompt; delete state.settings.adminPassHash; if(state.settings._wsExtra) state.settings._wsExtra.promos=[]; } /* v103-fix */
       return json({state,admin:isAdmin});
     }
     if(path==='login'&&method==='POST'){
@@ -1004,6 +1022,23 @@ export async function onRequest({request,env,params}){
       const curTok=cookie(request,'ws_session');
       await env.DB.prepare('DELETE FROM sessions WHERE token_hash<>?').bind(await sha256(curTok||'')).run();
       return json({ok:true});
+    }
+    if(path==='promo/validate'&&method==='POST'){ /* v103-fix */
+      await migrate(env);
+      const body=await request.json().catch(()=>({}));
+      const code=String(body.code||'').trim().toUpperCase().slice(0,40);
+      const subtotal=Math.max(0,Number(body.subtotal)||0);
+      if(!code) return json({ok:false,error:'Code promo invalide.'},400);
+      const st=await getState(env);
+      const extra=(st&&st.settings&&st.settings._wsExtra)||{};
+      const p=(Array.isArray(extra.promos)?extra.promos:[])
+        .find(x=>String(x.code||'').toUpperCase()===code);
+      if(!p||!p.active) return json({ok:false,error:'Code promo invalide.'});
+      if(p.expiry&&new Date().toISOString().slice(0,10)>p.expiry)
+        return json({ok:false,error:'Ce code promo a expiré.'});
+      if(p.min&&subtotal&&subtotal<Number(p.min))
+        return json({ok:false,error:"Code valable dès "+p.min+" DH d'achat."});
+      return json({ok:true,type:p.type||'fixed',value:Number(p.value)||0,min:Number(p.min)||0});
     }
     if(path==='order'&&method==='POST'){
       await migrate(env);
@@ -1077,12 +1112,14 @@ export async function onRequest({request,env,params}){
             ?Math.round(subtotal*Math.min(100,Number(p.value)||0)/100)
             :Math.min(subtotal,Number(p.value)||0);
         }
-        const DEFAULT_ZONES=[{city:'Laâyoune',fee:0,active:true},{city:'Boujdour',fee:20,active:true},{city:'Dakhla',fee:30,active:true},{city:'Agadir',fee:35,active:true},{city:'Marrakech',fee:35,active:true},{city:'Casablanca',fee:40,active:true},{city:'Rabat / Salé',fee:40,active:true},{city:'Tanger',fee:45,active:true},{city:'Autre ville (à confirmer sur WhatsApp)',fee:0,active:true}];
+        const DEFAULT_ZONES=[{city:'Laâyoune',fee:0,active:true},{city:'Boujdour',fee:20,active:true},{city:'Dakhla',fee:30,active:true},{city:'Agadir',fee:35,active:true},{city:'Marrakech',fee:35,active:true},{city:'Casablanca',fee:40,active:true},{city:'Rabat / Salé',fee:40,active:true},{city:'Tanger',fee:45,active:true},{city:'Autre ville (à confirmer sur WhatsApp)',fee:45,active:true}];
         const zones=DEFAULT_ZONES.map(dz=>{const z=(Array.isArray(extra.zones)?extra.zones:[]).find(x=>String(x.city||'').toLowerCase()===dz.city.toLowerCase());return z||dz;}).concat((Array.isArray(extra.zones)?extra.zones:[]).filter(z=>!DEFAULT_ZONES.some(dz=>dz.city.toLowerCase()===String(z.city||'').toLowerCase())));
-        const zone=zones.find(z=>z.active!==false&&String(z.city||'').toLowerCase()===city.toLowerCase())
-          ||zones.find(z=>z.active!==false);
+        if(!city) return json({error:'Choisissez votre ville de livraison.'},400);
+        const zone=zones.find(z=>z.active!==false&&String(z.city||'').toLowerCase()===city.toLowerCase());
         if(zone){ fee=Number(zone.fee)||0;
-          if(zone.freeAbove&&subtotal>=Number(zone.freeAbove)) fee=0; }
+          if(/autre ville/i.test(zone.city)&&!fee) fee=45;
+          if(zone.freeAbove&&subtotal>=Number(zone.freeAbove)&&!/autre ville/i.test(zone.city)) fee=0; }
+        else fee=45; /* ville inconnue: jamais gratuit */
         for(const it of items){
           if(it.id==='pack-portefeuille-99') continue;
           const prod=state.products.find(p=>String(p.id)===it.id);
@@ -1109,7 +1146,7 @@ export async function onRequest({request,env,params}){
       const data={id:String(src.id||''),ref,date:new Date().toISOString(),status:'nouvelle',
         accountId:me?me.id:'',name:custName,phone:custPhone,city,address,items,
         subtotal,discount,promo:promoCode,fee,total,
-        note:String(src.note||'').slice(0,500),source:customer.source,idempotencyKey:idemKey,history:[{status:'nouvelle',at:new Date().toISOString()}]};
+        note:String(src.note||'').slice(0,500),source:customer.source,idempotencyKey:idemKey,stockApplied:true,stockRestored:false,history:[{status:'nouvelle',at:new Date().toISOString()}]};
       const ins=await env.DB.prepare('INSERT INTO orders(items,customer,created_at,client_id,data,idem_key) VALUES(?,?,?,?,?,?)')
         .bind(JSON.stringify(items),JSON.stringify(customer),Date.now(),
           me?me.id:null,JSON.stringify(data),idemKey||null).run();
@@ -1245,8 +1282,14 @@ export async function onRequest({request,env,params}){
     if(path.startsWith('admin/orders/') && method==='DELETE'){
       if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
       const id=path.split('/').pop();
-const existing=await env.DB.prepare('SELECT id,data FROM orders WHERE id=?').bind(id).first();
+const existing=await env.DB.prepare('SELECT id,data,items FROM orders WHERE id=?').bind(id).first();
 if(!existing) return json({error:'Commande introuvable'},404);
+try{ const d=JSON.parse(existing.data||'{}');
+  if(!d.items){ try{d.items=JSON.parse(existing.items||'[]');}catch(e){} }
+  const wasCancelled=['annulée','retournée'].includes(d.status);
+  if(d.stockApplied!==false && !d.stockRestored && !wasCancelled)
+    await adjustStock(env,d,+1);
+}catch(e){}
 await env.DB.prepare('DELETE FROM orders WHERE id=?').bind(id).run();
 let ref=id; try{ ref=JSON.parse(existing.data||'{}').ref||id; }catch(e){}
 await audit(env,'order_delete',String(ref));
@@ -1262,6 +1305,15 @@ return json({ok:true,deleted:id});
       const row=await env.DB.prepare('SELECT data,customer FROM orders WHERE id=?').bind(id).first();
       if(!row) return json({error:'Commande introuvable'},404);
       let data={}; try{data=row.data?JSON.parse(row.data):{};}catch(e){}
+      const prevStatus=data.status||'nouvelle';
+      const cancelling=['annulée','retournée'].includes(status);
+      const wasCancelled=['annulée','retournée'].includes(prevStatus);
+      try{
+        if(cancelling&&!wasCancelled&&data.stockApplied!==false&&!data.stockRestored){
+          await adjustStock(env,data,+1); data.stockRestored=true; }
+        else if(!cancelling&&wasCancelled&&data.stockRestored){
+          await adjustStock(env,data,-1); data.stockRestored=false; }
+      }catch(e){}
       data.status=status;
       data.history=Array.isArray(data.history)?data.history:[];
       data.history.push({status,at:new Date().toISOString()});
@@ -1312,6 +1364,8 @@ async function adminRoute(request,env,u){
      Direct /admin.html and /admin/* never fall through to static assets. */
   let isAdmin=false;
   try{ await migrate(env); isAdmin=await requireAdmin(request,env); }catch(e){ isAdmin=false; }
+  if(u.pathname==='/admin.html')
+    return new Response(null,{status:302,headers:{location:'/admin','cache-control':'no-store','x-robots-tag':'noindex, nofollow'}});
   if(!isAdmin){
     if(u.pathname==='/admin'||u.pathname==='/admin/')
       return new Response(ADMIN_LOGIN_PAGE,{status:401,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow'}});
