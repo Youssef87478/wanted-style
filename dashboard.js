@@ -459,3 +459,82 @@
   tick();
   setInterval(tick, 700);
 })();
+
+
+/* v120 — Store analytics via .ws97-grid, titre accueil, aperçu rempli. */
+(function () {
+  if (window.__ws120) return;
+  window.__ws120 = 1;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var txt = function (el) { return (el && el.textContent || '').trim().replace(/\s+/g, ' '); };
+  function go(label) {
+    var d = $('#dashboard'); if (!d) return;
+    var b = $$('[data-dtab]', d).filter(function (x) {
+      return !x.closest('#wsBottom') && !x.closest('#wsPlus') && txt(x).indexOf(label) === 0;
+    })[0];
+    if (b) b.click();
+  }
+  function tick() {
+    try {
+      var d = $('#dashboard'); if (!d) return;
+      var ti = $('#dashTitle', d);
+      if (ti) {
+        var home = txt(ti).indexOf('Vue') === 0;
+        ti.classList.toggle('ws116-hide-title', home);
+        if (ti.parentElement) {
+          Array.prototype.slice.call(ti.parentElement.children).forEach(function (c) {
+            if (c !== ti) c.classList.toggle('ws116-hide-title', home);
+          });
+        }
+      }
+      var grid = $('.ws97-grid', d);
+      if (grid && !$('.ws116-sec-analytics', d)) {
+        var h = document.createElement('div');
+        h.className = 'ws116-sec ws116-sec-analytics';
+        var t = document.createElement('h3'); t.textContent = 'Store analytics';
+        var s = document.createElement('span'); s.textContent = 'Aujourd’hui';
+        h.appendChild(t); h.appendChild(s);
+        grid.parentElement.insertBefore(h, grid);
+      }
+      var wrap = $('#ws116Products', d);
+      if (wrap) {
+        var visible = $$('.ws116-pcard', wrap).filter(function (c) { return c.style.display !== 'none'; });
+        if (visible.length < 4 && !wrap.dataset.ws120) {
+          wrap.dataset.ws120 = '1';
+          var pg = $('.ws116-pgrid', wrap);
+          var seen = {};
+          visible.forEach(function (c) { seen[txt(c.querySelector('b'))] = 1; });
+          $$('main article').forEach(function (a) {
+            if (visible.length >= 8 || a.closest('#dashboard')) return;
+            var img = a.querySelector('img'), h3 = a.querySelector('h3');
+            if (!img || !h3) return;
+            var name = txt(h3);
+            if (seen[name]) return;
+            seen[name] = 1;
+            var priceEl = $$('*', a).filter(function (el) {
+              return /^\d+\s*DH$/.test(txt(el));
+            })[0];
+            var card = document.createElement('button');
+            card.type = 'button'; card.className = 'ws116-pcard';
+            card.setAttribute('aria-label', 'Gérer ' + name);
+            var im = document.createElement('img');
+            im.src = img.currentSrc || img.src; im.alt = img.alt || name; im.loading = 'lazy';
+            var body = document.createElement('div'); body.className = 'ws116-pbody';
+            var bn = document.createElement('b'); bn.textContent = name;
+            var pr = document.createElement('div'); pr.className = 'ws116-price';
+            pr.textContent = priceEl ? txt(priceEl) : '';
+            var sm = document.createElement('small'); sm.textContent = 'Voir / modifier →';
+            body.appendChild(bn); body.appendChild(pr); body.appendChild(sm);
+            card.appendChild(im); card.appendChild(body);
+            card.addEventListener('click', function () { go('Produits'); });
+            pg.appendChild(card);
+            visible.push(card);
+          });
+        }
+      }
+    } catch (e) { /* dashboard d’origine préservé */ }
+  }
+  tick();
+  setInterval(tick, 700);
+})();
