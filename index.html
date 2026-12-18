@@ -10674,7 +10674,7 @@ main section.ws-sec.ws-alt{background:#f6f6f6}
 .ws-stockline .ws-q.ws-low{border-color:#e8a13a;background:#fff8ec}.ws-stockline .ws-q.ws-low b{color:#b26a00}
 .ws-stockline .ws-q.ws-out{color:#aaa;text-decoration:line-through;background:#f4f4f4}.ws-stockline .ws-q.ws-out b{color:#c0392b}
 .ws-suggest-wrap{position:relative}
-#wsSuggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:80;background:#fff;border:2px solid #111;box-shadow:0 18px 40px rgba(0,0,0,.18);text-align:left;max-height:70vh;overflow:auto}
+#wsSuggest{position:absolute;left:0;min-width:min(420px,90vw);top:calc(100% + 6px);z-index:80;background:#fff;border:2px solid #111;box-shadow:0 18px 40px rgba(0,0,0,.18);text-align:left;max-height:70vh;overflow:auto}
 #wsSuggest .ws-sg-title{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#666;padding:11px 14px 6px}
 #wsSuggest .ws-sg-chips{display:flex;flex-wrap:wrap;gap:7px;padding:4px 14px 13px}
 #wsSuggest .ws-sg-chips button{border:1.5px solid #111;background:#fff;padding:7px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;border-radius:999px}
@@ -10820,7 +10820,7 @@ function buildSuggest(){
   box.innerHTML='<div class="ws-sg-title">Produits</div>'+matches.map(function(p){
    var t=totalStock(p),d=discount(p);
    var stock=t<=0?"Rupture de stock":(t<=5?"Plus que "+t+" en stock":"En stock");
-   return '<button type="button" class="ws-sg-item" data-id="'+esc(p.id)+'">'+(imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="" loading="lazy">':"")+'<span><span class="ws-sg-name">'+esc(p.name)+'</span><br><span class="ws-sg-meta">'+esc(p.cat||p.category||"")+(colorsOf(p).length?" · "+esc(colorsOf(p).join(", ")):"")+" · "+stock+'</span></span><span class="ws-sg-price">'+(d?"<s>"+esc(p.old||p.oldPrice)+" DH</s>":"")+esc(p.price)+" DH</span></button>";
+   return '<button type="button" class="ws-sg-item" data-id="'+esc(p.id)+'">'+(imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="" loading="lazy">':"")+'<span><span class="ws-sg-name">'+esc(p.name)+'</span><br><span class="ws-sg-meta">'+esc({wallets:"Portefeuilles",crocs:"Crocs",kids:"Enfants",sport:"Sport",packs:"Packs"}[p.cat]||p.cat||"")+(colorsOf(p).length?" · "+esc(colorsOf(p).join(", ")):"")+" · "+stock+'</span></span><span class="ws-sg-price">'+(d?"<s>"+esc(p.old||p.oldPrice)+" DH</s>":"")+esc(p.price)+" DH</span></button>";
   }).join("");
   box.style.display="block";
   $$(".ws-sg-item",box).forEach(function(b){b.addEventListener("mousedown",function(e){e.preventDefault();openProduct(b.getAttribute("data-id"))})});
