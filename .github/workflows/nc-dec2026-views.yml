@@ -1,0 +1,55 @@
+name: Nouvelle Collection dec2026 - vues produits
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  views:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generer 5 vues par produit (recadrages fideles de la photo reelle)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
+          crop(){
+            mkdir -p "$(dirname "$2")"
+            convert "$1" -auto-orient -crop "$3" +repage -resize 1200x1200 -background white -gravity center -extent 1200x1200 -quality 88 "$2"
+          }
+          S=assets/nc-dec2026
+          V=assets/views-hd
+          crop $S/IMG_4557.jpg $V/nc-camo-beige/01-main.jpg 604x630+21+235
+          crop $S/IMG_4557.jpg $V/nc-camo-beige/02-profile.jpg 480x365+70+500
+          crop $S/IMG_4557.jpg $V/nc-camo-beige/03-back.jpg 604x300+21+235
+          crop $S/IMG_4557.jpg $V/nc-camo-beige/04-top.jpg 300x300+21+235
+          crop $S/IMG_4557.jpg $V/nc-camo-beige/05-detail.jpg 320x320+180+520
+          crop $S/IMG_4556.jpg $V/nc-bayaband-noir-bleu/01-main.jpg 604x630+21+235
+          crop $S/IMG_4556.jpg $V/nc-bayaband-noir-bleu/02-profile.jpg 300x630+21+235
+          crop $S/IMG_4556.jpg $V/nc-bayaband-noir-bleu/03-back.jpg 305x360+320+235
+          crop $S/IMG_4556.jpg $V/nc-bayaband-noir-bleu/04-top.jpg 305x275+320+590
+          crop $S/IMG_4556.jpg $V/nc-bayaband-noir-bleu/05-detail.jpg 300x300+21+430
+          crop $S/IMG_4555.jpg $V/nc-camo-noir/01-main.jpg 604x630+21+235
+          crop $S/IMG_4555.jpg $V/nc-camo-noir/02-profile.jpg 500x380+60+485
+          crop $S/IMG_4555.jpg $V/nc-camo-noir/03-back.jpg 604x300+21+235
+          crop $S/IMG_4555.jpg $V/nc-camo-noir/04-top.jpg 300x300+325+235
+          crop $S/IMG_4555.jpg $V/nc-camo-noir/05-detail.jpg 320x320+170+520
+          crop $S/IMG_4554.jpg $V/nc-bayaband-beige-blanc/01-main.jpg 604x630+21+235
+          crop $S/IMG_4554.jpg $V/nc-bayaband-beige-blanc/02-profile.jpg 300x630+21+235
+          crop $S/IMG_4554.jpg $V/nc-bayaband-beige-blanc/03-back.jpg 305x260+320+318
+          crop $S/IMG_4554.jpg $V/nc-bayaband-beige-blanc/04-top.jpg 305x290+320+575
+          crop $S/IMG_4554.jpg $V/nc-bayaband-beige-blanc/05-detail.jpg 300x300+21+400
+          crop $S/IMG_4553.jpg $V/nc-kids-fourre/01-main.jpg 604x402+21+463
+          crop $S/IMG_4553.jpg $V/nc-kids-fourre/02-profile.jpg 300x402+21+463
+          crop $S/IMG_4553.jpg $V/nc-kids-fourre/03-back.jpg 305x402+320+463
+          crop $S/IMG_4553.jpg $V/nc-kids-fourre/04-top.jpg 300x300+21+520
+          crop $S/IMG_4553.jpg $V/nc-kids-fourre/05-detail.jpg 300x300+325+500
+          ls -R $V/nc-camo-beige $V/nc-bayaband-noir-bleu $V/nc-camo-noir $V/nc-bayaband-beige-blanc $V/nc-kids-fourre
+      - name: Publier les vues
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/views-hd/nc-camo-beige assets/views-hd/nc-bayaband-noir-bleu assets/views-hd/nc-camo-noir assets/views-hd/nc-bayaband-beige-blanc assets/views-hd/nc-kids-fourre
+          git commit -m "Nouvelle Collection : 5 vues recadrees par produit" || echo "aucun changement"
+          git push
