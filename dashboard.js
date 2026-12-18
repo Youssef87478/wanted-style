@@ -373,3 +373,65 @@
   tick();
   setInterval(tick, 700);
 })();
+
+
+/* v118 — finition : titre Store analytics, ancien titre masqué sur l’accueil. */
+(function () {
+  if (window.__ws118) return;
+  window.__ws118 = 1;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var txt = function (el) { return (el && el.textContent || '').trim().replace(/\s+/g, ' '); };
+  function tick() {
+    try {
+      var d = $('#dashboard'); if (!d) return;
+      var ti = $('#dashTitle', d);
+      if (ti) {
+        var home = txt(ti) === 'Vue d’ensemble';
+        ti.classList.toggle('ws116-hide-title', home);
+        if (ti.parentElement) {
+          Array.prototype.slice.call(ti.parentElement.children).forEach(function (c) {
+            if (c !== ti) c.classList.toggle('ws116-hide-title', home);
+          });
+        }
+      }
+      $$('*', d).forEach(function (el) {
+        Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+          if (n.nodeType === 3 && n.textContent.indexOf('Visites, commandes et argent') >= 0) {
+            n.textContent = 'Voici ta boutique aujourd’hui — WANTED STYLE, Laâyoune.';
+          }
+        });
+      });
+      var label = null;
+      $$('*', d).forEach(function (el) {
+        var t = txt(el);
+        if ((t === 'VISITES AUJOURD’HUI' || t === "VISITES AUJOURD'HUI") &&
+            (!label || t.length <= txt(label).length)) label = el;
+      });
+      if (label) {
+        var card = label, guard = 0;
+        while (card.parentElement && card.parentElement !== d &&
+               card.parentElement.children.length < 4 && guard < 6) {
+          card = card.parentElement; guard++;
+        }
+        var grid = card.parentElement;
+        if (grid && grid.children.length >= 4 && grid !== d) {
+          grid.classList.add('ws116-kpis');
+          Array.prototype.slice.call(grid.children).forEach(function (c) {
+            c.classList.add('ws116-kpi');
+          });
+          if (!$('.ws116-sec-analytics', d)) {
+            var h = document.createElement('div');
+            h.className = 'ws116-sec ws116-sec-analytics';
+            var t2 = document.createElement('h3'); t2.textContent = 'Store analytics';
+            var s = document.createElement('span'); s.textContent = 'Aujourd’hui';
+            h.appendChild(t2); h.appendChild(s);
+            grid.parentElement.insertBefore(h, grid);
+          }
+        }
+      }
+    } catch (e) { /* dashboard d’origine préservé */ }
+  }
+  tick();
+  setInterval(tick, 700);
+})();
