@@ -122,3 +122,17 @@ main h1::before{font-size:27px}
 #produits .card .btn::before{content:"\1F6CD";font-size:17px;line-height:1}
 #produits .card .btn svg{display:none!important}
 }
+
+.finder-head,#pricePills,#trustBar,#heroText{display:none!important}
+@media(max-width:720px){
+main h1{margin:0!important;width:100%!important}
+#produits .filters{display:none!important}
+#catTiles{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;margin:12px -16px 6px!important;padding:2px 16px 10px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#catTiles::-webkit-scrollbar{display:none}
+#catTiles .tile{flex:0 0 118px!important;height:98px!important;position:relative!important;border-radius:14px!important;overflow:hidden!important;padding:0!important;border:1px solid #ececec!important;background:#f6f1ea!important;text-align:left!important;opacity:1!important;transform:none!important}
+#catTiles .tile img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#catTiles .tile>*:not(img){position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:1!important;display:block!important;background:rgba(255,255,255,.92)!important;padding:6px 9px!important;font-size:12px!important;font-weight:750!important;color:#111!important}
+#produits .toolbar .m-filters{display:flex!important;gap:8px!important;flex:1 1 100%!important;width:100%!important}
+#produits .toolbar .m-filters label{flex:1 1 0!important;min-width:0!important;font-size:10px!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.05em;color:#666}
+#produits .chip{flex:0 0 auto!important;height:38px!important;border-radius:999px!important;background-image:none!important;background-color:#fff!important;align-items:center!important;padding:8px 14px!important;font-size:12px!important}
+}
