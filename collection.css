@@ -43,3 +43,6 @@ body{background:#fff!important;color:var(--ws-black)}
 #produits .card .ph{height:270px!important;aspect-ratio:auto!important}
 #produits .card .ph img{object-fit:cover!important}
 @media(max-width:640px){#produits .card .ph{height:190px!important}}
+
+main h1{width:min(1216px,calc(100% - 64px))!important;margin:30px auto 6px!important;text-align:left!important;font-size:clamp(26px,3vw,38px)!important;line-height:1.15!important}
+@media(max-width:640px){main h1{width:calc(100% - 32px)!important;margin-top:20px!important}}
