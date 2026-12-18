@@ -1,0 +1,53 @@
+name: Nouvelle Collection dec2026 - catalogue v2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ajouter les 5 produits (Mind reste en premier)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          assert 'nc-camo-beige' not in s, 'deja ajoute'
+          products = '''{id:"nc-kids-fourre",cat:"enfants",audience:"enfants",name:"Sabots Kids Fourrés — Marron, Noir & Bleu marine",tag:"NOUVELLE COLLECTION",price:129,old:169,img:"assets/views-hd/nc-kids-fourre/01-main.jpg",alt:"Sabots enfants fourrés marron noir et bleu marine Nouvelle Collection WANTED STYLE Laâyoune",desc:"Nouvelle Collection enfants : sabots fourrés tout doux à motif ludique, bride élastique, semelle épaisse confortable. Coloris marron, noir et bleu marine. Pointures enfants 24-29 et 30-35 selon le coloris. Photo réelle : couleurs et détails fidèles, 5 vues en détails agrandis.",sizes:true,sizeList:[24,25,26,27,28,29,30,31,32,33,34,35]},
+          {id:"nc-bayaband-beige-blanc",cat:"clogs",audience:"homme",name:"Crocs Bayaband Charms — Beige, Blanc & Noir",tag:"NOUVELLE COLLECTION",price:159,old:219,img:"assets/views-hd/nc-bayaband-beige-blanc/01-main.jpg",alt:"Crocs Bayaband beige blanc et noir avec charms Nouvelle Collection WANTED STYLE",desc:"Nouvelle Collection : Crocs Bayaband à bande logo et charms décoratifs, bride pivotante. Coloris beige, blanc et noir visibles sur la photo réelle. Pointures adulte 40-44. Couleurs et détails fidèles, 5 vues en détails agrandis de la même photo.",sizes:true,sizeList:SIZES_40_44},
+          {id:"nc-camo-noir",cat:"clogs",audience:"homme",name:"Crocs Camo Branches — Noir, Bleu-gris & Kaki",tag:"NOUVELLE COLLECTION",price:159,old:219,img:"assets/views-hd/nc-camo-noir/01-main.jpg",alt:"Crocs motif camouflage branches noir bleu-gris et kaki Nouvelle Collection WANTED STYLE",desc:"Nouvelle Collection : Crocs à motif camouflage branches, bride réglable siglée. Coloris noir, bleu-gris et kaki doré visibles sur la photo réelle. Pointures adulte 40-44. Couleurs et détails fidèles, 5 vues en détails agrandis de la même photo.",sizes:true,sizeList:SIZES_40_44},
+          {id:"nc-bayaband-noir-bleu",cat:"clogs",audience:"homme",name:"Crocs Bayaband Logo — Noir, Bleu clair, Bordeaux & Beige",tag:"NOUVELLE COLLECTION",price:159,old:219,img:"assets/views-hd/nc-bayaband-noir-bleu/01-main.jpg",alt:"Crocs Bayaband noir bleu clair bordeaux et beige Nouvelle Collection WANTED STYLE",desc:"Nouvelle Collection : Crocs Bayaband à bande logo contrastée, charms sur certains coloris, bride pivotante. Coloris noir, bleu clair, bordeaux et beige visibles sur la photo réelle. Pointures adulte 40-44. Couleurs et détails fidèles, 5 vues en détails agrandis de la même photo.",sizes:true,sizeList:SIZES_40_44},
+          {id:"nc-camo-beige",cat:"clogs",audience:"homme",name:"Crocs Camo Branches — Beige, Noir & Marron",tag:"NOUVELLE COLLECTION",price:159,old:219,img:"assets/views-hd/nc-camo-beige/01-main.jpg",alt:"Crocs motif camouflage branches beige noir et marron Nouvelle Collection WANTED STYLE",desc:"Nouvelle Collection : Crocs à motif camouflage branches, bride réglable siglée. Coloris beige, noir et marron bordeaux visibles sur la photo réelle. Pointures adulte 40-44. Couleurs et détails fidèles, 5 vues en détails agrandis de la même photo.",sizes:true,sizeList:SIZES_40_44}'''
+          idx = s.index('const TG_PRODUCTS')
+          end = s.rindex('];', 0, idx)
+          head = s[:end].rstrip()
+          sep = '' if head.endswith(',') else ','
+          s = head + sep + chr(10) + products + chr(10) + s[end:]
+          views = '''"Crocs Camo Branches — Beige, Noir & Marron":["assets/views-hd/nc-camo-beige/01-main.jpg","assets/views-hd/nc-camo-beige/02-profile.jpg","assets/views-hd/nc-camo-beige/03-back.jpg","assets/views-hd/nc-camo-beige/04-top.jpg","assets/views-hd/nc-camo-beige/05-detail.jpg"],
+          "Crocs Bayaband Logo — Noir, Bleu clair, Bordeaux & Beige":["assets/views-hd/nc-bayaband-noir-bleu/01-main.jpg","assets/views-hd/nc-bayaband-noir-bleu/02-profile.jpg","assets/views-hd/nc-bayaband-noir-bleu/03-back.jpg","assets/views-hd/nc-bayaband-noir-bleu/04-top.jpg","assets/views-hd/nc-bayaband-noir-bleu/05-detail.jpg"],
+          "Crocs Camo Branches — Noir, Bleu-gris & Kaki":["assets/views-hd/nc-camo-noir/01-main.jpg","assets/views-hd/nc-camo-noir/02-profile.jpg","assets/views-hd/nc-camo-noir/03-back.jpg","assets/views-hd/nc-camo-noir/04-top.jpg","assets/views-hd/nc-camo-noir/05-detail.jpg"],
+          "Crocs Bayaband Charms — Beige, Blanc & Noir":["assets/views-hd/nc-bayaband-beige-blanc/01-main.jpg","assets/views-hd/nc-bayaband-beige-blanc/02-profile.jpg","assets/views-hd/nc-bayaband-beige-blanc/03-back.jpg","assets/views-hd/nc-bayaband-beige-blanc/04-top.jpg","assets/views-hd/nc-bayaband-beige-blanc/05-detail.jpg"],
+          "Sabots Kids Fourrés — Marron, Noir & Bleu marine":["assets/views-hd/nc-kids-fourre/01-main.jpg","assets/views-hd/nc-kids-fourre/02-profile.jpg","assets/views-hd/nc-kids-fourre/03-back.jpg","assets/views-hd/nc-kids-fourre/04-top.jpg","assets/views-hd/nc-kids-fourre/05-detail.jpg"],
+          '''
+          anchor = '"Crocs Mind Sport \\u2014 Cr\\u00e8me":['
+          assert s.count(anchor) == 2, ('galeries', s.count(anchor))
+          s = s.replace(anchor, views + anchor)
+          assert '"numberOfItems":89' in s
+          s = s.replace('"numberOfItems":89', '"numberOfItems":99', 1)
+          schema = '''{"@type":"ListItem","position":95,"item":{"@type":"Product","name":"Crocs Camo Branches — Beige, Noir & Marron","image":"https://wanted-style.pages.dev/assets/views-hd/nc-camo-beige/01-main.jpg","category":"Crocs","brand":{"@type":"Brand","name":"WANTED STYLE"},"url":"https://wanted-style.pages.dev/#produit/nc-camo-beige","offers":{"@type":"Offer","priceCurrency":"MAD","price":159,"availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":96,"item":{"@type":"Product","name":"Crocs Bayaband Logo — Noir, Bleu clair, Bordeaux & Beige","image":"https://wanted-style.pages.dev/assets/views-hd/nc-bayaband-noir-bleu/01-main.jpg","category":"Crocs","brand":{"@type":"Brand","name":"WANTED STYLE"},"url":"https://wanted-style.pages.dev/#produit/nc-bayaband-noir-bleu","offers":{"@type":"Offer","priceCurrency":"MAD","price":159,"availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":97,"item":{"@type":"Product","name":"Crocs Camo Branches — Noir, Bleu-gris & Kaki","image":"https://wanted-style.pages.dev/assets/views-hd/nc-camo-noir/01-main.jpg","category":"Crocs","brand":{"@type":"Brand","name":"WANTED STYLE"},"url":"https://wanted-style.pages.dev/#produit/nc-camo-noir","offers":{"@type":"Offer","priceCurrency":"MAD","price":159,"availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":98,"item":{"@type":"Product","name":"Crocs Bayaband Charms — Beige, Blanc & Noir","image":"https://wanted-style.pages.dev/assets/views-hd/nc-bayaband-beige-blanc/01-main.jpg","category":"Crocs","brand":{"@type":"Brand","name":"WANTED STYLE"},"url":"https://wanted-style.pages.dev/#produit/nc-bayaband-beige-blanc","offers":{"@type":"Offer","priceCurrency":"MAD","price":159,"availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":99,"item":{"@type":"Product","name":"Sabots Kids Fourrés — Marron, Noir & Bleu marine","image":"https://wanted-style.pages.dev/assets/views-hd/nc-kids-fourre/01-main.jpg","category":"Enfants","brand":{"@type":"Brand","name":"WANTED STYLE"},"url":"https://wanted-style.pages.dev/#produit/nc-kids-fourre","offers":{"@type":"Offer","priceCurrency":"MAD","price":129,"availability":"https://schema.org/InStock"}}},'''
+          assert s.count('"itemListElement":[') == 1
+          s = s.replace('"itemListElement":[', '"itemListElement":[' + schema, 1)
+          p.write_text(s, encoding='utf-8')
+          print('OK 5 produits, 2 galeries, schema 99')
+          PY
+      - name: Publier le catalogue
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Nouvelle Collection : 5 nouveaux produits, 5 vues chacun, Mind reste en premier"
+          git push
