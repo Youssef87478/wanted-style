@@ -153,3 +153,8 @@ dialog:has(#dashboard){position:fixed!important;inset:0!important;width:100dvw!i
 #dashboard .ws97-grid>.ws97-card:nth-child(2) .ws97-ic{background:var(--ws-red)!important;color:#fff!important}
 #dashboard .ws97-grid>.ws97-card:nth-child(3) .ws97-ic{background:#fff!important;border:1px solid var(--ws-line)!important;color:var(--ws-red)!important}
 #dashboard .ws97-grid>.ws97-card:nth-child(4) .ws97-ic{background:#fdecec!important;color:var(--ws-red)!important}
+
+.ws121-ic1{background:var(--ws-ink)!important;color:#fff!important;border-radius:14px!important}
+.ws121-ic2{background:var(--ws-red)!important;color:#fff!important;border-radius:14px!important}
+.ws121-ic3{background:#fff!important;border:1px solid var(--ws-line)!important;color:var(--ws-red)!important;border-radius:14px!important}
+.ws121-ic4{background:#fdecec!important;color:var(--ws-red)!important;border-radius:14px!important}
