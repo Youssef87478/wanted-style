@@ -309,3 +309,5 @@ body.ws-f-open #wsFilters{display:block!important;margin:0 0 14px!important;padd
 .chip-nc-bayaband-noir-bleu{background-image:url("assets/views-hd/nc-bayaband-noir-bleu/01-main.jpg?v=20261218")!important}
 .chip-nc-kids-fourre{background-image:url("assets/views-hd/nc-kids-fourre/01-main.jpg?v=20261218")!important}
 @media(max-width:720px){#produits .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 14px!important}.model-sep{margin-top:22px}}
+
+#catGrid article{animation:none!important}
