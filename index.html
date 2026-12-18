@@ -10667,7 +10667,7 @@ main section.ws-sec.ws-alt{background:#f6f6f6}
 #wsFilters .ws-f-reset button{padding:10px 16px;border:1.5px solid #111;background:#fff;font:inherit;font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.08em;cursor:pointer}
 #wsFilters .ws-f-reset button:hover{background:#111;color:#fff}
 @media(max-width:720px){#wsFilters .ws-f-grid{grid-template-columns:1fr 1fr}#wsFilters .ws-f-group{border-bottom:1px solid #e5e5e5}}
-.ws-stockline{margin-top:8px;padding-top:8px;border-top:1px dashed #ddd;font-size:12px;line-height:1.9;color:#333;text-align:left}
+.ws-stockline{background:#fff;border:1px solid #e8e8e8;border-top:0;border-radius:0 0 12px 12px;padding:10px 14px 12px;margin-top:-6px;border-top:1px dashed #ddd;font-size:12px;line-height:1.9;color:#333;text-align:left}
 .ws-stockline .ws-sl-title{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:#555;display:block}
 .ws-stockline .ws-q{display:inline-block;border:1px solid #ccc;padding:0 6px;margin:0 4px 4px 0;background:#fff;font-weight:600;white-space:nowrap}
 .ws-stockline .ws-q b{color:#0a7a33}
@@ -10791,7 +10791,7 @@ function applyFilters(){
    if(F.remise===1&&discount(p)<=0)ok=false;
    if(F.remise>1&&discount(p)<F.remise)ok=false;
   }
-  card.style.display=ok?"":"none";if(ok)visible++;
+  if(ok){card.style.removeProperty("display");visible++}else card.style.setProperty("display","none","important");
  });
  var c=$("#wsFCount");
  if(c)c.textContent=(F.couleur||F.pointure||F.remise)?(visible+" produit"+(visible>1?"s":"")+" trouvé"+(visible>1?"s":"")):"";
