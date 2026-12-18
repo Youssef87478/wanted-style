@@ -3796,7 +3796,8 @@ function ensureNouvelleCollection(){ v15Normalize();
         var prod = byId(btn.getAttribute("data-buy"));
         var dot = btn.closest(".card") ? btn.closest(".card").querySelector(".color-dot.sel") : null;
         if(dot){ window.__wsChosenColor = dot.getAttribute("data-color"); }
-        openModal(prod.id);
+        orderMode = "site";
+        quickOrder(prod, "", 1, dot ? dot.getAttribute("data-color") : "", false);
       });
     });
     grid.querySelectorAll(".color-dot").forEach(function(b){
@@ -5545,13 +5546,11 @@ function ensureNouvelleCollection(){ v15Normalize();
     }
   });
   document.getElementById("modalBuy").addEventListener("click", function(){
-    if(!requireModalSize()){ return; }
     closeAll();
     orderMode = "site";
     quickOrder(modalProd, modalSize, modalQty, modalColor, false);
   });
   document.getElementById("modalWhatsApp").addEventListener("click", function(){
-    if(!requireModalSize()){ return; }
     closeAll();
     orderMode = "whatsapp";
     quickOrder(modalProd, modalSize, modalQty, modalColor, false);
@@ -10471,5 +10470,158 @@ if(a==='fav'){var p2=document.getElementById('produits');if(p2)p2.scrollIntoView
 });})();
 </script>
 
-<style id=v105-hero>.v98-hero .price,.v98-hero [class*=price]{color:#ffffff!important}.v98-hero s,.v98-hero .old-price{color:#ffb3b3!important;opacity:1!important}.v98-hero img{filter:brightness(1)!important;opacity:1!important}.v98-hero p{color:#f2f2f2!important}.v98-hero::before,.v98-hero::after{opacity:.3!important}.v98-hero img{mix-blend-mode:normal!important;background:#f4f4f1!important;border-radius:24px!important}</style></body>
+<style id=v105-hero>.v98-hero .price,.v98-hero [class*=price]{color:#ffffff!important}.v98-hero s,.v98-hero .old-price{color:#ffb3b3!important;opacity:1!important}.v98-hero img{filter:brightness(1)!important;opacity:1!important}.v98-hero p{color:#f2f2f2!important}.v98-hero::before,.v98-hero::after{opacity:.3!important}.v98-hero img{mix-blend-mode:normal!important;background:#f4f4f1!important;border-radius:24px!important}</style><!-- v107 commande sahla: 1 pointure, 2 infos, 3 confirmer -->
+<style id="v107-order">
+#modalAccount{display:none!important}
+#productModal .sizes{gap:10px}
+#productModal .sizes .size{min-width:58px;min-height:58px;font-size:19px;font-weight:800;border-radius:16px}
+#productModal .order-options{gap:10px}
+#modalBuy{background:#e10600!important;color:#fff!important;border:0!important;border-radius:18px;min-height:64px;font-size:20px;font-weight:900;width:100%}
+#modalWhatsApp{background:#fff!important;color:#111318!important;border:2px solid #d9dde3!important;border-radius:18px;min-height:54px;font-weight:800;width:100%}
+#modalAdd{background:none;border:0;color:#5b6472;text-decoration:underline;min-height:44px;width:100%}
+.ws107-step{background:#fff;border:1px solid #e6e8ec;border-radius:20px;padding:16px;margin:0 0 14px}
+.ws107-step>h4{margin:0 0 12px;font-size:19px;color:#111318;display:flex;align-items:center;gap:10px}
+.ws107-num{background:#e10600;color:#fff;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}
+.ws107-step .field{margin-bottom:12px}
+.ws107-step label{font-weight:800;color:#111318}
+#orderForm input,#orderForm select,#cartDrawer input,#cartDrawer select{min-height:56px;font-size:17px;border-radius:14px;width:100%;box-sizing:border-box}
+.ws107-pills{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
+.ws107-pill{min-width:60px;min-height:60px;padding:0 14px;border-radius:16px;border:2px solid #d9dde3;background:#f6f7f9;color:#111318;font-size:20px;font-weight:900;cursor:pointer}
+.ws107-pill.sel{background:#111318;color:#fff;border-color:#111318}
+.ws107-err{display:none;color:#c40000;font-weight:700;font-size:15px;margin-top:6px}
+.ws107-err.show{display:block}
+#orderSheet .ws107-hide-sheet{display:none!important}
+#orderForm .summary{background:#111318;color:#fff;border-radius:18px;padding:16px}
+#orderForm .summary .s-total{font-size:30px;font-weight:900;color:#fff}
+#orderForm .summary .s-txt{color:#e8eaee}
+#orderSiteBtn,#cartSiteCheckout{background:#e10600!important;color:#fff!important;border:0!important;border-radius:18px;min-height:68px;font-size:20px;font-weight:900;width:100%}
+#orderWhatsAppBtn,#cartCheckout{background:#fff!important;color:#111318!important;border:2px solid #d9dde3!important;border-radius:18px;min-height:56px;font-weight:800;width:100%}
+#orderForm .order-choice,#cartDrawer .order-choice{display:flex;flex-direction:column;gap:10px}
+.ws107-more{margin:10px 0;color:#5b6472}
+.ws107-more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.v64-recap{display:none!important}
+#orderSheet .order-sheet-panel{border-radius:24px 24px 0 0;max-height:94dvh;overflow:auto}
+@media(max-width:640px){#orderForm .f-grid{display:block}.ws107-pill{flex:1 1 18%}}
+</style>
+<script id="v107-order-js">
+(function(){"use strict";
+function $(id){return document.getElementById(id)}
+function fieldOf(el){return el?el.closest(".field"):null}
+function phoneOk(v){var d=String(v||"").replace(/\D/g,"");
+  if(d.indexOf("00212")===0)d="0"+d.slice(5);
+  else if(d.indexOf("212")===0&&d.length===12)d="0"+d.slice(3);
+  else if(d.length===9&&/^[67]/.test(d))d="0"+d;
+  return /^0[67]\d{8}$/.test(d)}
+function errSpan(el,msg){if(!el)return null;var f=fieldOf(el)||el.parentNode;
+  var s=f.querySelector(".ws107-err");if(!s){s=document.createElement("span");s.className="ws107-err";f.appendChild(s)}
+  s.textContent=msg;s.classList.toggle("show",!!msg);el.classList.toggle("err",!!msg);
+  if(msg)el.setAttribute("aria-invalid","true");else el.removeAttribute("aria-invalid");return s}
+var form=$("orderForm");if(!form)return;
+/* ---- restructure into 3 clear steps (same fields/ids/handlers) ---- */
+if(!form.querySelector(".ws107-step")){
+  var sub=$("formSubText");if(sub)sub.innerHTML="<b>Sahla: 3 étapes ghir.</b> Bla compte, bla carte. Paiement à la livraison.";
+  var grid=form.querySelector(".f-grid");
+  function step(n,title){var d=document.createElement("section");d.className="ws107-step";
+    d.innerHTML='<h4><span class="ws107-num">'+n+"</span>"+title+"</h4>";return d}
+  var s1=step(1,"Khtar pointure"),s2=step(2,"Smiytek w téléphone"),s3=step(3,"Chouf total w confirmer");
+  var anchor=grid||form.firstChild;
+  form.insertBefore(s1,anchor);form.insertBefore(s2,anchor);form.insertBefore(s3,anchor);
+  function move(el,to,hideSheet){var f=fieldOf(el);if(!f)return;if(hideSheet)f.classList.add("ws107-hide-sheet");to.appendChild(f)}
+  move($("fProduct"),s1,true);
+  move($("fColor"),s1,false);
+  move($("fSize"),s1,false);
+  var qtyBtn=$("qtyPlus");if(qtyBtn)move(qtyBtn,s1,false);
+  move($("fName"),s2);move($("fPhone"),s2);move($("fZone"),s2);move($("fCity"),s2);
+  var noteF=fieldOf($("fNote")),promoF=fieldOf($("fPromo"));
+  var more=document.createElement("details");more.className="ws107-more";
+  more.innerHTML="<summary>Code promo / note (optionnel)</summary>";
+  if(promoF)more.appendChild(promoF);if(noteF)more.appendChild(noteF);s3.appendChild(more);
+  var pack=$("packWalletWrap");if(pack)s3.appendChild(pack);
+  var summary=form.querySelector(".summary");if(summary)s3.appendChild(summary);
+  var choice=form.querySelector(".order-choice");if(choice)s3.appendChild(choice);
+  if(grid&&!grid.children.length)grid.remove();
+  var sizeField=$("fSizeField");
+  if(sizeField){var lab=sizeField.querySelector("label");if(lab)lab.textContent="Pointure *";
+    var pills=document.createElement("div");pills.className="ws107-pills";pills.id="ws107Pills";
+    sizeField.insertBefore(pills,$("fSize"));$("fSize").style.display="none";}
+}
+/* ---- big size pills synced with hidden select ---- */
+function buildPills(){var sel=$("fSize"),box=$("ws107Pills");if(!sel||!box)return;
+  var sig=sel.value+"|"+Array.prototype.map.call(sel.options,function(o){return o.value}).join(",");
+  if(box.__sig===sig)return;box.__sig=sig;box.innerHTML="";var has=false;
+  Array.prototype.forEach.call(sel.options,function(o){if(!o.value)return;has=true;
+    var b=document.createElement("button");b.type="button";b.className="ws107-pill"+(sel.value===o.value?" sel":"");
+    b.textContent=o.value;b.setAttribute("aria-pressed",sel.value===o.value?"true":"false");
+    b.onclick=function(){sel.value=o.value;sel.dispatchEvent(new Event("change",{bubbles:true}));buildPills();errSpan(sel,"")};
+    box.appendChild(b)});
+  var sf=$("fSizeField");if(sf&&has)sf.style.display="";
+}
+function totalTxt(){var t=($("summaryTotal")||{}).textContent||"";return t.replace(/\s+/g," ").trim()}
+function refreshBtn(){var b=$("orderSiteBtn");if(!b||b.disabled)return;
+  var t=totalTxt();b.innerHTML="✓ Confirmer la commande"+(t&&t.indexOf("--")!==0?" — "+t:"")+
+  '<small style="display:block;font-weight:600">Paiement à la livraison — bla compte</small>';
+  var w=$("orderWhatsAppBtn");if(w&&!w.querySelector("svg"))w.textContent="Commander sur WhatsApp";}
+function validate(focus){
+  var ok=true,first=null;
+  var size=$("fSize"),sf=$("fSizeField");
+  if(sf&&sf.style.display!=="none"&&size&&size.options.length>1&&!size.value){
+    errSpan(size,"Khtar pointure lwel 👆");ok=false;first=first||$("ws107Pills");}
+  else if(size)errSpan(size,"");
+  var name=$("fName");if(name&&name.value.trim().length<2){errSpan(name,"Kteb smiytek");ok=false;first=first||name}else if(name)errSpan(name,"");
+  var phone=$("fPhone");if(phone&&!phoneOk(phone.value)){errSpan(phone,"Numéro ghalet — kteb 06 wla 07 + 8 chiffres");ok=false;first=first||phone}else if(phone)errSpan(phone,"");
+  var zone=$("fZone");if(zone&&!zone.value){errSpan(zone,"Khtar lmdina dyalek");ok=false;first=first||zone}else if(zone)errSpan(zone,"");
+  if(!ok&&focus&&first){first.scrollIntoView({behavior:"smooth",block:"center"});
+    if(first.focus)setTimeout(function(){first.focus({preventScroll:true})},250);}
+  return ok;
+}
+["fName","fPhone","fZone"].forEach(function(id){var el=$(id);if(!el)return;
+  el.addEventListener("blur",function(){validate(false)});
+  el.addEventListener("input",function(){if(el.classList.contains("err"))validate(false);refreshBtn()});
+  el.addEventListener("change",function(){validate(false);refreshBtn()});});
+var fSize=$("fSize");if(fSize){fSize.addEventListener("change",function(){buildPills();refreshBtn()});
+  new MutationObserver(function(){buildPills();refreshBtn()}).observe(fSize,{childList:true});}
+var summary=$("summaryTotal");
+if(summary)new MutationObserver(refreshBtn).observe(summary,{childList:true,characterData:true,subtree:true});
+/* ---- no recap loop: validate inline, then auto-confirm recap if it appears ---- */
+document.addEventListener("click",function(ev){
+  var btn=ev.target.closest&&ev.target.closest("#orderSiteBtn,#orderWhatsAppBtn");
+  if(btn&&!validate(true)){ev.preventDefault();ev.stopImmediatePropagation();}
+},true);
+new MutationObserver(function(){
+  document.querySelectorAll(".v64-recap:not([hidden])").forEach(function(box){
+    var inCart=!!box.closest("#cartDrawer");
+    var valid=inCart?cartValid(false):validate(false);
+    var conf=box.querySelector(".v64-confirm");
+    box.hidden=true;
+    if(valid&&conf){setTimeout(function(){conf.click()},30);}
+    else if(!inCart){validate(true);}else{cartValid(true);}
+  });
+}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+/* ---- cart: same simplicity ---- */
+function cartValid(focus){var ok=true,first=null;
+  var n=$("cartName"),p=$("cartPhone"),z=$("cartZone");
+  if(n&&n.value.trim().length<2){errSpan(n,"Kteb smiytek");ok=false;first=first||n}else if(n)errSpan(n,"");
+  if(p&&!phoneOk(p.value)){errSpan(p,"Numéro ghalet — kteb 06 wla 07 + 8 chiffres");ok=false;first=first||p}else if(p)errSpan(p,"");
+  if(z&&!z.value){errSpan(z,"Khtar lmdina dyalek");ok=false;first=first||z}else if(z)errSpan(z,"");
+  if(!ok&&focus&&first){first.scrollIntoView({behavior:"smooth",block:"center"});
+    if(first.focus)setTimeout(function(){first.focus({preventScroll:true})},250);}
+  return ok;}
+document.addEventListener("click",function(ev){
+  var btn=ev.target.closest&&ev.target.closest("#cartSiteCheckout,#cartCheckout");
+  if(btn&&!cartValid(true)){ev.preventDefault();ev.stopImmediatePropagation();}
+},true);
+function cartBtn(){var b=$("cartSiteCheckout");if(!b||b.disabled)return;
+  var bd=($("cartBreakdown")||{}).textContent||"",m=bd.match(/Total[^0-9]*([0-9][0-9\s]*DH)/);
+  b.innerHTML="✓ Confirmer la commande"+(m?" — "+m[1].replace(/\s+/g," ").trim():"")+
+  '<small style="display:block;font-weight:600">Paiement à la livraison — bla compte</small>';}
+var bd=$("cartBreakdown");
+if(bd)new MutationObserver(cartBtn).observe(bd,{childList:true,characterData:true,subtree:true});
+/* modal primary label */
+function modalLabel(){var mb=$("modalBuy");if(mb&&!mb.disabled&&mb.textContent.indexOf("COMMANDER")!==0)mb.innerHTML="COMMANDER<small>Pointure + nom + téléphone, safy</small>";}
+buildPills();refreshBtn();cartBtn();
+setInterval(function(){buildPills();refreshBtn();modalLabel()},800);
+})();
+</script>
+
+</body>
 </html>
