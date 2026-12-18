@@ -538,3 +538,51 @@
   tick();
   setInterval(tick, 700);
 })();
+
+
+/* v121 — Store analytics juste au-dessus des cartes KPI réelles. */
+(function () {
+  if (window.__ws121) return;
+  window.__ws121 = 1;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var txt = function (el) { return (el && el.textContent || '').trim().replace(/\s+/g, ' '); };
+  function tick() {
+    try {
+      var d = $('#dashboard'); if (!d) return;
+      var av = $('.ws116-avatar', d);
+      if (av) { av.style.color = '#fff'; av.style.background = '#e30613'; }
+      var label = null;
+      $$('*', d).forEach(function (el) {
+        if (txt(el).indexOf('VISITES AUJOURD') === 0 && txt(el).length < 30) label = el;
+      });
+      if (!label) return;
+      var card = label, guard = 0;
+      while (card.parentElement && card.parentElement !== d && guard < 7) {
+        var p = card.parentElement;
+        if (p.children.length >= 4 && txt(p).indexOf('PRODUITS') >= 0 &&
+            txt(p).indexOf('CHIFFRE TOTAL') >= 0) break;
+        card = p; guard++;
+      }
+      var grid = card.parentElement;
+      if (!grid || grid === d) return;
+      grid.classList.add('ws121-kpis');
+      Array.prototype.slice.call(grid.children).forEach(function (c, i) {
+        c.classList.add('ws121-kpi');
+        var ic = c.firstElementChild;
+        if (ic) ic.classList.add('ws121-ic' + (i + 1));
+      });
+      var h = $('.ws116-sec-analytics', d);
+      if (!h) {
+        h = document.createElement('div');
+        h.className = 'ws116-sec ws116-sec-analytics';
+        var t = document.createElement('h3'); t.textContent = 'Store analytics';
+        var s = document.createElement('span'); s.textContent = 'Aujourd’hui';
+        h.appendChild(t); h.appendChild(s);
+      }
+      if (h.nextElementSibling !== grid) grid.parentElement.insertBefore(h, grid);
+    } catch (e) { /* dashboard d’origine préservé */ }
+  }
+  tick();
+  setInterval(tick, 700);
+})();
