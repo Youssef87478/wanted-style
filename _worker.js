@@ -49,7 +49,131 @@ function attemptKey(req,scope,id){
 async function sha256(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function cookie(req,name){const c=req.headers.get('cookie')||'';const m=c.match(new RegExp('(?:^|; )'+name+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}
 function randHex(n){return [...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join('');}
-async function requireAdmin(req,env){
+/* v114 admins : rôles et permissions par admin, application côté serveur (propriétaire = tout) */
+const ADMIN_PERMS=[['products_add','Ajouter des produits'],['products_edit','Modifier les produits (prix, stock, pointures)'],['products_delete','Supprimer des produits'],['orders_view','Voir les commandes'],['orders_manage','Gérer les commandes (statuts)'],['orders_delete','Supprimer des commandes'],['visitors','Visiteurs et statistiques'],['clients','Clients et inscriptions'],['reviews','Avis clients'],['settings','Réglages du site (promo, livraison, catégories, textes, services)'],['ai','Assistant AI']];
+const ADMIN_PERM_KEYS=ADMIN_PERMS.map(x=>x[0]);
+function cleanPerms(v){return ADMIN_PERM_KEYS.filter(k=>Array.isArray(v)&&v.includes(k));}
+function parsePerms(v){try{return cleanPerms(JSON.parse(v||'[]'));}catch(e){return [];}}
+function hasPerm(s,p){if(!s)return false;if(s.role==='owner')return true;const a=s.permissions||[];if(a.includes(p))return true;if(p==='orders_view'&&(a.includes('orders_manage')||a.includes('orders_delete')))return true;return false;}
+function permDenied(){return json({error:'Permission refusée pour cette tâche. Demandez au propriétaire.'},403);}
+async function ownerEmail(env){try{const r=await env.DB.prepare('SELECT email FROM admin WHERE id=1').first();return String((r&&r.email)||env.ADMIN_EMAIL||'admin@wantedstyle.ma').toLowerCase();}catch(e){return String(env.ADMIN_EMAIL||'admin@wantedstyle.ma').toLowerCase();}}
+async function getAdminSession(req,env){
+  const tok=cookie(req,'ws_session'); if(!tok) return null;
+  try{ await migrate(env); }catch(e){}
+  let row=null;
+  try{ row=await env.DB.prepare('SELECT s.expires_at AS exp,s.admin_id AS aid,a.email AS aemail,a.name AS aname,a.permissions AS aperms,a.active AS aactive FROM sessions s LEFT JOIN admins a ON a.id=s.admin_id WHERE s.token_hash=?').bind(await sha256(tok)).first(); }catch(e){ return null; }
+  if(!row||row.exp<=Date.now()) return null;
+  if(!row.aid) return {role:'owner',id:'owner',email:await ownerEmail(env),name:'Propriétaire',permissions:ADMIN_PERM_KEYS.slice()};
+  if(row.aactive!==1||!row.aemail) return null;
+  return {role:'admin',id:row.aid,email:row.aemail,name:row.aname||row.aemail,permissions:parsePerms(row.aperms)};
+}
+async function requireAdmin(req,env){ return !!(await getAdminSession(req,env)); }
+async function requirePerm(req,env,p){ const s=await getAdminSession(req,env); return hasPerm(s,p)?s:null; }
+function adminPermFor(path,method){
+  if(path==='orders'&&method==='GET') return 'orders_view';
+  if(path.startsWith('admin/orders/')) return method==='DELETE'?'orders_delete':'orders_manage';
+  if(path.startsWith('admin/reviews')) return 'reviews';
+  if(path.startsWith('admin/clients')) return 'clients';
+  if(path==='admin/visits'||path==='admin/analytics') return 'visitors';
+  if(path==='admin/ai-stats'||path==='admin/ai-usage') return 'ai';
+  if(path==='admin/media') return 'media';
+  if(path==='admin/audit') return 'owner';
+  return null;
+}
+async function handleAdminMe(req,env){ const s=await getAdminSession(req,env); if(!s) return json({error:'Non autorisé'},401); return json({role:s.role,email:s.email,name:s.name,permissions:s.permissions,catalog:ADMIN_PERMS.map(x=>({key:x[0],label:x[1]}))}); }
+async function handleAdmins(req,env,path){
+  const s=await getAdminSession(req,env); if(!s) return json({error:'Non autorisé'},401);
+  if(s.role!=='owner') return permDenied();
+  await migrate(env);
+  const id=path.split('/')[2]?decodeURIComponent(path.split('/')[2]):null;
+  if(req.method==='GET'&&!id){ const r=await env.DB.prepare('SELECT id,name,email,permissions,active,created_at FROM admins ORDER BY created_at ASC').all(); return json({admins:(r.results||[]).map(a=>({id:a.id,name:a.name,email:a.email,permissions:parsePerms(a.permissions),active:a.active===1,created_at:a.created_at})),catalog:ADMIN_PERMS.map(x=>({key:x[0],label:x[1]}))}); }
+  if(req.method==='POST'&&!id){
+    const b=await req.json().catch(()=>({}));
+    const name=String(b.name||'').trim().slice(0,80);
+    const email=String(b.email||'').trim().toLowerCase();
+    const pass=String(b.password||'');
+    if(!name) return json({error:'Nom requis.'},400);
+    if(!validEmail(email)) return json({error:'Email invalide.'},400);
+    if(email===await ownerEmail(env)) return json({error:'Cet email est celui du propriétaire.'},400);
+    if(!passwordPolicyOk(pass)) return json({error:PASS_ERR},400);
+    const perms=cleanPerms(b.permissions);
+    const ex=await env.DB.prepare('SELECT id FROM admins WHERE email=?').bind(email).first();
+    if(ex) return json({error:'Un admin avec cet email existe déjà.'},409);
+    const aid='adm_'+randHex(8);
+    await env.DB.prepare('INSERT INTO admins(id,name,email,pass_hash,permissions,active,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?)').bind(aid,name,email,await hashPassword(pass),JSON.stringify(perms),Date.now(),Date.now()).run();
+    await audit(env,'admin_create',email+' par '+s.email+' ['+perms.join(',')+']');
+    return json({ok:true,id:aid},201);
+  }
+  if((req.method==='PUT'||req.method==='DELETE')&&id){
+    const cur=await env.DB.prepare('SELECT * FROM admins WHERE id=?').bind(id).first();
+    if(!cur) return json({error:'Admin introuvable.'},404);
+    if(req.method==='DELETE'){
+      await env.DB.prepare('DELETE FROM sessions WHERE admin_id=?').bind(id).run();
+      await env.DB.prepare('DELETE FROM admins WHERE id=?').bind(id).run();
+      await audit(env,'admin_delete',cur.email+' par '+s.email);
+      return json({ok:true});
+    }
+    const b=await req.json().catch(()=>({}));
+    const name=b.name!==undefined?String(b.name||'').trim().slice(0,80):cur.name;
+    const email=b.email!==undefined?String(b.email||'').trim().toLowerCase():cur.email;
+    if(!name) return json({error:'Nom requis.'},400);
+    if(!validEmail(email)) return json({error:'Email invalide.'},400);
+    if(email===await ownerEmail(env)) return json({error:'Cet email est celui du propriétaire.'},400);
+    const dup=await env.DB.prepare('SELECT id FROM admins WHERE email=? AND id<>?').bind(email,id).first();
+    if(dup) return json({error:'Un admin avec cet email existe déjà.'},409);
+    const perms=b.permissions!==undefined?cleanPerms(b.permissions):parsePerms(cur.permissions);
+    const active=b.active!==undefined?(b.active?1:0):cur.active;
+    let hash=cur.pass_hash;
+    if(b.password){ if(!passwordPolicyOk(String(b.password))) return json({error:PASS_ERR},400); hash=await hashPassword(String(b.password)); }
+    await env.DB.prepare('UPDATE admins SET name=?,email=?,pass_hash=?,permissions=?,active=?,updated_at=? WHERE id=?').bind(name,email,hash,JSON.stringify(perms),active,Date.now(),id).run();
+    if(b.password||!active) await env.DB.prepare('DELETE FROM sessions WHERE admin_id=?').bind(id).run();
+    await audit(env,'admin_update',email+' par '+s.email+' ['+perms.join(',')+'] actif='+active);
+    return json({ok:true});
+  }
+  return json({error:'Not found'},404);
+}
+function mergeStateForPerms(cur,incoming,s){
+  const ignored=[];
+  const curP=Array.isArray(cur.products)?cur.products:[];
+  const inP=Array.isArray(incoming.products)?incoming.products:[];
+  const curById={}; curP.forEach(p=>{ if(p&&p.id!==undefined) curById[String(p.id)]=p; });
+  const canEdit=hasPerm(s,'products_edit');
+  const ordered=canEdit?inP:curP.concat(inP.filter(p=>p&&curById[String(p.id)]===undefined));
+  const seen={}; const out=[];
+  ordered.forEach(p=>{
+    if(!p||p.id===undefined) return;
+    const id=String(p.id); if(seen[id]) return; seen[id]=1;
+    const old=curById[id];
+    const submitted=inP.find(x=>x&&String(x.id)===id);
+    if(!old){ if(hasPerm(s,'products_add')) out.push(p); else ignored.push('products_add:'+id); return; }
+    if(!submitted){ if(hasPerm(s,'products_delete')) ignored.push('deleted:'+id); else { out.push(old); ignored.push('products_delete:'+id); } return; }
+    if(JSON.stringify(submitted)!==JSON.stringify(old)){ if(canEdit) out.push(submitted); else { out.push(old); ignored.push('products_edit:'+id); } return; }
+    out.push(old);
+  });
+  curP.forEach(p=>{ if(!p||p.id===undefined) return; const id=String(p.id); if(seen[id]) return; seen[id]=1; if(hasPerm(s,'products_delete')) ignored.push('deleted:'+id); else { out.push(p); ignored.push('products_delete:'+id); } });
+  incoming.products=out;
+  const curS=(cur.settings&&typeof cur.settings==='object')?cur.settings:{};
+  if(!incoming.settings||typeof incoming.settings!=='object'){ incoming.settings=curS; }
+  else{
+    const inS=incoming.settings; const outS={}; const keys={};
+    Object.keys(curS).forEach(k=>keys[k]=1); Object.keys(inS).forEach(k=>keys[k]=1);
+    Object.keys(keys).forEach(k=>{
+      const allowed=/^ai[A-Z]/.test(k)?hasPerm(s,'ai'):hasPerm(s,'settings');
+      if(allowed){ if(k in inS) outS[k]=inS[k]; }
+      else { if(k in curS) outS[k]=curS[k]; if(JSON.stringify(inS[k])!==JSON.stringify(curS[k])) ignored.push('settings:'+k); }
+    });
+    if(!hasPerm(s,'settings')&&outS._wsExtra&&typeof outS._wsExtra==='object'){
+      const ex=Object.assign({},outS._wsExtra);
+      const curEx=(curS._wsExtra&&typeof curS._wsExtra==='object')?curS._wsExtra:{};
+      if('promos' in curEx) ex.promos=curEx.promos; else delete ex.promos;
+      outS._wsExtra=ex;
+    }
+    incoming.settings=outS;
+  }
+  incoming._ignored=ignored;
+  return incoming;
+}
+async function requireAdminLegacy(req,env){
   const tok=cookie(req,'ws_session'); if(!tok) return false;
   const row=await env.DB.prepare('SELECT expires_at FROM sessions WHERE token_hash=?').bind(await sha256(tok)).first();
   return !!row && row.expires_at>Date.now();
@@ -125,6 +249,8 @@ function migrate(env){
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS events(
         day TEXT NOT NULL, event TEXT NOT NULL, label TEXT NOT NULL DEFAULT '',
         count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,event,label))`).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS admins(id TEXT PRIMARY KEY,name TEXT,email TEXT UNIQUE,pass_hash TEXT,permissions TEXT DEFAULT '[]',active INTEGER DEFAULT 1,created_at INTEGER,updated_at INTEGER)`).run();
+      try{ await env.DB.prepare('ALTER TABLE sessions ADD COLUMN admin_id TEXT').run(); }catch(e){}
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS login_attempts(
         key TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0,
         locked_until INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0)`).run();
@@ -624,7 +750,7 @@ async function handleChat(request,env){
   const state=await getState(env).catch(()=>null);
   const cfg=aiConfig(state);
   const recoProducts=aiRecommendProducts(state,lastUser.content);
-  const isTest=body.test===true&&await requireAdmin(request,env);
+  const isTest=body.test===true&&!!await requirePerm(request,env,'ai');
   if(!cfg.enabled&&!isTest) return json({error:'Assistant mtfi daba.',enabled:false},403);
   if(!isTest){
     const ip=request.headers.get('cf-connecting-ip')||'local';
@@ -937,6 +1063,10 @@ export async function onRequest({request,env,params}){
   const path=(params.path||[]).join('/'); const method=request.method;
   try{
     if(!csrfOk(request)) return json({error:'Origine ma msmouhach.'},403);
+    if(path==='admin/me'&&method==='GET') return handleAdminMe(request,env);
+    if(path==='admin/admins'||path.startsWith('admin/admins/')) return handleAdmins(request,env,path);
+    const permGate=adminPermFor(path,method);
+    if(permGate){ const sessGate=await getAdminSession(request,env); if(!sessGate) return json({error:'Non autorisé'},401); const gateOk=permGate==='owner'?sessGate.role==='owner':permGate==='media'?(hasPerm(sessGate,'products_add')||hasPerm(sessGate,'products_edit')):hasPerm(sessGate,permGate); if(!gateOk) return permDenied(); }
     if(path==='visit'&&method==='POST') return handleVisit(request,env);
     if(path==='event'&&method==='POST') return handleEvent(request,env);
     if(path==='admin/analytics'&&method==='GET') return handleAdminAnalytics(request,env);
@@ -957,9 +1087,10 @@ export async function onRequest({request,env,params}){
     if(path==='state'&&method==='GET'){
       await migrate(env);
       const state=await getState(env);
-      const isAdmin=await requireAdmin(request,env).catch(()=>false);
-      if(state&&state.settings&&!isAdmin){ delete state.settings.aiPrompt; delete state.settings.adminPassHash; if(state.settings._wsExtra) state.settings._wsExtra.promos=[]; } /* v103-fix */
-      return json({state,admin:isAdmin});
+      const sessState=await getAdminSession(request,env).catch(()=>null);
+      const isAdmin=!!sessState;
+      if(state&&state.settings){ delete state.settings.adminPassHash; if(!hasPerm(sessState,'ai')) delete state.settings.aiPrompt; if(!hasPerm(sessState,'settings')&&state.settings._wsExtra) state.settings._wsExtra.promos=[]; }
+      return json({state,admin:isAdmin,role:sessState?sessState.role:null,email:sessState?sessState.email:null,name:sessState?sessState.name:null,permissions:sessState?sessState.permissions:[]});
     }
     if(path==='login'&&method==='POST'){
       await migrate(env);
@@ -970,13 +1101,17 @@ export async function onRequest({request,env,params}){
       const admin=await env.DB.prepare('SELECT email,pass_hash FROM admin WHERE id=1').first();
       const expEmail=(admin?.email||env.ADMIN_EMAIL||'admin@wantedstyle.ma').toLowerCase();
       const expHash=admin?.pass_hash||env.ADMIN_PASSWORD_SHA256||'';
-      if(String(email||'').trim().toLowerCase()!==expEmail||!expHash||!timingSafeEq(await sha256(String(password||'')),expHash)){
+      const loginEmail=String(email||'').trim().toLowerCase();
+      let subAdmin=null;
+      const ownerOk=loginEmail===expEmail&&!!expHash&&timingSafeEq(await sha256(String(password||'')),expHash);
+      if(!ownerOk){ try{ const rowSub=await env.DB.prepare('SELECT * FROM admins WHERE email=? AND active=1').bind(loginEmail).first(); if(rowSub&&await verifyPassword(String(password||''),rowSub.pass_hash)) subAdmin=rowSub; }catch(e){} }
+      if(!ownerOk&&!subAdmin){
         await loginFail(env,key);
         return json({error:'Email ou mot de passe incorrect'},401);
       }
       await loginClear(env,key);
       const tok=randHex(32);
-      await env.DB.prepare('INSERT INTO sessions(token_hash,expires_at) VALUES(?,?)').bind(await sha256(tok),Date.now()+7*864e5).run();
+      await env.DB.prepare('INSERT INTO sessions(token_hash,expires_at,admin_id) VALUES(?,?,?)').bind(await sha256(tok),Date.now()+7*864e5,subAdmin?subAdmin.id:null).run();
       return json({ok:true},200,{'set-cookie':`ws_session=${tok}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${7*86400}`});
     }
     if(path==='logout'&&method==='POST'){
@@ -985,7 +1120,8 @@ export async function onRequest({request,env,params}){
       return json({ok:true},200,{'set-cookie':'ws_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0'});
     }
     if(path==='state'&&method==='PUT'){
-      if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
+      const sessPut=await getAdminSession(request,env);
+      if(!sessPut) return json({error:'Non autorisé'},401);
       const state=await request.json();
       if(!Array.isArray(state.products)||!state.products.length||state.products.length>500) return json({error:'products manquant'},400);
       if(state.settings!==undefined&&(typeof state.settings!=='object'||state.settings===null||Array.isArray(state.settings)))
@@ -1002,9 +1138,24 @@ export async function onRequest({request,env,params}){
       const tooBig=(state.products||[]).find(p=>JSON.stringify(p).length>1900000)||
         Object.values(state.settings||{}).some(v=>JSON.stringify(v).length>1900000);
       if(tooBig) return json({error:'Produit/settings kbira bzaf l D1 — vidéo khassha t7at b /api/admin/media.'},413);
-      await putState(env,state); return json({ok:true,products:state.products.length});
+      let ignoredPut=[];
+      if(sessPut.role!=='owner'){ const curStatePut=await getState(env); if(curStatePut){ const mergedPut=mergeStateForPerms(curStatePut,state,sessPut); ignoredPut=mergedPut._ignored||[]; delete mergedPut._ignored; } }
+      await putState(env,state); return json({ok:true,products:state.products.length,ignored:ignoredPut});
     }
     if(path==='change-password'&&method==='POST'){
+      const sessCP=await getAdminSession(request,env);
+      if(sessCP&&sessCP.role==='admin'){
+        const bcp=await request.json().catch(()=>({}));
+        await migrate(env);
+        const rowCP=await env.DB.prepare('SELECT * FROM admins WHERE id=?').bind(sessCP.id).first();
+        if(!rowCP||!await verifyPassword(String(bcp.currentPassword||''),rowCP.pass_hash)) return json({error:'Mot de passe actuel incorrect'},401);
+        if(!passwordPolicyOk(bcp.password)) return json({error:PASS_ERR},400);
+        await env.DB.prepare('UPDATE admins SET pass_hash=?,updated_at=? WHERE id=?').bind(await hashPassword(String(bcp.password)),Date.now(),sessCP.id).run();
+        const tokCP=cookie(request,'ws_session');
+        await env.DB.prepare('DELETE FROM sessions WHERE admin_id=? AND token_hash<>?').bind(sessCP.id,await sha256(tokCP||'')).run();
+        await audit(env,'admin_password',sessCP.email);
+        return json({ok:true});
+      }
       if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
       const {email,password,currentPassword}=await request.json();
       await migrate(env);
@@ -1018,7 +1169,7 @@ export async function onRequest({request,env,params}){
       await env.DB.prepare('INSERT INTO admin(id,email,pass_hash) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET email=excluded.email,pass_hash=excluded.pass_hash')
         .bind(newEmail,await sha256(password)).run();
       const curTok=cookie(request,'ws_session');
-      await env.DB.prepare('DELETE FROM sessions WHERE token_hash<>?').bind(await sha256(curTok||'')).run();
+      await env.DB.prepare('DELETE FROM sessions WHERE admin_id IS NULL AND token_hash<>?').bind(await sha256(curTok||'')).run();
       return json({ok:true});
     }
     if(path==='promo/validate'&&method==='POST'){ /* v103-fix */
