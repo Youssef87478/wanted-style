@@ -55,15 +55,15 @@ jobs:
           s=s.replace(anchor,chr(10).join(views)+chr(10)+anchor)
           assert 'tidy.js?v=2' in s
           s=s.replace('tidy.js?v=2','tidy.js?v=3',1)
-          io.open('index.html','w',encoding='utf-8').write(s)
           t=io.open('tidy.js',encoding='utf-8').read()
           assert 'Platform Charms' not in t
-          old='var ORDER = ["Mind Sport", "Camo Branches"'
-          assert old in t
-          t=t.replace(old,'var ORDER = ["Mind Sport", "Platform Charms", "Camo Branches"',1)
-          old2='if (/mind/.test(t)) return "Mind Sport";'
-          assert old2 in t
-          t=t.replace(old2,old2+chr(10)+'    if (/platform charms|platform marble/.test(t)) return "Platform Charms";',1)
+          old='var ORDER=["Mind Sport","Camo Branches"'
+          assert old in t, 'ORDER anchor'
+          t=t.replace(old,'var ORDER=["Mind Sport","Platform Charms","Camo Branches"',1)
+          old2='if(t.indexOf("mind")>-1)return "Mind Sport";'
+          assert old2 in t, 'modelOf anchor'
+          t=t.replace(old2,old2+'if(t.indexOf("platform charms")>-1||t.indexOf("platform marble")>-1)return "Platform Charms";',1)
+          io.open('index.html','w',encoding='utf-8').write(s)
           io.open('tidy.js','w',encoding='utf-8').write(t)
           print('patched 5 products')
           PY
