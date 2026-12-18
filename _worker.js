@@ -115,7 +115,7 @@ function migrate(env){
         day TEXT NOT NULL, page TEXT DEFAULT '', produit TEXT DEFAULT '',
         source TEXT DEFAULT '', referrer_host TEXT DEFAULT '',
         utm_source TEXT DEFAULT '', utm_medium TEXT DEFAULT '', utm_campaign TEXT DEFAULT '',
-        country TEXT DEFAULT '', city TEXT DEFAULT '')`).run();
+        country TEXT DEFAULT '', city TEXT DEFAULT '')`).run(); for(const c of ['device','browser','screen','lang','url','region','fbclid','gclid','ttclid','utm_term','utm_content','referrer']){try{await env.DB.prepare('ALTER TABLE visit_detail ADD COLUMN '+c+' TEXT').run();}catch(e){}}
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS audit_log(
         id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, detail TEXT DEFAULT '',
         created_at INTEGER NOT NULL)`).run();
@@ -817,7 +817,7 @@ async function handleVisit(request,env){
       VALUES(?,?,?,?,?,?,?,?,?,?,?)`)
       .bind(Date.now(),day,clean(body.page,120)||'/',clean(body.produit,120),source,refHost,
         utmS,clean(body.utm_medium,60),clean(body.utm_campaign,80),
-        clean(cf.country,8),clean(cf.city,60)).run();
+        clean(cf.country,8),clean(cf.city,60),clean(body.device,80),clean(body.browser,160),clean(body.screen,40),clean(body.lang,40),clean(body.url,300),clean(cf.region,80),clean(body.fbclid,200),clean(body.gclid,200),clean(body.ttclid,200),clean(body.utm_term,120),clean(body.utm_content,120),clean(body.referrer,300)).run();
   }catch(e){/* le comptage principal reste valide */}
   return json({ok:true});
 }
@@ -831,7 +831,7 @@ async function handleAdminVisits(request,env){
   let recent=[],sources7=[],topPages7=[];
   try{
     const since7=visitDay(6);
-    const rec=await env.DB.prepare('SELECT created_at,page,produit,source,country,city FROM visit_detail ORDER BY id DESC LIMIT 50').all();
+    const rec=await env.DB.prepare('SELECT * FROM visit_detail ORDER BY id DESC LIMIT 1000').all();
     recent=rec.results||[];
     const src=await env.DB.prepare('SELECT source,COUNT(*) AS count FROM visit_detail WHERE day>=? GROUP BY source ORDER BY count DESC LIMIT 10').bind(since7).all();
     sources7=src.results||[];
