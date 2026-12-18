@@ -33,3 +33,13 @@ body{background:#fff!important;color:var(--ws-black)}
 #promo-pack{background:#fafafa!important}
 @media(max-width:1180px){#produits .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:860px){#produits .wrap{padding:0 16px!important}#produits .shop{grid-template-columns:1fr!important;gap:18px!important}#produits .filters{position:static!important;max-height:none;border-right:0!important;border-bottom:1px solid var(--ws-line)!important;padding:0 0 16px!important}#produits .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 12px!important}#produits{padding-top:20px!important}}
+
+#produits h1{text-align:left!important;font-size:clamp(26px,3vw,38px)!important;line-height:1.12!important;margin:0 0 8px!important}
+#wsFilters{background:#fff!important;border:1px solid var(--ws-line)!important;border-radius:8px!important;box-shadow:none!important;padding:14px 16px!important;margin:0 0 26px!important}
+.ws-f-title{color:var(--ws-black)!important;letter-spacing:.1em!important}
+.ws-f-group label{color:var(--ws-muted)!important}
+#wsFilters select{background:#fff!important;border:1px solid #d8d8d8!important;border-radius:4px!important;color:var(--ws-black)!important;min-height:40px!important}
+.ws-f-clear{background:var(--ws-black)!important;color:#fff!important;border-radius:4px!important}
+#produits .card .ph{height:270px!important;aspect-ratio:auto!important}
+#produits .card .ph img{object-fit:cover!important}
+@media(max-width:640px){#produits .card .ph{height:190px!important}}
