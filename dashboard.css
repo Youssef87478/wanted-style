@@ -145,3 +145,5 @@ dialog:has(#dashboard){position:fixed!important;inset:0!important;width:100dvw!i
   .ws116-kpi{padding:15px!important;border-radius:20px!important}
   .ws116-hello>*:nth-child(2){font-size:23px!important}
 }
+
+.ws116-avatar{color:#fff!important}
