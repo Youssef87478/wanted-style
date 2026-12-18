@@ -1,7 +1,7 @@
 /* WANTED STYLE — Dashboard v116 (référence IMG_4562)
    Hi / Store analytics / Earnings history / My products / bottom nav.
    Aucune donnée inventée : on réorganise les blocs réels existants,
-   la bottom nav clique les vrais boutons de la barre latérale,
+   la bottom nav clique les vrais onglets (data-dtab) du dashboard,
    l'aperçu produits lit le vrai catalogue affiché sur la page. */
 (function () {
   if (window.__ws116) return;
@@ -11,11 +11,15 @@
   var txt = function (el) { return (el && el.textContent || '').trim().replace(/\s+/g, ' '); };
 
   function dlg() {
-    return $$('dialog').filter(function (d) { return d.querySelector('.adm-side'); })[0] || null;
+    return $('#dashboard') ||
+      $$('dialog').filter(function (d) { return d.querySelector('.adm-side'); })[0] || null;
   }
   function navBtn(label) {
     var d = dlg(); if (!d) return null;
-    return $$('.adm-side button', d).filter(function (b) { return txt(b).indexOf(label) === 0; })[0] || null;
+    return $$('[data-dtab], .adm-side button', d).filter(function (b) {
+      return !b.closest('#wsBottom') && !b.closest('#wsPlus') && !b.closest('#ws116Nav') &&
+        txt(b).indexOf(label) === 0;
+    })[0] || null;
   }
   function setActive(label) {
     $$('#ws116Nav button[data-go]').forEach(function (b) {
@@ -29,8 +33,8 @@
     var b = navBtn(label);
     if (b) { b.click(); setActive(label); }
     closePlus();
-    var main = $('.adm-main', dlg() || document);
-    if (main) main.scrollTop = 0;
+    var d = dlg();
+    if (d) { d.scrollTop = 0; $$('.dash-panel, .adm-main', d).forEach(function (p) { p.scrollTop = 0; }); }
   }
 
   var ICONS = {
@@ -74,18 +78,21 @@
   function tagPlusMenu(d) {
     var existing = $('.ws116-plusmenu', d);
     if (existing) return existing;
-    var seed = $$('button', d).filter(function (b) {
-      return !b.closest('.adm-side') && !b.closest('#ws116Nav') &&
-        PLUS_LABELS.indexOf(txt(b).split(' (')[0]) >= 0;
-    })[0];
-    if (!seed) return null;
-    var el = seed;
-    while (el.parentElement && el.parentElement !== d) {
-      var count = $$('button', el.parentElement).filter(function (b) {
-        return PLUS_LABELS.indexOf(txt(b).split(' (')[0]) >= 0;
-      }).length;
-      el = el.parentElement;
-      if (count >= 4) break;
+    var el = $('#wsPlus', d);
+    if (!el) {
+      var seed = $$('button', d).filter(function (b) {
+        return !b.hasAttribute('data-dtab') && !b.closest('#ws116Nav') &&
+          PLUS_LABELS.indexOf(txt(b).split(' (')[0]) >= 0;
+      })[0];
+      if (!seed) return null;
+      el = seed;
+      while (el.parentElement && el.parentElement !== d) {
+        var count = $$('button', el.parentElement).filter(function (b) {
+          return PLUS_LABELS.indexOf(txt(b).split(' (')[0]) >= 0;
+        }).length;
+        el = el.parentElement;
+        if (count >= 4) break;
+      }
     }
     el.classList.add('ws116-plusmenu');
     $$('button', el).forEach(function (b) {
@@ -139,7 +146,7 @@
     }
     if (chartBox && !$('#ws116Products', dash)) {
       var arts = $$('main article').filter(function (a) {
-        return !a.closest('dialog') && a.querySelector('img') && a.querySelector('h3');
+        return !a.closest('#dashboard') && a.querySelector('img') && a.querySelector('h3');
       }).slice(0, 8);
       if (arts.length >= 4) {
         var wrap = document.createElement('section');
@@ -194,30 +201,30 @@
   }
 
   function topTitle(d) {
-    $$('h2', d).forEach(function (h) {
-      if (h.closest('.adm-side') || h.closest('#admDash')) return;
-      var t = txt(h);
-      if (t === 'Produits') h.textContent = 'My products';
-      if (t === 'Accueil') {
-        var el = h;
-        while (el.parentElement && el.parentElement !== d &&
-               !$$('button', el.parentElement).some(function (b) { return txt(b) === 'Voir le site'; })) {
-          el = el.parentElement;
-        }
-        el.classList.add('ws116-hide-title');
-      }
+    var ti = $('#dashTitle', d);
+    if (ti) {
+      var t = txt(ti);
+      if (t === 'Produits') ti.textContent = 'My products';
+      if (t === 'Accueil' && ti.parentElement) ti.parentElement.classList.add('ws116-hide-title');
+      if (t !== 'Accueil' && ti.parentElement) ti.parentElement.classList.remove('ws116-hide-title');
       var map = { 'Accueil': 'Accueil', 'Commandes': 'Commandes', 'My products': 'Produits', 'Produits': 'Produits' };
       if (map[t]) setActive(map[t]);
-    });
+      return;
+    }
   }
 
   function tick() {
     try {
       var d = dlg();
-      var open = !!(d && (d.open || d.hasAttribute('open')));
+      var open = false;
+      if (d) {
+        var r = d.getBoundingClientRect();
+        open = r.width > 0 && getComputedStyle(d).display !== 'none' &&
+          getComputedStyle(d).visibility !== 'hidden';
+      }
       document.body.classList.toggle('ws116-open', open);
       $$('button').forEach(function (b) {
-        if (!b.closest('dialog') && txt(b) === 'Assistant AI') b.classList.add('ws116-assistant');
+        if (!b.closest('#dashboard') && txt(b) === 'Assistant AI') b.classList.add('ws116-assistant');
       });
       if (!d) return;
       buildBottomNav(d);
