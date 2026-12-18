@@ -60,6 +60,13 @@ main h1::before{content:"Collection";display:block;font-size:clamp(30px,4vw,44px
 #produits .toolbar .search svg{position:absolute!important;left:14px!important;top:50%!important;transform:translateY(-50%)!important;pointer-events:none;z-index:1}
 
 /* Mobile : barre livraison, logo centre, recherche + panier, fil d'Ariane, cartes categories en images, barre Filtre, produits en 2 colonnes */
+
+/* Correction en-tete : alignement titre + suppression textes restants */
+.coll-head{width:min(1216px,calc(100% - 32px))!important;max-width:1216px!important;margin:24px auto 8px!important;padding:0!important;text-align:left!important}
+.coll-head p{display:none!important}
+main h1{width:100%!important;margin:0!important}
+section:has(.toolbar) .sec-head,section:has(.toolbar) .f-note,section:has(.toolbar) .toolbar+p,section:has(.toolbar) .toolbar~.f-note,main:has(.toolbar)>.sec-head,main:has(.toolbar)>.f-note{display:none!important}
+@media(max-width:720px){.coll-head{width:auto!important;margin:14px 16px 4px!important}main h1{margin:0!important}}
 @media(max-width:720px){
 .topbar{background:#111!important;color:#fff!important;text-align:center!important;font-size:10px!important;letter-spacing:.07em!important;padding:8px 10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.nav .nav-in{display:grid!important;grid-template-columns:44px 1fr auto;align-items:center;gap:4px;padding:10px 12px!important;position:relative}
