@@ -237,3 +237,139 @@
   tick();
   setInterval(tick, 700);
 })();
+
+
+/* v117 — repérage par les textes réels affichés (les anciennes classes
+   ws97 ne correspondent plus toutes au DOM actuel). */
+(function () {
+  if (window.__ws117) return;
+  window.__ws117 = 1;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var txt = function (el) { return (el && el.textContent || '').trim().replace(/\s+/g, ' '); };
+  function smallest(root, test) {
+    var found = null;
+    $$('*', root).forEach(function (el) {
+      if (test(txt(el)) && (!found || txt(el).length <= txt(found).length)) found = el;
+    });
+    return found;
+  }
+  function go(label) {
+    var d = $('#dashboard'); if (!d) return;
+    var b = $$('[data-dtab]', d).filter(function (x) {
+      return !x.closest('#wsBottom') && !x.closest('#wsPlus') && txt(x).indexOf(label) === 0;
+    })[0];
+    if (b) b.click();
+  }
+  function head(title, right, fn) {
+    var h = document.createElement('div'); h.className = 'ws116-sec';
+    var t = document.createElement('h3'); t.textContent = title; h.appendChild(t);
+    if (fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = right;
+      b.addEventListener('click', fn); h.appendChild(b); }
+    else if (right) { var s = document.createElement('span'); s.textContent = right; h.appendChild(s); }
+    return h;
+  }
+  function tick() {
+    try {
+      var d = $('#dashboard'); if (!d) return;
+      var side = $('[role="tablist"]', d);
+      if (side) side.classList.add('ws116-side');
+      $$('button').forEach(function (b) {
+        if (!b.closest('#dashboard') && txt(b).indexOf('Assistant') === 0) b.classList.add('ws116-assistant');
+      });
+      var ti = $('#dashTitle', d);
+      if (ti && txt(ti) === 'Vue d’ensemble' && ti.parentElement) {
+        ti.parentElement.classList.add('ws116-hide-title');
+      }
+      /* Hi, Youssef */
+      var helloTxt = smallest(d, function (t) { return t.indexOf('Bonjour Youssef') === 0; });
+      if (helloTxt) {
+        var hello = helloTxt;
+        while (hello.parentElement && hello.parentElement !== d && txt(hello.parentElement).length < 240) {
+          hello = hello.parentElement;
+        }
+        hello.classList.add('ws116-hello');
+        $$('*', hello).concat([hello]).forEach(function (el) {
+          Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+            if (n.nodeType === 3 && n.textContent.indexOf('Bonjour Youssef') >= 0) {
+              n.textContent = n.textContent.replace(/Bonjour Youssef\s*👋?/, 'Hi, Youssef');
+            }
+            if (n.nodeType === 3 && n.textContent.indexOf('Visites, commandes et argent') >= 0) {
+              n.textContent = 'Voici ta boutique aujourd’hui — WANTED STYLE, Laâyoune.';
+            }
+          });
+        });
+        if (!$('.ws116-avatar', hello)) {
+          var av = document.createElement('div'); av.className = 'ws116-avatar'; av.textContent = 'Y';
+          hello.insertBefore(av, hello.firstChild);
+          var bell = document.createElement('button'); bell.type = 'button'; bell.className = 'ws116-bell';
+          bell.setAttribute('aria-label', 'Voir les commandes');
+          bell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+          bell.addEventListener('click', function () { go('Commandes'); });
+          hello.appendChild(bell);
+        }
+      }
+      /* Store analytics */
+      var label = smallest(d, function (t) { return t === 'VISITES AUJOURD’HUI' || t === "VISITES AUJOURD'HUI"; });
+      if (label && label.parentElement && label.parentElement.parentElement) {
+        var card = label.parentElement, grid = card.parentElement;
+        if (grid.children.length >= 4) {
+          grid.classList.add('ws116-kpis');
+          Array.prototype.slice.call(grid.children).forEach(function (c) { c.classList.add('ws116-kpi'); });
+          if (!$('.ws116-sec-analytics', d)) {
+            var h = head('Store analytics', 'Aujourd’hui'); h.classList.add('ws116-sec-analytics');
+            grid.parentElement.insertBefore(h, grid);
+          }
+        }
+      }
+      /* Actions rapides en double de la bottom nav : masquées */
+      $$('button', d).forEach(function (b) {
+        if (b.hasAttribute('data-dtab') || b.closest('#ws116Nav')) return;
+        if (['Commandes', 'Produits', '+ Produit', 'Clients'].indexOf(txt(b)) < 0) return;
+        var p = b.parentElement;
+        if (p && $$('button', p).length >= 4) p.classList.add('ws116-hide-title');
+      });
+      /* Earnings history + My products */
+      var rapport = $$('h3', d).filter(function (h) { return txt(h) === 'Rapport des ventes'; })[0];
+      if (rapport) {
+        rapport.textContent = 'Earnings history';
+        var box = rapport;
+        while (box.parentElement && box.parentElement !== d &&
+               !box.querySelector('svg, canvas, img')) box = box.parentElement;
+        box.classList.add('ws116-earn');
+        if (!$('#ws116Products', d)) {
+          var arts = $$('main article').filter(function (a) {
+            return !a.closest('#dashboard') && a.querySelector('img') && a.querySelector('h3');
+          }).slice(0, 8);
+          if (arts.length >= 4) {
+            var wrap = document.createElement('section'); wrap.id = 'ws116Products';
+            wrap.appendChild(head('My products', 'Voir tout →', function () { go('Produits'); }));
+            var pg = document.createElement('div'); pg.className = 'ws116-pgrid';
+            arts.forEach(function (a) {
+              var img = a.querySelector('img'), name = txt(a.querySelector('h3'));
+              var m = txt(a).match(/(\d+)\s*DH/);
+              var card2 = document.createElement('button');
+              card2.type = 'button'; card2.className = 'ws116-pcard';
+              card2.setAttribute('aria-label', 'Gérer ' + name);
+              var im = document.createElement('img');
+              im.src = img.currentSrc || img.src; im.alt = img.alt || name; im.loading = 'lazy';
+              var body = document.createElement('div'); body.className = 'ws116-pbody';
+              var bn = document.createElement('b'); bn.textContent = name;
+              var pr = document.createElement('div'); pr.className = 'ws116-price';
+              pr.textContent = m ? m[1] + ' DH' : '';
+              var sm = document.createElement('small'); sm.textContent = 'Voir / modifier →';
+              body.appendChild(bn); body.appendChild(pr); body.appendChild(sm);
+              card2.appendChild(im); card2.appendChild(body);
+              card2.addEventListener('click', function () { go('Produits'); });
+              pg.appendChild(card2);
+            });
+            wrap.appendChild(pg);
+            box.parentElement.insertBefore(wrap, box.nextSibling);
+          }
+        }
+      }
+    } catch (e) { /* dashboard d’origine préservé */ }
+  }
+  tick();
+  setInterval(tick, 700);
+})();
