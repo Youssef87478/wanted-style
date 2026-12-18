@@ -281,3 +281,6 @@ body.ws-f-open #wsFilters{display:block!important;margin:0 0 14px!important;padd
 #catGrid .v58-sizes,#catGrid .ws-stockline,#catGrid .v58-sw,#catGrid .fav-btn,#catGrid .btn-share{display:none!important}
 #catGrid .card-actions{display:block!important}
 #catGrid .card-actions .btn-buy{width:100%!important}
+
+/* v11 cartes: sans pastilles couleur */
+#catGrid .color-dots{display:none!important}
