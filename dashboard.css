@@ -122,3 +122,26 @@ dialog:has(#dashboard){position:fixed!important;inset:0!important;width:100dvw!i
 #wsBottom{display:none!important}
 #wsPlus:not(.ws116-open){display:none!important}
 @media(max-width:900px){#dashboard .dash-side, #dashboard aside{display:none!important}}
+
+
+/* ---- v117 : #dashboard est le dialogue lui-même ---- */
+#dashboard{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--ws-bg)!important;overflow:hidden!important}
+#dashboard::backdrop{background:#fff!important}
+.ws116-side{background:#fff!important}
+.ws116-hello{display:flex!important;align-items:center!important;gap:14px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 2px 6px!important}
+.ws116-hello>*:nth-child(2){font-size:28px!important;font-weight:800!important;letter-spacing:-.02em!important;color:var(--ws-ink)!important;line-height:1.15!important}
+.ws116-kpis{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:14px!important}
+.ws116-kpi{background:#fff!important;border:1px solid var(--ws-line)!important;border-radius:22px!important;padding:18px!important;box-shadow:0 1px 2px rgba(17,17,20,.04)!important}
+.ws116-kpi>*:first-child{width:44px!important;height:44px!important;border-radius:14px!important;display:grid!important;place-items:center!important;background:#f3f3f4!important;color:var(--ws-ink)!important;margin-bottom:12px!important}
+.ws116-kpis>.ws116-kpi:nth-child(1)>*:first-child{background:var(--ws-ink)!important;color:#fff!important}
+.ws116-kpis>.ws116-kpi:nth-child(2)>*:first-child{background:var(--ws-red)!important;color:#fff!important}
+.ws116-kpis>.ws116-kpi:nth-child(3)>*:first-child{background:#fff!important;border:1px solid var(--ws-line)!important;color:var(--ws-red)!important}
+.ws116-kpis>.ws116-kpi:nth-child(4)>*:first-child{background:#fdecec!important;color:var(--ws-red)!important}
+.ws116-earn{background:#fff!important;border:1px solid var(--ws-line)!important;border-radius:24px!important;padding:20px!important}
+.ws116-earn h3{font-size:18px!important;font-weight:800!important;color:var(--ws-ink)!important}
+@media(max-width:900px){
+  .ws116-side{display:none!important}
+  .ws116-kpis{grid-template-columns:repeat(2,1fr)!important;gap:11px!important}
+  .ws116-kpi{padding:15px!important;border-radius:20px!important}
+  .ws116-hello>*:nth-child(2){font-size:23px!important}
+}
