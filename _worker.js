@@ -70,10 +70,10 @@ async function capiPurchase(env,ref,total,phone,items){
   }catch(e){/* never block order */}
 }
 /* ---- schema migration (idempotent; also in schema.sql / migration-client.sql) ---- */
-let migrated=null;
+let migratedDone=false;
 function migrate(env){
-  if(!migrated){
-    migrated=(async()=>{
+  if(migratedDone) return Promise.resolve();
+  return (async()=>{
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT)`).run();
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY,data TEXT,sort INTEGER)`).run();
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY AUTOINCREMENT,items TEXT,customer TEXT,created_at INTEGER)`).run();
@@ -128,9 +128,7 @@ function migrate(env){
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS login_attempts(
         key TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0,
         locked_until INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0)`).run();
-    })().catch(e=>{ migrated=null; throw e; });
-  }
-  return migrated;
+    })().then(()=>{migratedDone=true;});
 }
 /* ---- client helpers ---- */
 function normalizePhone(p){
@@ -831,7 +829,7 @@ async function handleAdminVisits(request,env){
   let recent=[],sources7=[],topPages7=[];
   try{
     const since7=visitDay(6);
-    const rec=await env.DB.prepare('SELECT * FROM visit_detail ORDER BY id DESC LIMIT 1000').all();
+    const rec=await env.DB.prepare('SELECT * FROM visit_detail ORDER BY id DESC LIMIT 200').all();
     recent=rec.results||[];
     const src=await env.DB.prepare('SELECT source,COUNT(*) AS count FROM visit_detail WHERE day>=? GROUP BY source ORDER BY count DESC LIMIT 10').bind(since7).all();
     sources7=src.results||[];
