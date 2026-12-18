@@ -1255,7 +1255,7 @@ try{if(new URLSearchParams(location.search).get("produit"))document.documentElem
 <style id="v76-landing-css">
 html.ws-landing body{background:#fff}
 html.ws-landing .topbar,html.ws-landing header.nav,html.ws-landing main,html.ws-landing footer,
-html.ws-landing #wsStickyWA,html.ws-landing .ws-ai-fab,html.ws-landing .ws-ai-box,
+html.ws-landing .ws-ai-fab,html.ws-landing .ws-ai-box,
 html.ws-landing #wsTopBtn,html.ws-landing #wsStickyCats,html.ws-landing .sticky-bar{display:none!important}
 html.ws-landing #overlay{display:none!important}
 html.ws-landing #productModal{position:static!important;transform:none!important;width:min(1100px,100% - 32px);max-height:none;margin:0 auto;opacity:1;visibility:visible;pointer-events:auto;box-shadow:none;border-radius:0;overflow:visible}
@@ -3815,7 +3815,7 @@ function ensureNouvelleCollection(){ v15Normalize();
         window.__wsChosenColor = b.getAttribute("data-color");
         var openEl = card.querySelector("[data-open]");
         if(openEl){ window.__wsChosenProduct = openEl.getAttribute("data-open"); }
-        if(window.__wsStickyWA){ window.__wsStickyWA(); }
+        
       });
     });
   }
@@ -8707,44 +8707,10 @@ new MutationObserver(function(){
   .card h3{font-size:.88rem!important}
   body{padding-bottom:72px}
 }
-#wsStickyWA{display:none}
 @media(max-width:720px){
-  #wsStickyWA{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:55;
-    background:#1faa55;color:#fff;font-weight:800;font-size:1rem;align-items:center;justify-content:center;gap:8px;
-    padding:15px 16px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 }
 </style>
-<a id="wsStickyWA" href="https://wa.me/212708787459" target="_blank" rel="noopener">Commander sur WhatsApp</a>
-<script id="v57-js">
-(function(){
-  /* produits juste après le hero */
-  /* sticky WhatsApp avec produit/couleur/pointure choisis */
-  var bar=document.getElementById('wsStickyWA');
-  function update(){
-    if(!bar) return;
-    var name='',size='',color=window.__wsChosenColor||'';
-    var mt=document.getElementById('modalTitle');
-    var modal=document.getElementById('productModal')||document.querySelector('.modal.open,.modal.show');
-    if(mt&&modal&&modal.offsetParent!==null){ name=mt.textContent.trim(); }
-    var ms=document.querySelector('#modalSizes .size.sel,#modalSizes button.sel');
-    if(ms) size=ms.textContent.trim();
-    var fp=document.getElementById('fProduct');
-    if(!name&&fp&&fp.value){ name=fp.options[fp.selectedIndex].textContent.replace(/ — \d+ DH.*$/,''); }
-    var fs=document.getElementById('fSize');
-    if(!size&&fs&&fs.value) size=fs.value;
-    var txt='Bonjour WANTED STYLE, je souhaite commander';
-    if(name) txt+=' : '+name;
-    if(color&&name.indexOf(color)===-1) txt+=' — Couleur : '+color;
-    if(size) txt+=' — Pointure : '+size;
-    txt+='. Paiement à la livraison.';
-    bar.href='https://wa.me/212708787459?text='+encodeURIComponent(txt);
-  }
-  window.__wsStickyWA=update;
-  document.addEventListener('click',function(){ setTimeout(update,60); });
-  document.addEventListener('change',function(){ setTimeout(update,60); });
-  update();
-})();
-</script>
+
 
 <style id="v58">
 /* ===== v58 — admin isolé, nav épurée, filtres unifiés, hiérarchie claire ===== */
@@ -8884,15 +8850,13 @@ header.nav .wrap{width:min(1440px,100% - 32px)}
 @media(max-width:640px){header.nav .wrap{width:calc(100% - 20px)}.brand .bsub{display:none}}
 /* v64 floating: sticky WA + AI share one row, never cover drawers/modals */
 .ws-ai-fab{z-index:54!important}
-#wsStickyWA{z-index:55!important}
 @media(max-width:720px){
   body{padding-bottom:92px!important}
-  #wsStickyWA{left:12px!important;right:74px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;padding:14px 10px!important;font-size:.94rem!important}
   .ws-ai-fab{right:12px!important;left:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;width:50px!important;height:50px!important}
   .ws-ai-box{bottom:calc(74px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 96px)!important}
   main>section:last-of-type{padding-bottom:44px}
 }
-body.v64-overlay-open #wsStickyWA,body.v64-overlay-open .ws-ai-fab{display:none!important}
+body.v64-overlay-open .ws-ai-fab{display:none!important}
 /* catalogue card photo is a real button, fav is sibling (no nested buttons) */
 .card .ph-open{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;display:block}
 .card .ph-open:focus-visible{outline:3px solid #d92d20;outline-offset:-3px}
