@@ -1113,13 +1113,13 @@ export async function onRequest({request,env,params}){
             :Math.min(subtotal,Number(p.value)||0);
         }
         const DEFAULT_ZONES=[{city:'Laâyoune',fee:0,active:true},{city:'Boujdour',fee:20,active:true},{city:'Dakhla',fee:30,active:true},{city:'Agadir',fee:35,active:true},{city:'Marrakech',fee:35,active:true},{city:'Casablanca',fee:40,active:true},{city:'Rabat / Salé',fee:40,active:true},{city:'Tanger',fee:45,active:true},{city:'Autre ville (à confirmer sur WhatsApp)',fee:45,active:true}];
-        const zones=DEFAULT_ZONES.map(dz=>{const z=(Array.isArray(extra.zones)?extra.zones:[]).find(x=>String(x.city||'').toLowerCase()===dz.city.toLowerCase());return z||dz;}).concat((Array.isArray(extra.zones)?extra.zones:[]).filter(z=>!DEFAULT_ZONES.some(dz=>dz.city.toLowerCase()===String(z.city||'').toLowerCase())));
+        const zones=Array.isArray(extra.zones)?extra.zones:DEFAULT_ZONES; /* v106 dashboard authoritative */
         if(!city) return json({error:'Choisissez votre ville de livraison.'},400);
         const zone=zones.find(z=>z.active!==false&&String(z.city||'').toLowerCase()===city.toLowerCase());
         if(zone){ fee=Number(zone.fee)||0;
-          if(/autre ville/i.test(zone.city)&&!fee) fee=45;
+          /* v106 Autre ville fee/free exactly as dashboard */
           if(zone.freeAbove&&subtotal>=Number(zone.freeAbove)&&!/autre ville/i.test(zone.city)) fee=0; }
-        else fee=45; /* ville inconnue: jamais gratuit */
+        else { const autre=zones.find(z=>/autre ville/i.test(z.city||'')); fee=autre?Number(autre.fee)||0:45; }
         for(const it of items){
           if(it.id==='pack-portefeuille-99') continue;
           const prod=state.products.find(p=>String(p.id)===it.id);

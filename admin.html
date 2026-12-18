@@ -3731,10 +3731,8 @@ function ensureNouvelleCollection(){ v15Normalize();
     {id:"autre", city:"Autre ville (à confirmer sur WhatsApp)", fee:0, delay:"", freeAbove:0, active:true}
   ];
   function mergeZoneDefaults(list){
-    var out=(list||[]).slice(), seen={};
-    out.forEach(function(z){ seen[String(z.city||"").toLowerCase()]=1; });
-    DEFAULT_ZONES.forEach(function(z){ if(!seen[z.city.toLowerCase()]) out.push(cloneData(z)); });
-    return out;
+    /* v106: dashboard zones authoritative, deleted defaults stay deleted */
+    return Array.isArray(list) ? list.slice() : cloneData(DEFAULT_ZONES);
   }
   var ORDERS = [], PROMOS = [], ZONES = cloneData(DEFAULT_ZONES);
   var DEFAULT_CATEGORIES = [
@@ -12101,6 +12099,59 @@ function load(){
 enhance();
 if(window.MutationObserver)new MutationObserver(function(){enhance()}).observe(dash,{childList:true,subtree:true});
 setTimeout(enhance,800);
+})();
+</script>
+
+<!-- v106 delivery control -->
+<style>
+#ws106Panel .dash-card{background:#fff;color:#111;border:1px solid #e6e8ec;border-radius:18px;padding:18px}
+#ws106Panel input{background:#fff;color:#111;border:1px solid #d8dce3;border-radius:12px;min-height:48px}
+.ws106-free{display:flex;align-items:center;gap:12px;background:#f6f7f9;border:1px solid #e6e8ec;border-radius:14px;padding:14px;font-weight:800;color:#111;margin-top:10px}
+.ws106-free input{width:26px;height:26px;accent-color:#e10600}
+#ws106Save{width:100%;min-height:52px;border:0;border-radius:14px;background:#e10600;color:#fff;font-weight:900;font-size:16px;margin-top:14px}
+@media(max-width:640px){#ws106Panel .dash-grid{grid-template-columns:1fr!important}}
+</style>
+<script>
+(function(){
+ function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ ready(function(){
+  if(document.getElementById('ws106Panel'))return;
+  var promoTab=document.querySelector('[data-dtab="promo"]'); if(promoTab)promoTab.textContent='Promo';
+  var tab=document.createElement('button');tab.className='dash-tab';tab.type='button';tab.dataset.dtab='livraison';tab.textContent='Livraison';
+  if(promoTab&&promoTab.parentNode)promoTab.parentNode.insertBefore(tab,promoTab.nextSibling);
+  var panel=document.createElement('section');panel.className='dash-panel';panel.dataset.dpanel='livraison';panel.id='ws106Panel';
+  panel.innerHTML='<div class="dash-note"><b>Livraison par ville :</b> khtar gratuit wla taman b DH w délai. Save kaymchi direct l serveur, site w checkout kaykhdmo bih.</div><div id="ws106Host"></div><button id="ws106Save" type="button">Enregistrer la livraison</button><div class="dash-msg" id="ws106Msg"></div>';
+  var promoPanel=document.querySelector('[data-dpanel="promo"]');
+  if(promoPanel&&promoPanel.parentNode)promoPanel.parentNode.insertBefore(panel,promoPanel.nextSibling);
+  var form=document.getElementById('zoneForm'),list=document.getElementById('zoneList'),host=document.getElementById('ws106Host');
+  if(form){var card=form.closest('.dash-card');if(card)host.appendChild(card);}
+  if(list){var h=list.previousElementSibling;if(h)host.appendChild(h);host.appendChild(list);}
+  var fee=document.getElementById('dzFee');
+  if(fee&&!document.getElementById('dzFree')){
+   var lab=document.createElement('label');lab.className='ws106-free';
+   lab.innerHTML='<input id="dzFree" type="checkbox"> Livraison gratuite (fabor)';
+   fee.closest('.field').appendChild(lab);
+   var free=document.getElementById('dzFree');
+   function sync(){free.checked=fee.value!==''&&Number(fee.value)===0;fee.disabled=free.checked;}
+   free.addEventListener('change',function(){if(free.checked){fee.value='0';}else if(Number(fee.value)===0){fee.value='';}sync();});
+   fee.addEventListener('input',sync);sync();
+   document.addEventListener('click',function(){setTimeout(sync,50);});
+  }
+  function save(msg){
+   var m=document.getElementById('ws106Msg');m.textContent='Kaytsave…';m.classList.add('show');
+   var p=(typeof wsSaveState==='function')?wsSaveState():Promise.resolve(false);
+   Promise.resolve(p).then(function(ok){m.textContent=ok?(msg||'Livraison enregistrée f serveur ✅'):'Save ma kamelch, 3awed Enregistrer';});
+  }
+  document.getElementById('ws106Save').addEventListener('click',function(){save();});
+  if(form)form.addEventListener('submit',function(){setTimeout(function(){save('Ville enregistrée f serveur ✅');},80);});
+  if(list)list.addEventListener('click',function(){setTimeout(function(){save();},150);});
+  tab.addEventListener('click',function(){
+   document.querySelectorAll('[data-dtab]').forEach(function(t){t.classList.toggle('sel',t===tab);});
+   document.querySelectorAll('[data-dpanel]').forEach(function(p){p.classList.toggle('sel',p===panel);});
+   var ti=document.getElementById('dashTitle'),st=document.getElementById('dashSubtitle');
+   if(ti)ti.textContent='Livraison';if(st)st.textContent='Gratuit wla b taman, par ville — bla code.';
+  });
+ });
 })();
 </script>
 

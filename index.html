@@ -2527,10 +2527,8 @@ function ensureNouvelleCollection(){ v15Normalize();
     {id:"autre", city:"Autre ville (à confirmer sur WhatsApp)", fee:45, delay:"", freeAbove:0, active:true}
   ];
   function mergeZoneDefaults(list){
-    var out=(list||[]).slice(), seen={};
-    out.forEach(function(z){ seen[String(z.city||"").toLowerCase()]=1; });
-    DEFAULT_ZONES.forEach(function(z){ if(!seen[z.city.toLowerCase()]) out.push(cloneData(z)); });
-    return out;
+    /* v106: dashboard zones authoritative, deleted defaults stay deleted */
+    return Array.isArray(list) ? list.slice() : cloneData(DEFAULT_ZONES);
   }
   var ORDERS = [], PROMOS = [], ZONES = cloneData(DEFAULT_ZONES);
   var DEFAULT_CATEGORIES = [
@@ -2733,7 +2731,7 @@ function ensureNouvelleCollection(){ v15Normalize();
       h += '<div class="b-row"><span>Code promo ' + esc(t.promo.code) + '</span><span class="minus">-' + money(t.discount) + "</span></div>";
     }
     h += '<div class="b-row"><span>Livraison' + (t.zone ? " — " + esc(t.zone.city) : "") + "</span><span>" +
-      (t.zone ? feeLabel(t) : "Choisissez votre ville") + "</span></div>";
+      (t.zone ? feeLabel(t) + (t.zone.delay ? " • " + esc(t.zone.delay) : "") : "Choisissez votre ville") + "</span></div>";
     h += '<div class="b-row total"><span>Total à payer à la livraison</span><span>' + money(t.total) + "</span></div>";
     return h;
   }
