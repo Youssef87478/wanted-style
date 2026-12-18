@@ -276,3 +276,8 @@ body.ws-f-open #wsFilters{display:block!important;margin:0 0 14px!important;padd
 .ws-catnav{flex-wrap:nowrap!important;overflow-x:auto!important;margin-bottom:10px!important}
 }
 @media(max-width:768px){header .lang-switch,header .cta{display:none!important}body:not(.ws-f-open) #produits .chips,body:not(.ws-f-open) #catTiles{display:none!important}}
+
+/* v10 cartes catalogue: photo nom prix commander seulement; pointures+stock dans la fiche produit */
+#catGrid .v58-sizes,#catGrid .ws-stockline,#catGrid .v58-sw,#catGrid .fav-btn,#catGrid .btn-share{display:none!important}
+#catGrid .card-actions{display:block!important}
+#catGrid .card-actions .btn-buy{width:100%!important}
