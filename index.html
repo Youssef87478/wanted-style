@@ -2528,7 +2528,7 @@ function ensureNouvelleCollection(){ v15Normalize();
   ];
   function mergeZoneDefaults(list){
     /* v106: dashboard zones authoritative, deleted defaults stay deleted */
-    return Array.isArray(list) ? list.slice() : cloneData(DEFAULT_ZONES);
+    if(!Array.isArray(list)){ return cloneData(DEFAULT_ZONES); } return list.map(function(z){ var d=null; DEFAULT_ZONES.forEach(function(x){ if(x.id===z.id){ d=x; } }); if(!d){ return z; } var m=cloneData(d); Object.keys(z).forEach(function(k){ if(z[k]!==undefined && z[k]!==null && z[k]!==''){ m[k]=z[k]; } }); return m; });
   }
   var ORDERS = [], PROMOS = [], ZONES = cloneData(DEFAULT_ZONES);
   var DEFAULT_CATEGORIES = [
@@ -2694,7 +2694,7 @@ function ensureNouvelleCollection(){ v15Normalize();
   }
   function deliveryFeeFor(zone, subtotal){
     if(!zone){ return 0; }
-    var fee = Number(zone.fee) || 0;
+    var fee = Number(zone.fee) || 0; if(isAutreVille(zone) && !fee && !zone.free){ fee = 45; }
     if(zone.freeAbove && subtotal >= Number(zone.freeAbove)){ return 0; }
     return fee;
   }
@@ -5253,7 +5253,7 @@ function ensureNouvelleCollection(){ v15Normalize();
     lines.push("", "• Sous-total : " + ct.subtotal + " DH");
     if(ct.discount > 0){ lines.push("• Code promo " + ct.promo.code + " : -" + ct.discount + " DH"); }
     lines.push("• Livraison" + (ct.zone ? " (" + ct.zone.city + ")" : "") + " : " +
-      (isAutreVille(ct.zone) ? "à confirmer sur WhatsApp" : (ct.fee === 0 ? "offerte" : ct.fee + " DH")));
+      (ct.fee === 0 ? "offerte" : ct.fee + " DH"));
     lines.push("• Total : " + ct.total + " DH (paiement à la livraison)");
     lines.push("", "• Référence : " + order.ref, "",
       "Nom : " + name, "Téléphone : " + phone,
@@ -5668,7 +5668,7 @@ function ensureNouvelleCollection(){ v15Normalize();
     summaryTxt.innerHTML = esc(prod.name) + sizeTxt + " × " + qty + (_packOn ? "<br />+ Portefeuille (modèle/couleur à confirmer) — 99 DH au lieu de 129 DH" : "") + " — " + money(t.subtotal) +
       (t.discount > 0 ? "<br />Code promo " + esc(t.promo.code) + " : -" + money(t.discount) : "") +
       "<br />Livraison" + (t.zone ? " " + esc(t.zone.city) : "") + " : " +
-      (!t.zone ? "choisissez votre ville" : (isAutreVille(t.zone) ? "à confirmer sur WhatsApp" : (t.fee === 0 ? "offerte" : money(t.fee)))) + " • Paiement à la livraison";
+      (!t.zone ? "choisissez votre ville" : (t.fee === 0 ? "offerte" : money(t.fee))) + " • Paiement à la livraison";
     promoMsgShow(document.getElementById("fPromoMsg"), t, fPromo.value);
     summaryTotal.innerHTML = t.total + " <small>DH</small>";
   }
@@ -5880,7 +5880,7 @@ function ensureNouvelleCollection(){ v15Normalize();
       "• Sous-total : " + t.subtotal + " DH",
       t.discount > 0 ? "• Code promo " + t.promo.code + " : -" + t.discount + " DH" : null,
       "• Livraison" + (t.zone ? " (" + t.zone.city + ")" : "") + " : " +
-        (isAutreVille(t.zone) ? "à confirmer sur WhatsApp" : (t.fee === 0 ? "offerte" : t.fee + " DH")),
+        (t.fee === 0 ? "offerte" : t.fee + " DH"),
       "• Total : " + t.total + " DH (paiement à la livraison)",
       "• Référence : " + order.ref,
       "",
