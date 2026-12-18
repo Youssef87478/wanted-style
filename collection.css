@@ -203,3 +203,24 @@ dialog#productModal{width:100vw!important;max-width:100vw!important;height:100dv
 #productModal.modal{background:rgba(10,10,10,.62)!important;backdrop-filter:blur(8px)}
 #productModal .modal-box,#productModal>div{border-radius:30px!important;overflow:hidden!important;box-shadow:0 34px 90px rgba(0,0,0,.34)!important}
 @media(max-width:720px){#promo-pack .wrap>div{border-radius:26px!important;padding:26px 20px!important}#productModal .modal-box,#productModal>div{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;overflow-y:auto!important}}
+
+
+/* Correctif badge NOUVEAU + filtres mobile : bottom:auto empeche l'etirement top+bottom qui couvrait le produit */
+#produits .card .badge{bottom:auto!important;height:auto!important;width:auto!important;max-width:calc(100% - 16px)!important;white-space:nowrap!important}
+#produits .card .badge.tagb{top:8px!important;left:8px!important;right:auto!important;bottom:auto!important;padding:4px 8px!important;font-size:10px!important;line-height:1.2!important;letter-spacing:.05em!important;border-radius:999px!important;background:var(--ws-red,#e4002b)!important;color:#fff!important;z-index:4!important}
+#produits .card:has(.badge.tagb) .badge:not(.tagb){top:34px!important;left:8px!important;right:auto!important;bottom:auto!important;padding:4px 8px!important;font-size:10px!important;line-height:1.2!important;border-radius:999px!important;background:#111!important;color:#fff!important;z-index:4!important}
+@media(max-width:720px){
+#produits .card .ph::after{content:none!important}
+#produits .toolbar{gap:8px!important;padding:10px!important;border-radius:16px!important}
+#produits .toolbar .search{flex:1 1 100%!important}
+#produits .toolbar .search input{height:44px!important;font-size:14px!important}
+#produits .toolbar .ws-f-group{flex:1 1 calc(33.333% - 6px)!important;min-width:0!important}
+#produits .toolbar .ws-f-group label{font-size:10px!important;margin:0 0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#produits .toolbar select,#wsFilters select{height:42px!important;min-height:42px!important;padding:0 22px 0 8px!important;font-size:12px!important;border-radius:10px!important}
+#produits .chips{gap:8px!important;margin:8px -16px 2px!important;padding:2px 16px 8px!important}
+#produits .chip{flex:0 0 96px!important;height:76px!important;border-radius:12px!important;padding:8px!important;font-size:12px!important}
+#catTiles .tile{flex:0 0 104px!important;height:84px!important}
+#wsFilters{margin:8px 0!important;padding:12px!important;border-radius:16px!important}
+#wsFilters .ws-f-grid{grid-template-columns:1fr 1fr!important;gap:8px!important}
+#wsFilters .ws-f-group{padding:0!important;border:0!important;min-width:0!important}
+}
