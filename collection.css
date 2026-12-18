@@ -311,3 +311,5 @@ body.ws-f-open #wsFilters{display:block!important;margin:0 0 14px!important;padd
 @media(max-width:720px){#produits .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 14px!important}.model-sep{margin-top:22px}}
 
 #catGrid article{animation:none!important}
+
+main section#avis{display:none!important}
