@@ -1,0 +1,34 @@
+name: Nouvelle Collection dec2026 - correction galerie enfants
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ajouter la cle galerie Crocs Kids (nom affiche)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          entry = '"Crocs Kids Fourrés — Marron, Noir & Bleu marine":["assets/views-hd/nc-kids-fourre/01-main.jpg","assets/views-hd/nc-kids-fourre/02-profile.jpg","assets/views-hd/nc-kids-fourre/03-back.jpg","assets/views-hd/nc-kids-fourre/04-top.jpg","assets/views-hd/nc-kids-fourre/05-detail.jpg"],' + chr(10)
+          anchor = '"Crocs Mind Sport \\u2014 Cr\\u00e8me":['
+          assert s.count(anchor) == 2, s.count(anchor)
+          assert '"Crocs Kids Fourrés' not in s
+          s = s.replace(anchor, entry + anchor)
+          p.write_text(s, encoding='utf-8')
+          print('OK galerie enfants x2')
+          PY
+      - name: Publier la correction
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/nc-dec2026-catalog.yml || true
+          git add index.html
+          git commit -m "Nouvelle Collection : galerie 5 vues enfants, nettoyage workflow"
+          git push
