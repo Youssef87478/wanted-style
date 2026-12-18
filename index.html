@@ -1328,6 +1328,102 @@ html.ws-landing #wsLandingFoot{display:block;width:min(1100px,100% - 32px);margi
 </header>
 
 <main id="top">
+<!-- v98 Phlox-quality redesign, WANTED STYLE identity white/black/red only -->
+<style id="v98-site-css">
+:root{--v98-red:#e10600;--v98-black:#0d0d0d;--v98-bg:#fafaf7;--v98-grey:#f1f1ee;--v98-line:#e7e7e2}
+html,body{overflow-x:hidden;background:#fff}
+.topbar{background:var(--v98-black)!important;color:#fff!important}
+header.nav{background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--v98-line);backdrop-filter:blur(10px)}
+.v98-wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.v98-hero{background:linear-gradient(120deg,#f4f4f1,#fff 55%,#ececea);border-radius:28px;margin:18px auto 14px;overflow:hidden;position:relative}
+.v98-hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:10px;align-items:center;padding:44px 42px 30px}
+.v98-kicker{font-weight:800;letter-spacing:.14em;font-size:.78rem;text-transform:uppercase}
+.v98-hero h2{font-size:clamp(2.6rem,7vw,5.2rem);line-height:.95;letter-spacing:-.03em;margin:8px 0;text-transform:uppercase;font-weight:900}
+.v98-hero h2 .ghost{display:block;color:#fff;-webkit-text-stroke:2px #d9d9d4;font-size:1.15em}
+.v98-hero p{color:#444;max-width:46ch;line-height:1.55}
+.v98-price{font-size:1.5rem;font-weight:900}.v98-price s{color:#999;font-size:1.05rem}
+.v98-cta{display:inline-flex;min-height:54px;align-items:center;padding:0 28px;border-radius:999px;background:var(--v98-red);color:#fff;font-weight:800;text-decoration:none;margin-top:16px}
+.v98-cta.alt{background:var(--v98-black);margin-left:8px}
+.v98-hero img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;mix-blend-mode:multiply}
+.v98-cats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px auto}
+.v98-cat{border:0;border-radius:20px;padding:18px;text-align:left;min-height:190px;cursor:pointer;position:relative;overflow:hidden;font:inherit}
+.v98-cat img{width:100%;height:96px;object-fit:cover;border-radius:14px;margin-bottom:10px}
+.v98-cat b{display:block;font-size:1.15rem;text-transform:uppercase;letter-spacing:.02em}
+.v98-cat span{font-size:.85rem;opacity:.75}
+.v98-cat .go{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:999px;font-weight:800;font-size:.8rem}
+.v98-cat.black{background:var(--v98-black);color:#fff}.v98-cat.black .go{background:var(--v98-red);color:#fff}
+.v98-cat.white{background:var(--v98-grey);color:#111}.v98-cat.white .go{background:#111;color:#fff}
+.v98-cat.red{background:var(--v98-red);color:#fff}.v98-cat.red .go{background:#fff;color:#111}
+.v98-cat.beige{background:var(--v98-bg);color:#111;border:1px solid var(--v98-line)}.v98-cat.beige .go{background:var(--v98-red);color:#fff}
+.v98-trust{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px auto;padding:18px 0;border-top:1px solid var(--v98-line);border-bottom:1px solid var(--v98-line)}
+.v98-trust div{font-weight:800}.v98-trust small{display:block;color:#777;font-weight:600;margin-top:3px}
+.v98-banner{background:var(--v98-red);color:#fff;border-radius:26px;margin:22px auto;overflow:hidden}
+.v98-banner-in{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px;padding:28px 36px}
+.v98-banner h3{font-size:clamp(2rem,5vw,3.6rem);line-height:.95;text-transform:uppercase;margin:0}
+.v98-banner img{width:100%;max-height:320px;object-fit:cover;border-radius:20px}
+.v98-banner .v98-cta{background:#fff;color:#111}
+.v98-sec-head{text-align:center;margin:34px auto 6px}.v98-sec-head h3{font-size:clamp(1.8rem,4vw,2.6rem);margin:0;text-transform:uppercase;letter-spacing:-.02em}
+.v98-sec-head p{color:#777}
+section#produits,section#promo-pack,section#portefeuilles,section#kifach,section#commander,section#faq{padding-top:26px;padding-bottom:26px}
+.products .card,.product-card{border-radius:20px!important;border:1px solid var(--v98-line)!important;box-shadow:none!important;overflow:hidden}
+.tile{border-radius:20px!important}
+footer{background:var(--v98-black)!important;color:#fff!important}
+@media(max-width:900px){.v98-cats{grid-template-columns:repeat(3,1fr)}.v98-trust{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){
+ .v98-wrap{padding:0 12px}.v98-hero{border-radius:22px;margin-top:10px}
+ .v98-hero-in{grid-template-columns:1fr;padding:26px 20px 20px}
+ .v98-hero img{order:-1;aspect-ratio:4/3}
+ .v98-cats{grid-template-columns:1fr 1fr;gap:10px}.v98-cat{min-height:168px;padding:14px}
+ .v98-banner-in{grid-template-columns:1fr;padding:22px 20px}
+ .v98-cta{width:100%;justify-content:center}.v98-cta.alt{margin:8px 0 0}
+}
+</style>
+<section class="v98-wrap" aria-label="Crocs Mind Sport">
+ <div class="v98-hero"><div class="v98-hero-in">
+  <div>
+   <div class="v98-kicker">Nouveau · WANTED STYLE</div>
+   <h2>Crocs Mind <span class="ghost">Sport</span></h2>
+   <p>Confort f rejlik, style f jibk. Pointures 40 à 44, livraison gratuite à Laâyoune, paiement à la livraison.</p>
+   <div class="v98-price">179 DH <s>229 DH</s></div>
+   <a class="v98-cta" href="?produit=crocs-mind-sport-creme">Commander</a>
+   <a class="v98-cta alt" href="#produits">Voir le catalogue</a>
+  </div>
+  <img src="assets/views-hd/mind-sport-creme/01-main.jpg" alt="Crocs Mind Sport — Crème" loading="eager">
+ </div></div>
+ <div class="v98-cats" aria-label="Catégories">
+  <button class="v98-cat black" type="button" data-v98-cat="homme"><img src="assets/views-hd/mind-sport-noir/01-main.jpg" alt="Crocs Homme"><b>Homme</b><span>Crocs &amp; Sport</span><br><span class="go">Découvrir</span></button>
+  <button class="v98-cat white" type="button" data-v98-cat="femme"><img src="assets/views-hd/crocs-baya-noir/01-main.jpg" alt="Crocs Femme"><b>Femme</b><span>Nouvelle collection</span><br><span class="go">Découvrir</span></button>
+  <button class="v98-cat beige" type="button" data-v98-cat="enfants"><img src="assets/v57/enfants-teddy-30-35.jpg" alt="Crocs Enfants"><b>Enfants</b><span>Dès 129 DH</span><br><span class="go">Découvrir</span></button>
+  <button class="v98-cat red" type="button" data-v98-cat="sport"><img src="assets/views-hd/echo-sport-beige/01-main-3-4.jpg" alt="Crocs Sport"><b>Sport</b><span>179 DH</span><br><span class="go">Découvrir</span></button>
+  <button class="v98-cat white" type="button" data-v98-cat="wallets"><img src="assets/v36/img-8b072daa08e1.jpg" alt="Portefeuilles"><b>Portefeuilles</b><span>129 DH</span><br><span class="go">Découvrir</span></button>
+  <button class="v98-cat black" type="button" data-v98-cat="bundles"><img src="assets/v57/bundle-charms-noir.jpg" alt="Packs Crocs et portefeuille"><b>Packs</b><span>Dès 249 DH</span><br><span class="go">Découvrir</span></button>
+ </div>
+ <div class="v98-trust">
+  <div>Livraison gratuite<small>À Laâyoune</small></div>
+  <div>Paiement à la livraison<small>Cash on delivery</small></div>
+  <div>Échange de pointure<small>Via WhatsApp</small></div>
+  <div>WhatsApp 0708787459<small>Réponse rapide</small></div>
+ </div>
+ <div class="v98-banner"><div class="v98-banner-in">
+  <div><div class="v98-kicker">Offre limitée</div><h3>Mind Sport<br>179 DH</h3><p>Livraison gratuite à Laâyoune · Paiement à la livraison · Pointures 40–44</p><a class="v98-cta" href="?produit=crocs-mind-sport-creme">Commander maintenant</a></div>
+  <img src="assets/views-hd/mind-sport-rouge-rose/01-main.jpg" alt="Crocs Mind Sport — Rouge">
+ </div></div>
+ <div class="v98-sec-head"><h3>Meilleures ventes</h3><p>Nouvelle collection et modèles les plus demandés</p></div>
+</section>
+<script id="v98-site-js">
+(function(){
+ document.querySelectorAll('[data-v98-cat]').forEach(function(b){
+  b.addEventListener('click',function(){
+   var k=b.getAttribute('data-v98-cat'),t=null;
+   if(k==='homme'||k==='femme'||k==='enfants')t=document.querySelector('#audienceChips [data-audience-filter="'+k+'"]')||document.querySelector('.cat-quick [data-audience="'+k+'"]');
+   else t=document.querySelector('.tile[data-tile="'+k+'"]');
+   var p=document.getElementById('produits');if(p)p.scrollIntoView({behavior:'smooth'});
+   if(t)setTimeout(function(){t.click();},350);
+  });
+ });
+})();
+</script>
+
 
 <section class="loco" id="nouvelle-collection" aria-label="Nouvelle Collection Crocs">
   <h2 class="loco-title">Feel the <span class="red">Style</span></h2>

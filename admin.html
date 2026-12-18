@@ -1500,6 +1500,31 @@ button,a{touch-action:manipulation}
 #productModal .order-options{position:sticky;bottom:0;z-index:5;background:#fff;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:18px;border-top:1px solid #e6e6e6}
 .card.v63-highlight{outline:3px solid #d92d20;outline-offset:3px}
 </style>
+<!-- v98 dark dashboard, WANTED STYLE identity black/red/white only. Visual only: no logic, no delete/stats change (v97 owns that). -->
+<style id="v98-admin-css">
+:root{--v98-red:#e10600;--v98-panel:#171717;--v98-panel2:#1f1f1f;--v98-line:#2c2c2c;--v98-txt:#f5f5f2;--v98-mut:#a8a8a2}
+body{background:#0d0d0d!important;color:var(--v98-txt)!important}
+.dash-card,.dash-row,.ws97-card,.ws97-box,.ws97-chart{background:var(--v98-panel)!important;color:var(--v98-txt)!important;border:1px solid var(--v98-line)!important;border-radius:18px!important;box-shadow:none!important}
+.ws97-card.red{background:var(--v98-red)!important;color:#fff!important}
+.ws97-card.black{background:#000!important;border-color:#333!important}
+.ws97-hello,.dash-card h3{color:#fff!important}
+.ws97-sub,.dash-card .sub,.dash-row .dr-meta,.hint{color:var(--v98-mut)!important}
+.ws97-bar{background:#f5f5f2!important}.ws97-bar.ord{background:var(--v98-red)!important}
+.ws97-chip,.ws97-pill{background:var(--v98-panel2)!important;color:var(--v98-txt)!important;border:1px solid var(--v98-line)!important}
+.ws97-actions a,.ws97-actions button{min-height:52px;border-radius:14px!important;font-weight:800}
+input,select,textarea{background:#111!important;color:#fff!important;border:1px solid var(--v98-line)!important;border-radius:12px!important}
+button{min-height:44px}
+@media(min-width:900px){
+ /* sidebar feel: existing nav/tab bar becomes dark left rail when present */
+ .dash-tabs,.admin-tabs,.ws-tabs{position:sticky;top:0;background:#111!important;border-right:1px solid var(--v98-line)}
+}
+@media(max-width:640px){
+ .ws97-cards{grid-template-columns:1fr 1fr!important;gap:10px!important}
+ .ws97-row{padding:14px!important}
+ html,body{overflow-x:hidden}
+}
+</style>
+
 </head>
 <body>
 <a class="skip-link" href="#produits">Aller au catalogue</a>
