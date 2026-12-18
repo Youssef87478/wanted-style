@@ -1525,6 +1525,81 @@ button{min-height:44px}
 }
 </style>
 
+<!-- v99 dashboard contrast fix: dark theme text readable. CSS only, scoped to #dashboard + admin login. No logic/shop change. -->
+<style id="v99-admin-contrast">
+:root{--v99-bg:#0d0d0d;--v99-panel:#171717;--v99-panel2:#202020;--v99-line:#333;--v99-txt:#f5f5f2;--v99-mut:#b8b8b8;--v99-red:#e10600}
+/* base */
+body{background:var(--v99-bg)!important;color:var(--v99-txt)!important}
+#dashboard{background:var(--v99-bg)!important;color:var(--v99-txt)!important}
+#dashboard .dash-head,#dashboard .dash-main,#dashboard .dash-tabs,#dashboard .dash-panel{background:var(--v99-bg)!important;color:var(--v99-txt)!important}
+/* kill every black-on-black inherited/explicit colour inside dashboard */
+#dashboard *,#dashboard *::before,#dashboard *::after{color:inherit!important}
+#dashboard{color:var(--v99-txt)!important}
+/* cards / rows / panels / lists / stats */
+#dashboard .dash-card,#dashboard .dash-row,#dashboard .ws97-card,#dashboard .ws97-box,#dashboard .ws97-chart,
+#dashboard .dash-stat,#dashboard .dash-list>* ,#dashboard .dr-row,#dashboard .acc-order,#dashboard .dash-note,
+#dashboard .acc-security-note,#dashboard .summary,#dashboard .tile,#dashboard .quick-action{
+ background:var(--v99-panel)!important;color:var(--v99-txt)!important;border-color:var(--v99-line)!important;box-shadow:none!important}
+#dashboard .ws97-card.red{background:var(--v99-red)!important;color:#fff!important}
+#dashboard .ws97-card.black{background:#000!important;color:#fff!important;border:1px solid #3a3a3a!important}
+/* headings, names, totals, numbers: pure white */
+#dashboard h1,#dashboard h2,#dashboard h3,#dashboard h4,#dashboard h5,#dashboard h6,
+#dashboard .ws97-hello,#dashboard .ws97-box h3,#dashboard .ws97-row .t,#dashboard .ws97-total,
+#dashboard .dash-section-title,#dashboard .dr-name,#dashboard .t-name,#dashboard .dash-stat b,
+#dashboard .ws97-card b,#dashboard .ws97-day b,#dashboard strong,#dashboard b{color:#fff!important}
+/* secondary text: light grey, still readable */
+#dashboard .ws97-sub,#dashboard .ws97-box .hint,#dashboard .hint,#dashboard .sub,#dashboard .ws97-row .m,
+#dashboard .dr-meta,#dashboard .dash-hint,#dashboard .dash-note,#dashboard .ws97-legend,#dashboard .ws97-day small,
+#dashboard .ws97-empty,#dashboard .empty,#dashboard .t-sub,#dashboard .t-count,#dashboard small,
+#dashboard .dash-stat span,#dashboard .acc-note,#dashboard .dash-steps{color:var(--v99-mut)!important}
+/* links */
+#dashboard a{color:#ff7a72!important;text-decoration-color:#ff7a72!important}
+#dashboard .dash-close,#dashboard .dash-lock{color:#fff!important}
+/* nav / tabs / bottom bar */
+#dashboard .dash-tab{color:#e8e8e8!important;background:transparent!important}
+#dashboard .dash-tab.sel{background:#fff!important;color:#111!important}
+#dashboard .dash-tab.sel *{color:#111!important}
+#dashboard .dash-group{color:#9a9a9a!important}
+#dashboard .tab-badge{background:var(--v99-red)!important;color:#fff!important}
+/* buttons: never white-on-white, never black-on-black */
+#dashboard button{color:#fff!important}
+#dashboard .btn,#dashboard .btn-primary,#dashboard .btn-buy,#dashboard .btn-submit,#dashboard .dash-add,
+#dashboard .dr-btn.primary,#dashboard .ws97-actions button{background:var(--v99-red)!important;color:#fff!important;border-color:var(--v99-red)!important}
+#dashboard .btn-ghost,#dashboard .dr-btn,#dashboard .toggle-btn,#dashboard .icon-btn,#dashboard .dash-menu-btn,
+#dashboard .dash-close,#dashboard .dash-lock{background:var(--v99-panel2)!important;color:#fff!important;border:1px solid #444!important}
+#dashboard .ws97-actions button.light,#dashboard .btn-order-wa,#dashboard .v64-modify{
+ background:#fff!important;color:#111!important;border-color:#fff!important}
+#dashboard .ws97-actions button.light *,#dashboard .btn-order-wa *{color:#111!important}
+#dashboard button:disabled{opacity:.55!important;color:#cfcfcf!important}
+/* badges / pills / chips */
+#dashboard .ws97-chip,#dashboard .ws97-pill,#dashboard .dr-badge,#dashboard .badge{
+ background:#262626!important;color:#fff!important;border:1px solid #444!important}
+#dashboard .ws97-pill.ok{background:#123524!important;color:#8ff0b3!important;border-color:#1f5c3d!important}
+#dashboard .ws97-pill.grey{background:#2c2c2c!important;color:#e8e8e8!important}
+/* forms */
+#dashboard input,#dashboard select,#dashboard textarea{
+ background:#111!important;color:#fff!important;border:1px solid #444!important;border-radius:12px!important}
+#dashboard input::placeholder,#dashboard textarea::placeholder{color:#9a9a9a!important;opacity:1!important}
+#dashboard select option{background:#111!important;color:#fff!important}
+#dashboard input[type="checkbox"],#dashboard input[type="radio"]{accent-color:var(--v99-red)!important}
+#dashboard label,#dashboard .field label,#dashboard .f-title,#dashboard .size-label{color:#f0f0f0!important}
+/* tables */
+#dashboard table{color:var(--v99-txt)!important;background:transparent!important}
+#dashboard th{background:#202020!important;color:#fff!important;border-color:var(--v99-line)!important}
+#dashboard td{color:var(--v99-txt)!important;border-color:var(--v99-line)!important;background:transparent!important}
+#dashboard tr{border-color:var(--v99-line)!important}
+/* messages / alerts */
+#dashboard .dash-msg,#dashboard .acc-msg{color:var(--v99-txt)!important}
+#dashboard .order-confirm.err-msg{background:#2a0f0e!important;color:#ffb3ad!important;border-color:var(--v99-red)!important}
+/* chart */
+#dashboard .ws97-bar{background:#f5f5f2!important}
+#dashboard .ws97-bar.ord{background:var(--v99-red)!important}
+/* admin login screen (outside #dashboard) */
+.acc-form,.acc-section,.pass-wrap{color:var(--v99-txt)!important}
+.acc-form input,.acc-form select,.acc-form textarea{background:#111!important;color:#fff!important;border:1px solid #444!important}
+.acc-form input::placeholder{color:#9a9a9a!important;opacity:1!important}
+</style>
+
 </head>
 <body>
 <a class="skip-link" href="#produits">Aller au catalogue</a>
