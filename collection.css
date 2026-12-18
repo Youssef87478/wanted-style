@@ -294,3 +294,6 @@ body.ws-f-open #wsFilters{display:block!important;margin:0 0 14px!important;padd
 #produits #catGrid .card .card-actions .btn.btn-buy svg,#produits #catGrid .card .btn-share,#produits #catGrid .card .fav-btn{display:none!important}
 @media(max-width:768px){#produits #catGrid .card .card-actions{margin-top:8px!important}#produits #catGrid .card .card-actions .btn.btn-buy{min-height:42px!important;padding:11px 8px!important;font-size:12px!important}}
 @media(max-width:768px){#produits #catGrid .card .card-body,#produits #catGrid .card .body{padding:10px 2px 12px!important}}
+#produits #catGrid .card .card-actions{margin-top:auto!important;padding-top:10px!important}
+#produits #catGrid .card .card-actions .btn.btn-buy{font-size:15px!important;min-height:48px!important}
+@media(max-width:768px){#produits #catGrid .card .card-actions{padding-top:8px!important}#produits #catGrid .card .card-actions .btn.btn-buy{font-size:13px!important;min-height:44px!important}}
