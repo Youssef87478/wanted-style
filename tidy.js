@@ -1,13 +1,13 @@
 (function(){
 "use strict";
-var ORDER=["Mind Sport","Camo Branches","Bayaband","Echo Sport","Classic","Baya","Style Sport"];
+var ORDER=["Mind Sport","Platform Charms","Camo Branches","Bayaband","Echo Sport","Classic","Baya","Style Sport"];
 function modelOf(card){
   var h=card.querySelector("h3");
   var t=((h?h.textContent:"")+" "+card.textContent+" "+(card.querySelector("img")?card.querySelector("img").alt:"")).toLowerCase();
   if(/bundle|pack crocs/.test(t))return "Packs";
   if(/portefeuille|porte-cartes/.test(t))return "Portefeuilles";
   if(/kids|enfants|teddy|spider|naruto|fourr/.test(t))return "Enfants";
-  if(t.indexOf("mind")>-1)return "Mind Sport";
+  if(t.indexOf("mind")>-1)return "Mind Sport";if(t.indexOf("platform charms")>-1||t.indexOf("platform marble")>-1)return "Platform Charms";
   if(t.indexOf("camo")>-1)return "Camo Branches";
   if(/bayaband|baya band/.test(t))return "Bayaband";
   if(t.indexOf("echo")>-1)return "Echo Sport";
