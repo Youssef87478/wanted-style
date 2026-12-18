@@ -284,3 +284,12 @@ body.ws-f-open #wsFilters{display:block!important;margin:0 0 14px!important;padd
 
 /* v11 cartes: sans pastilles couleur */
 #catGrid .color-dots{display:none!important}
+
+
+/* v12 bouton COMMANDER propre: un seul bouton dans le flux, sous le prix, texte visible, aucun emoji */
+#produits #catGrid .card .card-body{padding-bottom:12px!important}
+#produits #catGrid .card .card-actions{display:block!important;position:static!important;margin:10px 0 0!important;padding:0!important}
+#produits #catGrid .card .card-actions .btn.btn-buy{position:static!important;inset:auto!important;width:100%!important;max-width:none!important;height:auto!important;min-height:44px!important;margin:0!important;padding:12px 10px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;background:#111!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:none!important;font-size:13px!important;font-weight:700!important;line-height:1.2!important;letter-spacing:.06em!important;text-align:center!important;text-transform:uppercase!important;opacity:1!important;visibility:visible!important;transform:none!important}
+#produits #catGrid .card .card-actions .btn.btn-buy::before,#produits #catGrid .card .card-actions .btn.btn-buy::after{content:none!important;display:none!important}
+#produits #catGrid .card .card-actions .btn.btn-buy svg,#produits #catGrid .card .btn-share,#produits #catGrid .card .fav-btn{display:none!important}
+@media(max-width:768px){#produits #catGrid .card .card-actions{margin-top:8px!important}#produits #catGrid .card .card-actions .btn.btn-buy{min-height:42px!important;padding:11px 8px!important;font-size:12px!important}}
