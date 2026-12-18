@@ -1,0 +1,111 @@
+/* WANTED STYLE — Dashboard v116
+   Inspiré de la référence IMG_4562 : Hi, Store analytics,
+   Earnings history, My products, bottom nav mobile propre.
+   Marque blanche / noire / rouge (aucun violet).
+   Ne remplace aucune donnée ni fonction : restyle + réorganise
+   les blocs réels existants (ws97 / adm). */
+:root{--ws-red:#e30613;--ws-ink:#111114;--ws-grey:#6b6b72;--ws-line:#ececef;--ws-bg:#f7f7f8}
+
+/* ---- Plein écran propre : plus de boutique qui dépasse sur les côtés ---- */
+dialog:has(.adm-side){position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--ws-bg)!important;color:var(--ws-ink)!important;overflow:hidden!important}
+dialog:has(.adm-side)::backdrop{background:#fff!important}
+body.ws116-open .ws116-assistant{display:none!important}
+
+/* ---- Structure ---- */
+dialog:has(.adm-side) .adm-side{background:#fff!important;border-right:1px solid var(--ws-line)!important;padding:22px 16px!important}
+dialog:has(.adm-side) .adm-main{background:var(--ws-bg)!important;padding:26px 28px 120px!important;overflow-y:auto!important}
+dialog:has(.adm-side) .adm-content, dialog:has(.adm-side) #admDash{max-width:1120px!important;margin:0 auto!important;width:100%!important}
+dialog:has(.adm-side) .adm-side button{border-radius:14px!important;font-weight:600!important;color:#333338!important}
+dialog:has(.adm-side) .adm-side button:hover{background:#f3f3f4!important}
+dialog:has(.adm-side) .adm-side button.active, dialog:has(.adm-side) .adm-side button.on, dialog:has(.adm-side) .adm-side button[aria-selected="true"]{background:var(--ws-ink)!important;color:#fff!important}
+dialog:has(.adm-side) input, dialog:has(.adm-side) select, dialog:has(.adm-side) textarea{border:1px solid #e3e3e7!important;border-radius:14px!important;background:#fff!important}
+dialog:has(.adm-side) input:focus, dialog:has(.adm-side) select:focus, dialog:has(.adm-side) textarea:focus{outline:2px solid var(--ws-red)!important;outline-offset:1px!important;border-color:transparent!important}
+dialog:has(.adm-side) button{border-radius:14px}
+.ws116-hide-title{display:none!important}
+
+/* ---- Hi, Youssef ---- */
+#admDash .ws97-hello{display:flex!important;align-items:center!important;gap:14px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 2px 18px!important;margin:0!important}
+.ws116-avatar{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--ws-ink);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ws-red)}
+#admDash .ws97-hello h2{font-size:28px!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.02em!important;color:var(--ws-ink)!important;margin:0!important}
+#admDash .ws97-sub{color:var(--ws-grey)!important;font-size:14px!important;margin-top:3px!important}
+#admDash .ws97-pill{background:#fff!important;border:1px solid var(--ws-line)!important;color:var(--ws-ink)!important;border-radius:999px!important;font-weight:700!important}
+.ws116-bell{margin-left:auto;flex:0 0 auto;width:46px;height:46px;border-radius:50%!important;background:#fff!important;border:1px solid var(--ws-line)!important;color:var(--ws-ink)!important;display:grid;place-items:center;cursor:pointer;position:relative}
+.ws116-bell::after{content:"";position:absolute;top:11px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--ws-red)}
+.ws116-bell svg{width:21px;height:21px}
+
+/* ---- Titres de sections (référence) ---- */
+.ws116-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 2px 12px;grid-column:1/-1}
+.ws116-sec h3{font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--ws-ink);margin:0}
+.ws116-sec span{color:var(--ws-grey);font-size:13px;font-weight:600}
+.ws116-sec button{background:none;border:0;color:var(--ws-red);font-weight:800;font-size:14px;cursor:pointer;padding:4px 0}
+
+/* ---- Store analytics : cartes ---- */
+#admDash .ws97-grid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:14px!important}
+#admDash .ws97-card{background:#fff!important;border:1px solid var(--ws-line)!important;border-radius:22px!important;padding:18px!important;box-shadow:0 1px 2px rgba(17,17,20,.04)!important;text-align:left!important}
+#admDash .ws97-card .ws97-ic{width:44px!important;height:44px!important;border-radius:14px!important;display:grid!important;place-items:center!important;font-size:20px!important;margin-bottom:12px!important;background:#f3f3f4!important;color:var(--ws-ink)!important}
+#admDash .ws97-card:nth-child(1) .ws97-ic{background:var(--ws-ink)!important;color:#fff!important}
+#admDash .ws97-card:nth-child(2) .ws97-ic{background:var(--ws-red)!important;color:#fff!important}
+#admDash .ws97-card:nth-child(3) .ws97-ic{background:#fff!important;border:1px solid var(--ws-line)!important;color:var(--ws-red)!important}
+#admDash .ws97-card:nth-child(4) .ws97-ic{background:#fdecec!important;color:var(--ws-red)!important}
+#admDash .ws97-card b{font-size:28px!important;font-weight:800!important;letter-spacing:-.02em!important;color:var(--ws-ink)!important;display:block!important;line-height:1.1!important}
+#admDash .ws97-card span{color:var(--ws-grey)!important;font-size:13px!important;font-weight:600!important}
+#admDash .ws97-card em{display:inline-block!important;margin-top:8px!important;background:#f3f3f4!important;color:#44444a!important;border-radius:999px!important;padding:3px 9px!important;font-size:12px!important;font-style:normal!important;font-weight:700!important}
+
+/* ---- Earnings history + boîtes ---- */
+#admDash .ws97-box{background:#fff!important;border:1px solid var(--ws-line)!important;border-radius:24px!important;padding:20px!important;box-shadow:0 1px 2px rgba(17,17,20,.04)!important}
+#admDash .ws97-box>h3{font-size:18px!important;font-weight:800!important;color:var(--ws-ink)!important;letter-spacing:-.01em!important}
+#admDash .ws97-period{display:flex!important;gap:6px!important;background:#f3f3f4!important;border-radius:999px!important;padding:4px!important;width:max-content!important;max-width:100%!important}
+#admDash .ws97-period button{border:0!important;background:transparent!important;border-radius:999px!important;padding:6px 13px!important;font-weight:700!important;font-size:13px!important;color:var(--ws-grey)!important;cursor:pointer!important}
+#admDash .ws97-period button.active, #admDash .ws97-period button.on, #admDash .ws97-period button[aria-pressed="true"]{background:var(--ws-ink)!important;color:#fff!important}
+#ws97Chart{width:100%!important}
+#admDash .ws97-bar-col i{background:linear-gradient(180deg,#ff2a35,var(--ws-red))!important;border-radius:8px 8px 3px 3px!important}
+#admDash .ws97-src-row, #admDash .ws97-page-row, #admDash .ws97-order-row, #admDash .ws97-visit-row, #admDash .ws97-stock-row{border-bottom:1px solid #f1f1f3!important;padding:10px 2px!important}
+#admDash .ws97-search{border-radius:14px!important}
+
+/* ---- My products (aperçu accueil, données réelles du catalogue) ---- */
+#ws116Products{grid-column:1/-1}
+.ws116-pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ws116-pcard{background:#fff;border:1px solid var(--ws-line);border-radius:22px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:var(--ws-ink)}
+.ws116-pcard img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#f3f3f4}
+.ws116-pcard .ws116-pbody{padding:12px 14px 14px}
+.ws116-pcard b{display:block;font-size:14px;font-weight:700;line-height:1.3;min-height:36px}
+.ws116-pcard .ws116-price{color:var(--ws-red);font-weight:800;font-size:16px;margin-top:6px}
+.ws116-pcard small{color:var(--ws-grey);font-weight:600}
+
+/* ---- My products (onglet Produits : lignes réelles en grille) ---- */
+#ws116PGrid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:14px!important;margin-top:14px!important}
+.ws116-prow{background:#fff!important;border:1px solid var(--ws-line)!important;border-radius:22px!important;padding:14px!important;display:flex!important;flex-direction:column!important;gap:8px!important;box-shadow:0 1px 2px rgba(17,17,20,.04)!important;overflow:hidden!important}
+.ws116-prow img{width:100%!important;height:170px!important;object-fit:cover!important;border-radius:16px!important;background:#f3f3f4!important}
+.ws116-prow>div{width:100%!important;min-width:0!important}
+.ws116-prow button{border-radius:999px!important;padding:7px 12px!important;font-size:13px!important;font-weight:700!important;margin:2px!important}
+
+/* ---- Bottom nav (référence) ---- */
+#ws116Nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:100000;display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--ws-line);border-radius:999px;padding:8px 10px;box-shadow:0 12px 34px rgba(17,17,20,.16);max-width:calc(100dvw - 24px)}
+#ws116Nav button{border:0;background:transparent;color:#9a9aa2;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;padding:7px 13px;border-radius:999px!important;cursor:pointer;font-family:inherit}
+#ws116Nav button svg{width:22px;height:22px}
+#ws116Nav button.active{color:var(--ws-ink);background:#f3f3f4}
+#ws116Nav button.ws116-plus{background:var(--ws-red);color:#fff;width:52px;height:52px;border-radius:50%!important;justify-content:center;padding:0;margin:-22px 4px 0;box-shadow:0 8px 20px rgba(227,6,19,.35)}
+#ws116Nav button.ws116-plus svg{width:26px;height:26px}
+
+/* ---- Menu Plus : feuille propre au-dessus de la bottom nav ---- */
+.ws116-plusmenu{display:none!important}
+.ws116-plusmenu.ws116-open{display:flex!important;flex-wrap:wrap!important;gap:8px!important;position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:100001!important;background:#fff!important;border:1px solid var(--ws-line)!important;border-radius:22px!important;padding:14px!important;box-shadow:0 16px 40px rgba(17,17,20,.18)!important;width:min(430px,calc(100dvw - 24px))!important;justify-content:center!important}
+.ws116-plusmenu button{background:#f7f7f8!important;border:1px solid var(--ws-line)!important;color:var(--ws-ink)!important;border-radius:999px!important;padding:10px 15px!important;font-weight:700!important;font-size:14px!important;cursor:pointer!important}
+
+/* ---- Mobile propre ---- */
+@media(max-width:900px){
+  dialog:has(.adm-side) .adm-side{display:none!important}
+  dialog:has(.adm-side) .adm-main{padding:18px 16px 118px!important}
+  #admDash .ws97-grid{grid-template-columns:repeat(2,1fr)!important;gap:11px!important}
+  #admDash .ws97-card{padding:15px!important;border-radius:20px!important}
+  #admDash .ws97-card b{font-size:24px!important}
+  #admDash .ws97-hello h2{font-size:24px!important}
+  .ws116-avatar{width:46px;height:46px;font-size:19px}
+  .ws116-pgrid{grid-template-columns:repeat(2,1fr);gap:11px}
+  #ws116PGrid{grid-template-columns:repeat(2,1fr)!important;gap:11px!important}
+  .ws116-prow{padding:10px!important;border-radius:18px!important}
+  .ws116-prow img{height:120px!important}
+  .ws116-prow button{padding:6px 9px!important;font-size:12px!important}
+  #ws116Nav button{padding:7px 10px}
+}
+@media(max-width:380px){#ws116Nav button{padding:7px 7px;font-size:10px}}
