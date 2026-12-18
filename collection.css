@@ -1,0 +1,35 @@
+/* WANTED STYLE - collection layout only. Products, orders and dashboard untouched. */
+:root{--ws-black:#111;--ws-red:#e4002b;--ws-line:#e7e7e7;--ws-muted:#666}
+body{background:#fff!important;color:var(--ws-black)}
+#wsQuickNav,.v98-wrap,#nouvelle-collection{display:none!important}
+#produits{background:#fff!important;padding:30px 0 64px!important}
+#produits .wrap{max-width:1440px!important;margin:0 auto;padding:0 32px!important}
+#produits .sec-head{text-align:left!important;margin:0 0 18px!important;padding:0 0 16px;border-bottom:2px solid var(--ws-black)}
+#produits .sec-head h2{font-size:clamp(28px,3vw,40px)!important;line-height:1.05!important;text-transform:uppercase;margin:4px 0 6px!important}
+#produits .sec-head p{color:var(--ws-muted)!important;margin:0!important}
+#produits .eyebrow{color:var(--ws-red)!important;letter-spacing:.14em!important}
+#produits .toolbar{display:flex!important;flex-wrap:wrap;gap:10px;align-items:center;background:#fff!important;border:0!important;border-bottom:1px solid var(--ws-line)!important;border-radius:0!important;box-shadow:none!important;padding:14px 0!important;margin:0 0 26px!important}
+#produits .toolbar input,#produits .toolbar select,#produits .searchbox input{background:#fff!important;border:1px solid #d8d8d8!important;border-radius:4px!important;box-shadow:none!important;color:var(--ws-black)!important;min-height:42px}
+#produits .shop{display:grid!important;grid-template-columns:240px minmax(0,1fr)!important;gap:38px!important;align-items:start!important}
+#produits .filters{position:sticky!important;top:104px;background:#fff!important;border:0!important;border-right:1px solid var(--ws-line)!important;border-radius:0!important;box-shadow:none!important;padding:2px 26px 10px 0!important;max-height:calc(100vh - 124px);overflow:auto}
+#produits .filters h3,#produits .filter-group h4{font-size:13px!important;letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px!important}
+#produits .filter-group{border-bottom:1px solid #efefef!important;padding:16px 0!important;margin:0!important}
+#produits .chips{display:flex!important;flex-wrap:wrap;gap:7px!important}
+#produits .chip{background:#fff!important;border:1px solid #d8d8d8!important;border-radius:999px!important;color:var(--ws-black)!important;box-shadow:none!important;padding:7px 12px!important}
+#produits .chip:hover{border-color:var(--ws-black)!important}
+#produits .chip.active{background:var(--ws-black)!important;border-color:var(--ws-black)!important;color:#fff!important}
+#produits .products{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:30px 20px!important}
+#produits .card{background:#fff!important;border:1px solid #ececec!important;border-radius:8px!important;box-shadow:none!important;overflow:hidden!important}
+#produits .card:hover{border-color:#bbb!important;box-shadow:0 10px 28px rgba(0,0,0,.07)!important;transform:none!important}
+#produits .card .ph{background:#f7f7f7!important;aspect-ratio:1/1!important}
+#produits .card .ph img{width:100%!important;height:100%!important;object-fit:contain!important}
+#produits .card .body{padding:14px 14px 16px!important}
+#produits .card h3{font-size:15px!important;line-height:1.35!important;margin:0 0 6px!important}
+#produits .price{color:var(--ws-black)!important;font-weight:800!important}
+#produits .badge{background:var(--ws-red)!important;color:#fff!important;border-radius:3px!important}
+#produits .card .btn{background:var(--ws-black)!important;color:#fff!important;border:1px solid var(--ws-black)!important;border-radius:4px!important;box-shadow:none!important}
+#produits .card .btn:hover{background:var(--ws-red)!important;border-color:var(--ws-red)!important}
+#promo-pack,#comment,#avis,#faq,#contact{border-top:1px solid var(--ws-line)!important;background:#fff!important}
+#promo-pack{background:#fafafa!important}
+@media(max-width:1180px){#produits .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:860px){#produits .wrap{padding:0 16px!important}#produits .shop{grid-template-columns:1fr!important;gap:18px!important}#produits .filters{position:static!important;max-height:none;border-right:0!important;border-bottom:1px solid var(--ws-line)!important;padding:0 0 16px!important}#produits .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 12px!important}#produits{padding-top:20px!important}}
