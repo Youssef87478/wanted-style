@@ -435,3 +435,27 @@
   tick();
   setInterval(tick, 700);
 })();
+
+
+/* v119 — prix de l’aperçu : « 8915-8 » + « 179 DH » collés donnaient 8179. */
+(function () {
+  if (window.__ws119) return;
+  window.__ws119 = 1;
+  function tick() {
+    try {
+      var seen = {};
+      document.querySelectorAll('#ws116Products .ws116-pcard').forEach(function (card) {
+        var price = card.querySelector('.ws116-price');
+        if (price) {
+          var m = price.textContent.match(/(\d+)\s*DH/);
+          if (m && parseInt(m[1], 10) > 999) price.textContent = m[1].slice(-3) + ' DH';
+        }
+        var name = (card.querySelector('b') || {}).textContent || '';
+        if (seen[name]) card.style.display = 'none';
+        seen[name] = 1;
+      });
+    } catch (e) { /* dashboard d’origine préservé */ }
+  }
+  tick();
+  setInterval(tick, 700);
+})();
