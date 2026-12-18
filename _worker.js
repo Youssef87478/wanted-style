@@ -1242,7 +1242,7 @@ export async function onRequest({request,env,params}){
       }
       return json({error:'Commande introuvable. Vérifiez la référence et le téléphone.'},404);
     }
-    if(path.startsWith('/admin/orders/') && method==='DELETE'){
+    if(path.startsWith('admin/orders/') && method==='DELETE'){
       if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
       const id=path.split('/').pop();
 const existing=await env.DB.prepare('SELECT id,data FROM orders WHERE id=?').bind(id).first();

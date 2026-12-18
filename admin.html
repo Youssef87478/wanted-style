@@ -1600,6 +1600,15 @@ body{background:var(--v99-bg)!important;color:var(--v99-txt)!important}
 .acc-form input::placeholder{color:#9a9a9a!important;opacity:1!important}
 </style>
 
+<style id="v100-contrast">
+.dash-card,.dash-stat,.dash-row,.ws97-card,.ws97-row,.acc-card,.panel-card,.card{background:#161616!important;color:#fff!important;border-color:#333!important}
+.dash-card *,.dash-stat *,.dash-row *,.ws97-card *,.ws97-row *,.acc-card *{color:#fff!important}
+#dashboard input,#dashboard select,#dashboard textarea,.panel input,.panel select,.panel textarea{background:#1d1d1d!important;color:#fff!important;border-color:#444!important}
+#dashboard table,#dashboard th,#dashboard td,.panel table,.panel th,.panel td{background:#161616!important;color:#fff!important;border-color:#333!important}
+#dashboard .badge,#dashboard .chip,#dashboard .tag,.panel .badge{background:#2a2a2a!important;color:#fff!important;border-color:#444!important}
+#dashboard button,.panel button{color:#fff!important}#dashboard .btn-red,#dashboard .danger,.panel .btn-red{background:#d92d20!important;color:#fff!important}
+#dashboard svg text,.panel svg text{fill:#fff!important}.white-card,.light-card{background:#fff!important;color:#111!important}.white-card *,.light-card *{color:#111!important}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#produits">Aller au catalogue</a>
@@ -4016,7 +4025,7 @@ function ensureNouvelleCollection(){ v15Normalize();
       var del = document.createElement("button");
       del.type = "button"; del.className = "dr-btn danger"; del.textContent = "Supprimer";
       del.addEventListener("click", function(){
-        if(del.classList.contains("armed")){ var finishDelete=function(){ o.status="annulée"; applyOrderStock(o); ORDERS=ORDERS.filter(function(x){return x.id!==o.id;}); refreshSite(); toast("Commande supprimée"); }; if(o.serverId){ del.disabled=true; del.textContent="Suppression..."; fetch("/api/admin/orders/"+encodeURIComponent(o.serverId),{method:"DELETE",credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}}).then(function(r){if(!r.ok)throw new Error("delete");finishDelete();}).catch(function(){del.disabled=false;del.classList.remove("armed");del.textContent="Supprimer";toast("Suppression impossible, commande conservée");}); } else { finishDelete(); } } else {
+        if(del.classList.contains("armed")){ var finishDelete=function(){ o.status="annulée"; applyOrderStock(o); ORDERS=ORDERS.filter(function(x){return x.id!==o.id;}); refreshSite(); toast("Commande supprimée"); }; if(o.serverId){ del.disabled=true; del.textContent="Suppression..."; fetch("/api/admin/orders/"+encodeURIComponent(o.serverId),{method:"DELETE",credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}}).then(function(r){if(r.ok){finishDelete();return;}return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,90));});}).catch(function(e){del.disabled=false;del.classList.remove("armed");del.textContent="Supprimer";toast("Suppression impossible: "+(e&&e.message?e.message:"erreur"));}); } else { finishDelete(); } } else {
           del.classList.add("armed"); del.textContent = "Confirmer ?";
           setTimeout(function(){ del.classList.remove("armed"); del.textContent = "Supprimer"; }, 3000);
         }
