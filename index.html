@@ -8243,7 +8243,7 @@ function ensureNouvelleCollection(){ v15Normalize();
       if(!vid){ vid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,""):
         Math.random().toString(36).slice(2)+Date.now().toString(36);
         localStorage.setItem("ws_vid",vid); }
-      var payload=JSON.stringify({vid:vid});
+      var q=new URLSearchParams(location.search);var payload=JSON.stringify({vid:vid,page:location.pathname,produit:q.get('produit')||'',ref:document.referrer||'',utm_source:q.get('utm_source')||'',utm_medium:q.get('utm_medium')||'',utm_campaign:q.get('utm_campaign')||'',fbclid:q.get('fbclid')?'1':'',gclid:q.get('gclid')?'1':'',ttclid:q.get('ttclid')?'1':''});
       if(navigator.sendBeacon){ navigator.sendBeacon("/api/visit",new Blob([payload],{type:"application/json"})); }
       else{ fetch("/api/visit",{method:"POST",headers:{"content-type":"application/json"},body:payload,keepalive:true}).catch(function(){}); }
     }

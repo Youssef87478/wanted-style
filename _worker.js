@@ -110,6 +110,12 @@ function migrate(env){
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS visits(
         day TEXT NOT NULL, visitor_hash TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 1,
         PRIMARY KEY(day,visitor_hash))`).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS visit_detail(
+        id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL,
+        day TEXT NOT NULL, page TEXT DEFAULT '', produit TEXT DEFAULT '',
+        source TEXT DEFAULT '', referrer_host TEXT DEFAULT '',
+        utm_source TEXT DEFAULT '', utm_medium TEXT DEFAULT '', utm_campaign TEXT DEFAULT '',
+        country TEXT DEFAULT '', city TEXT DEFAULT '')`).run();
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS audit_log(
         id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, detail TEXT DEFAULT '',
         created_at INTEGER NOT NULL)`).run();
@@ -790,6 +796,29 @@ async function handleVisit(request,env){
   const hash=await sha256(day+':'+vid);
   await env.DB.prepare(`INSERT INTO visits(day,visitor_hash,views) VALUES(?,?,1)
     ON CONFLICT(day,visitor_hash) DO UPDATE SET views=MIN(views+1,200)`).bind(day,hash).run();
+  /* v97 detail: page/produit/source reels, aucun IP, aucune donnee perso */
+  try{
+    const clean=(v,n)=>String(v||'').replace(/[<>"']/g,'').trim().slice(0,n||80);
+    let refHost=''; try{ refHost=new URL(String(body.ref||'')).hostname.slice(0,80); }catch(e){}
+    const utmS=clean(body.utm_source,60);
+    let source=utmS||'Direct';
+    if(body.fbclid) source='Facebook Ads';
+    else if(body.gclid) source='Google Ads';
+    else if(body.ttclid) source='TikTok Ads';
+    else if(!utmS&&refHost){
+      if(/facebook|fb\.com|instagram/.test(refHost)) source='Facebook / Instagram';
+      else if(/google/.test(refHost)) source='Google';
+      else if(/tiktok/.test(refHost)) source='TikTok';
+      else if(/whatsapp|wa\.me/.test(refHost)) source='WhatsApp';
+      else if(!/wanted-style\.pages\.dev/.test(refHost)) source=refHost;
+    }
+    const cf=request.cf||{};
+    await env.DB.prepare(`INSERT INTO visit_detail(created_at,day,page,produit,source,referrer_host,utm_source,utm_medium,utm_campaign,country,city)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(Date.now(),day,clean(body.page,120)||'/',clean(body.produit,120),source,refHost,
+        utmS,clean(body.utm_medium,60),clean(body.utm_campaign,80),
+        clean(cf.country,8),clean(cf.city,60)).run();
+  }catch(e){/* le comptage principal reste valide */}
   return json({ok:true});
 }
 async function handleAdminVisits(request,env){
@@ -799,8 +828,18 @@ async function handleAdminVisits(request,env){
   const rows=r.results||[];
   const agg=cut=>rows.filter(x=>x.day>=cut).reduce((a,x)=>({uniques:a.uniques+x.uniques,views:a.views+x.views}),{uniques:0,views:0});
   const last7=[]; for(let i=6;i>=0;i--){const d=visitDay(i);const f=rows.find(x=>x.day===d);last7.push({day:d,uniques:f?f.uniques:0,views:f?f.views:0});}
+  let recent=[],sources7=[],topPages7=[];
+  try{
+    const since7=visitDay(6);
+    const rec=await env.DB.prepare('SELECT created_at,page,produit,source,country,city FROM visit_detail ORDER BY id DESC LIMIT 50').all();
+    recent=rec.results||[];
+    const src=await env.DB.prepare('SELECT source,COUNT(*) AS count FROM visit_detail WHERE day>=? GROUP BY source ORDER BY count DESC LIMIT 10').bind(since7).all();
+    sources7=src.results||[];
+    const tp=await env.DB.prepare("SELECT page,produit,COUNT(*) AS count FROM visit_detail WHERE day>=? GROUP BY page,produit ORDER BY count DESC LIMIT 10").bind(since7).all();
+    topPages7=tp.results||[];
+  }catch(e){/* table pas encore creee */}
   return json({today:agg(visitDay(0)),d7:agg(visitDay(6)),d30:agg(visitDay(29)),
-    total:agg('0000-00-00'),since:rows.length?rows[0].day:null,last7});
+    total:agg('0000-00-00'),since:rows.length?rows[0].day:null,last7,recent,sources7,topPages7});
 }
 
 
@@ -1203,6 +1242,16 @@ export async function onRequest({request,env,params}){
       }
       return json({error:'Commande introuvable. Vérifiez la référence et le téléphone.'},404);
     }
+    if(path.startsWith('/admin/orders/') && method==='DELETE'){
+      if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
+      const id=path.split('/').pop();
+const existing=await env.DB.prepare('SELECT id,data FROM orders WHERE id=?').bind(id).first();
+if(!existing) return json({error:'Commande introuvable'},404);
+await env.DB.prepare('DELETE FROM orders WHERE id=?').bind(id).run();
+let ref=id; try{ ref=JSON.parse(existing.data||'{}').ref||id; }catch(e){}
+await audit(env,'order_delete',String(ref));
+return json({ok:true,deleted:id});
+}
     if(path.startsWith('admin/orders/')&&path.endsWith('/status')&&method==='PUT'){
       if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
       await migrate(env);

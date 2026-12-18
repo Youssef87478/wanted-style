@@ -3916,11 +3916,7 @@ function ensureNouvelleCollection(){ v15Normalize();
       var del = document.createElement("button");
       del.type = "button"; del.className = "dr-btn danger"; del.textContent = "Supprimer";
       del.addEventListener("click", function(){
-        if(del.classList.contains("armed")){
-          o.status = "annulée"; applyOrderStock(o);
-          ORDERS = ORDERS.filter(function(x){ return x.id !== o.id; });
-          refreshSite(); toast("Commande supprimée");
-        } else {
+        if(del.classList.contains("armed")){ var finishDelete=function(){ o.status="annulée"; applyOrderStock(o); ORDERS=ORDERS.filter(function(x){return x.id!==o.id;}); refreshSite(); toast("Commande supprimée"); }; if(o.serverId){ del.disabled=true; del.textContent="Suppression..."; fetch("/api/admin/orders/"+encodeURIComponent(o.serverId),{method:"DELETE",credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}}).then(function(r){if(!r.ok)throw new Error("delete");finishDelete();}).catch(function(){del.disabled=false;del.classList.remove("armed");del.textContent="Supprimer";toast("Suppression impossible, commande conservée");}); } else { finishDelete(); } } else {
           del.classList.add("armed"); del.textContent = "Confirmer ?";
           setTimeout(function(){ del.classList.remove("armed"); del.textContent = "Supprimer"; }, 3000);
         }
@@ -10285,7 +10281,7 @@ function ensureNouvelleCollection(){ v15Normalize();
       if(!vid){ vid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,""):
         Math.random().toString(36).slice(2)+Date.now().toString(36);
         localStorage.setItem("ws_vid",vid); }
-      var payload=JSON.stringify({vid:vid});
+      var q=new URLSearchParams(location.search);var payload=JSON.stringify({vid:vid,page:location.pathname,produit:q.get('produit')||'',ref:document.referrer||'',utm_source:q.get('utm_source')||'',utm_medium:q.get('utm_medium')||'',utm_campaign:q.get('utm_campaign')||'',fbclid:q.get('fbclid')?'1':'',gclid:q.get('gclid')?'1':'',ttclid:q.get('ttclid')?'1':''});
       if(navigator.sendBeacon){ navigator.sendBeacon("/api/visit",new Blob([payload],{type:"application/json"})); }
       else{ fetch("/api/visit",{method:"POST",headers:{"content-type":"application/json"},body:payload,keepalive:true}).catch(function(){}); }
     }
@@ -11503,5 +11499,209 @@ dash.appendChild(plus);dash.appendChild(bar);
 })();
 </script>
 
-<style id=v77-order>.dash-row{padding:18px!important}.v77-line{display:block;padding:10px 0;border-bottom:1px solid #eee;font-size:1.08rem}.v77-actions{display:flex;gap:8px;margin:8px 0}.v77-actions a{flex:1;text-align:center;padding:12px;border-radius:12px;background:#111;color:#fff;font-weight:800;text-decoration:none}.v77-actions a.wa{background:#1faa55}</style><script id=v77-order-js>function v77o(){document.querySelectorAll(".dash-row").forEach(function(row){if(row.dataset.v77)return;row.querySelectorAll(".dr-meta").forEach(function(el){var p=el.textContent.split(" • ");if(p.length>1)el.innerHTML=p.map(function(x){return "<span class=v77-line>"+x+"</span>"}).join("")});var m=row.textContent.match(/0[67][0-9]{8}/);if(m){var d=document.createElement("div");d.className="v77-actions";d.innerHTML="<a href=tel:"+m[0]+">Appeler</a><a class=wa target=_blank href=https://wa.me/212"+m[0].slice(1)+">WhatsApp</a>";(row.querySelector(".dr-main")||row).appendChild(d)}row.dataset.v77=1})}v77o();new MutationObserver(v77o).observe(document.body,{childList:true,subtree:true});</script></body>
+<style id=v77-order>.dash-row{padding:18px!important}.v77-line{display:block;padding:10px 0;border-bottom:1px solid #eee;font-size:1.08rem}.v77-actions{display:flex;gap:8px;margin:8px 0}.v77-actions a{flex:1;text-align:center;padding:12px;border-radius:12px;background:#111;color:#fff;font-weight:800;text-decoration:none}.v77-actions a.wa{background:#1faa55}</style><script id=v77-order-js>function v77o(){document.querySelectorAll(".dash-row").forEach(function(row){if(row.dataset.v77)return;row.querySelectorAll(".dr-meta").forEach(function(el){var p=el.textContent.split(" • ");if(p.length>1)el.innerHTML=p.map(function(x){return "<span class=v77-line>"+x+"</span>"}).join("")});var m=row.textContent.match(/0[67][0-9]{8}/);if(m){var d=document.createElement("div");d.className="v77-actions";d.innerHTML="<a href=tel:"+m[0]+">Appeler</a><a class=wa target=_blank href=https://wa.me/212"+m[0].slice(1)+">WhatsApp</a>";(row.querySelector(".dr-main")||row).appendChild(d)}row.dataset.v77=1})}v77o();new MutationObserver(v77o).observe(document.body,{childList:true,subtree:true});</script><style id="v97-dash-css">
+/* v97 — dashboard simple: cartes claires, gros chiffres, phone-first. Admin uniquement. */
+.dash{background:#f4f4f1!important}
+[data-dpanel="overview"] .quick-actions,
+[data-dpanel="overview"] #salesStats,
+[data-dpanel="overview"] .dash-2col,
+[data-dpanel="overview"] #wsAnalyticsCard,
+[data-dpanel="overview"] #wsBI{display:none!important}
+#ws97{max-width:1180px;margin:0 auto}
+#ws97 *{box-sizing:border-box}
+.ws97-hello{font-size:1.55rem;font-weight:900;color:#111;margin:6px 0 2px}
+.ws97-sub{color:#666;margin:0 0 16px;font-size:.95rem}
+.ws97-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.ws97-card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.06);min-width:0}
+.ws97-card.red{background:#d92d20;color:#fff}
+.ws97-card.black{background:#111;color:#fff}
+.ws97-card small{display:block;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.72rem;opacity:.75}
+.ws97-card b{display:block;font-size:2.1rem;line-height:1.1;margin:6px 0 2px;white-space:nowrap}
+.ws97-card span{font-size:.86rem;opacity:.85}
+.ws97-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:12px}
+.ws97-box{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.06);min-width:0}
+.ws97-box h3{margin:0 0 4px;font-size:1.08rem;color:#111}
+.ws97-box .hint{color:#777;font-size:.86rem;margin:0 0 12px}
+.ws97-chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:8px}
+.ws97-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.ws97-bars{display:flex;align-items:flex-end;gap:3px;height:112px}
+.ws97-bar{width:14px;border-radius:6px 6px 0 0;background:#111;min-height:3px}
+.ws97-bar.ord{background:#d92d20}
+.ws97-day small{font-size:.68rem;color:#777;white-space:nowrap}
+.ws97-day b{font-size:.72rem;color:#111}
+.ws97-legend{font-size:.8rem;color:#666;margin-top:8px}
+.ws97-row{padding:13px 0;border-top:1px solid #eee}
+.ws97-row:first-of-type{border-top:0}
+.ws97-row .t{font-weight:900;color:#111;font-size:1rem;overflow-wrap:anywhere}
+.ws97-row .m{color:#555;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
+.ws97-pill{display:inline-block;background:#fff1f0;color:#b42318;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.76rem}
+.ws97-pill.ok{background:#ecfdf3;color:#027a48}
+.ws97-pill.grey{background:#f2f2f2;color:#444}
+.ws97-total{font-weight:900;color:#111}
+.ws97-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.ws97-actions button{min-height:56px;border:0;border-radius:16px;background:#111;color:#fff;font-weight:900;font-size:.95rem;cursor:pointer;padding:10px}
+.ws97-actions button.red{background:#d92d20}
+.ws97-actions button.light{background:#fff;color:#111;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.ws97-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ws97-chip{background:#f4f4f1;border-radius:999px;padding:8px 12px;font-weight:800;font-size:.85rem;color:#111}
+.ws97-empty{color:#777;padding:10px 0}
+@media(max-width:860px){
+  .ws97-cards{grid-template-columns:1fr 1fr}
+  .ws97-card{padding:15px}.ws97-card b{font-size:1.65rem}
+  .ws97-grid{grid-template-columns:1fr}
+  .ws97-actions{grid-template-columns:1fr 1fr}
+  .ws97-hello{font-size:1.35rem}
+}
+</style>
+<script id="v97-dash-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){return Math.round(Number(n)||0).toLocaleString("fr-FR")+" DH"}
+function fmtDT(v){var d=new Date(v);if(isNaN(d))return esc(v||"");
+  return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" à "+
+    d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
+function sameDay(d,off){var x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-(off||0));
+  var y=new Date(x);y.setDate(y.getDate()+1);return d>=x&&d<y}
+function go(k){var b=document.querySelector('.dash-tab[data-dtab="'+k+'"]');if(b)b.click()}
+var panel=document.querySelector('[data-dpanel="overview"]');
+if(!panel||$("ws97"))return;
+var root=document.createElement("div");root.id="ws97";
+root.innerHTML=
+ '<div class="ws97-hello">Bonjour Youssef 👋</div>'+
+ '<p class="ws97-sub">Visites, commandes et argent — kolchi wad7 f blasa wa7da.</p>'+
+ '<div class="ws97-cards">'+
+  '<div class="ws97-card red"><small>Visites aujourd’hui</small><b id="w97VisToday">…</b><span id="w97VisSub">Chargement…</span></div>'+
+  '<div class="ws97-card"><small>Commandes nouvelles</small><b id="w97OrdNew">…</b><span id="w97OrdSub">Chargement…</span></div>'+
+  '<div class="ws97-card black"><small>Chiffre total</small><b id="w97Rev">…</b><span id="w97RevSub">hors annulées</span></div>'+
+  '<div class="ws97-card"><small>Produits</small><b id="w97Prod">…</b><span>dans le catalogue</span></div>'+
+ '</div>'+
+ '<div class="ws97-actions">'+
+  '<button type="button" data-w97go="orders">Commandes</button>'+
+  '<button type="button" class="light" data-w97go="products">Produits</button>'+
+  '<button type="button" class="red" data-w97go="edit">+ Produit</button>'+
+  '<button type="button" class="light" data-w97go="clients">Clients</button>'+
+ '</div>'+
+ '<div class="ws97-grid">'+
+  '<div class="ws97-box"><h3>7 derniers jours</h3><p class="hint">Barre noire = visites • barre rouge = commandes</p>'+
+   '<div class="ws97-chart" id="w97Chart"><div class="ws97-empty">Chargement…</div></div></div>'+
+  '<div class="ws97-box"><h3>D’où viennent les visites ?</h3><p class="hint" id="w97SrcHint">Source réelle enregistrée à l’arrivée (Facebook, Google, lien direct…).</p>'+
+   '<div class="ws97-chips" id="w97Sources"><span class="ws97-empty">Chargement…</span></div>'+
+   '<h3 style="margin-top:18px">Produits les plus vus</h3><div id="w97TopPages"><div class="ws97-empty">Chargement…</div></div></div>'+
+ '</div>'+
+ '<div class="ws97-grid">'+
+  '<div class="ws97-box"><h3>Dernières commandes</h3><p class="hint">Chkon, mn fin, chno commanda, w ch7al.</p>'+
+   '<div id="w97Orders"><div class="ws97-empty">Chargement…</div></div>'+
+   '<div class="ws97-actions" style="grid-template-columns:1fr;margin:12px 0 0"><button type="button" data-w97go="orders">Voir toutes les commandes</button></div></div>'+
+  '<div class="ws97-box"><h3>Dernières visites</h3><p class="hint">Heure, page/produit vu, source, ville/pays si enregistrés.</p>'+
+   '<div id="w97Visits"><div class="ws97-empty">Chargement…</div></div></div>'+
+ '</div>';
+panel.insertBefore(root,panel.firstChild);
+root.querySelectorAll("[data-w97go]").forEach(function(b){
+  b.addEventListener("click",function(){go(b.getAttribute("data-w97go"))})});
+/* cacher l’ancienne carte visiteurs (remplacée ci-dessus), garder stock faible en dessous */
+var vs=$("visitorStats");if(vs){var vc=vs.closest(".dash-card");if(vc)vc.style.display="none"}
+function parseOrder(row){
+  var o=null;try{o=row.data?(typeof row.data==="string"?JSON.parse(row.data):row.data):null}catch(e){}
+  if(!o||typeof o!=="object"){var c={};try{c=typeof row.customer==="string"?JSON.parse(row.customer):(row.customer||{})}catch(e){}
+    var its=[];try{its=typeof row.items==="string"?JSON.parse(row.items):(row.items||[])}catch(e){}
+    o={name:c.name,phone:c.phone,city:c.city,address:c.address,ref:c.ref,total:c.total,items:its,source:c.source,status:"nouvelle"}}
+  if(!o.date&&row.created_at)o.date=new Date(row.created_at).toISOString();
+  if(!o.ref)o.ref="WS-"+row.id;
+  return o}
+var state={visits:null,orders:null};
+function renderChart(){
+  var el=$("w97Chart");if(!el)return;
+  var last7=(state.visits&&state.visits.last7)||[];
+  var orders=state.orders||[];
+  var days=last7.map(function(d,i){
+    var off=6-i;
+    var oc=orders.filter(function(o){return o.status!=="annulée"&&sameDay(new Date(o.date),off)}).length;
+    return{day:d.day,vis:d.uniques||0,ord:oc}});
+  if(!days.length){el.innerHTML='<div class="ws97-empty">Pas encore de données.</div>';return}
+  var max=Math.max.apply(null,days.map(function(d){return Math.max(d.vis,d.ord)}).concat([1]));
+  el.innerHTML=days.map(function(d){
+    var lbl=new Date(d.day+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"});
+    return '<div class="ws97-day"><b>'+d.vis+' / '+d.ord+'</b><div class="ws97-bars">'+
+      '<div class="ws97-bar" style="height:'+Math.max(3,Math.round(d.vis/max*112))+'px"></div>'+
+      '<div class="ws97-bar ord" style="height:'+Math.max(3,Math.round(d.ord/max*112))+'px"></div>'+
+      '</div><small>'+esc(lbl)+'</small></div>'}).join("")}
+function renderOrders(){
+  var orders=state.orders||[];
+  var valid=orders.filter(function(o){return o.status!=="annulée"});
+  var news=orders.filter(function(o){return o.status==="nouvelle"});
+  var today=valid.filter(function(o){return sameDay(new Date(o.date),0)});
+  var rev=valid.reduce(function(a,o){return a+(Number(o.total)||0)},0);
+  var revToday=today.reduce(function(a,o){return a+(Number(o.total)||0)},0);
+  $("w97OrdNew").textContent=news.length;
+  $("w97OrdSub").textContent=today.length+" aujourd’hui • "+orders.length+" au total";
+  $("w97Rev").textContent=money(rev);
+  $("w97RevSub").textContent=money(revToday)+" aujourd’hui • hors annulées";
+  var el=$("w97Orders");
+  if(!orders.length){el.innerHTML='<div class="ws97-empty">Aucune commande pour le moment.</div>';return}
+  el.innerHTML=orders.slice(0,8).map(function(o){
+    var items=(o.items||[]).map(function(it){
+      return esc(it.name)+(it.color?" ("+esc(it.color)+")":"")+
+        (it.size?" — pointure "+esc(it.size):"")+" × "+esc(it.qty||1)}).join("<br>");
+    var where=[o.city,o.address].filter(Boolean).join(" — ");
+    return '<div class="ws97-row"><div class="t">'+esc(o.name||"Client")+
+      ' <span class="ws97-pill'+(o.status==="livrée"?" ok":"")+'">'+esc(o.status||"nouvelle")+'</span></div>'+
+      '<div class="m">'+(items||"Produit non précisé")+'<br>'+
+      (o.phone?"📞 "+esc(o.phone)+"<br>":"")+
+      (where?"📍 "+esc(where)+"<br>":"")+
+      "🕐 "+fmtDT(o.date)+(o.source?" • Source : "+esc(o.source):"")+
+      '<br><span class="ws97-total">Total : '+money(o.total)+'</span> • Réf '+esc(o.ref)+
+      "</div></div>"}).join("")}
+function renderVisits(d){
+  state.visits=d;
+  $("w97VisToday").textContent=d.today?d.today.uniques:0;
+  $("w97VisSub").textContent=(d.d7?d.d7.uniques:0)+" sur 7 jours • "+(d.total?d.total.uniques:0)+" au total";
+  var src=$("w97Sources");
+  if(d.sources7&&d.sources7.length){
+    src.innerHTML=d.sources7.map(function(s){
+      return '<span class="ws97-chip">'+esc(s.source||"Direct")+" : "+s.count+"</span>"}).join("");
+  }else{
+    src.innerHTML='<span class="ws97-empty">Le détail des sources commence maintenant — les prochaines visites afficheront Facebook / Google / direct.</span>'}
+  var tp=$("w97TopPages");
+  if(d.topPages7&&d.topPages7.length){
+    tp.innerHTML=d.topPages7.slice(0,5).map(function(p){
+      return '<div class="ws97-row"><div class="t">'+esc(p.produit||p.page||"Accueil")+
+        '</div><div class="m">'+p.count+" visite"+(p.count>1?"s":"")+" (7 jours)</div></div>"}).join("");
+  }else{tp.innerHTML='<div class="ws97-empty">À partir de maintenant, les produits vus apparaîtront ici.</div>'}
+  var el=$("w97Visits");
+  if(d.recent&&d.recent.length){
+    el.innerHTML=d.recent.slice(0,12).map(function(v){
+      var where=[v.city,v.country].filter(Boolean).join(", ");
+      return '<div class="ws97-row"><div class="t">'+esc(v.produit||v.page||"Accueil")+'</div>'+
+        '<div class="m">🕐 '+fmtDT(v.created_at)+
+        " • Source : "+esc(v.source||"Direct")+
+        (where?"<br>📍 "+esc(where):"")+"</div></div>"}).join("");
+  }else{
+    el.innerHTML='<div class="ws97-empty">Détail des visites activé : heure, produit vu et source des prochaines visites apparaîtront ici. Les anciens compteurs (aujourd’hui / 7 jours / total) restent affichés en haut.</div>'}
+  renderChart()}
+function load(){
+  fetch("/api/admin/visits",{credentials:"same-origin"})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(d){if(d)renderVisits(d)})
+    .catch(function(){});
+  fetch("/api/orders",{credentials:"same-origin"})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(d){if(d&&Array.isArray(d.orders)){
+      state.orders=d.orders.map(parseOrder)
+        .sort(function(a,b){return String(b.date||"").localeCompare(String(a.date||""))});
+      renderOrders();renderChart()}})
+    .catch(function(){});
+  var st=$("statTotal");
+  if(st&&st.textContent&&st.textContent!=="0")$("w97Prod").textContent=st.textContent;
+  else setTimeout(function(){var s2=$("statTotal");if(s2)$("w97Prod").textContent=s2.textContent||"—"},1500)}
+var dash=$("dashboard");
+if(dash&&window.MutationObserver)new MutationObserver(function(){
+  if(dash.classList.contains("open"))load()}).observe(dash,{attributes:true,attributeFilter:["class"]});
+document.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest('[data-dtab="overview"]'))setTimeout(load,300)});
+setTimeout(load,600);
+})();
+</script>
+</body>
 </html>
