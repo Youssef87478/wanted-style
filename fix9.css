@@ -3064,3 +3064,8 @@ html body input:focus-visible,html body textarea:focus-visible{
  html body #produits #catGrid article.card .btn-buy:active,
  html body #produits #catGrid article.card .f19-add:active{transform:none!important}
 }
+
+/* v55 hero secondary + catalogue guard */
+html body #produits{display:block!important}
+html body .f29-hero .f29-actions .f29-btn:last-child{color:#fff!important;background:transparent!important;border:1.5px solid #fff!important;min-height:52px!important}
+html body .f29-hero .f29-actions .f29-btn{min-height:52px!important}
