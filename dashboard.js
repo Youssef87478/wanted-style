@@ -753,3 +753,52 @@
   tick();
   setInterval(tick, 1200);
 })();
+
+
+/* v39 — Dashboard labels: wrap tab text so flex can shrink/wrap it,
+   fix copied .sel on dynamic tabs (Visiteurs/Services), short search
+   placeholder. Guarded, writes only when changed, no observer. */
+(function () {
+  if (window.__ws39labels) return;
+  window.__ws39labels = 1;
+  function wrapLabels(dash) {
+    dash.querySelectorAll('.dash-tab').forEach(function (b) {
+      Array.prototype.slice.call(b.childNodes).forEach(function (n) {
+        if (n.nodeType !== 3 || !n.textContent.trim()) return;
+        var s = document.createElement('span');
+        s.className = 'ws39-label';
+        s.textContent = n.textContent.trim();
+        b.replaceChild(s, n);
+      });
+      var label = b.querySelector('.ws39-label');
+      if (label && !b.getAttribute('aria-label')) b.setAttribute('aria-label', label.textContent.trim());
+    });
+  }
+  function fixSel(dash) {
+    var tabs = Array.prototype.slice.call(dash.querySelectorAll('.dash-tab[data-dtab]'));
+    var sel = tabs.filter(function (b) { return b.classList.contains('sel'); });
+    if (sel.length < 2) return;
+    var keep = sel.filter(function (b) { return b.classList.contains('active') || b.classList.contains('on'); })[0] || sel[0];
+    sel.forEach(function (b) { if (b !== keep) b.classList.remove('sel'); });
+  }
+  function tick() {
+    var dash = document.getElementById('dashboard');
+    if (!dash) return;
+    wrapLabels(dash);
+    fixSel(dash);
+    var inp = document.getElementById('ws27SearchIn');
+    if (inp && inp.placeholder !== 'Rechercher…') inp.placeholder = 'Rechercher…';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#dashboard .dash-tab[data-dtab]');
+    if (!b) return;
+    var dash = document.getElementById('dashboard');
+    if (!dash) return;
+    dash.querySelectorAll('.dash-tab[data-dtab]').forEach(function (x) {
+      x.classList.toggle('sel', x === b);
+      if (x !== b) { x.classList.remove('active'); x.classList.remove('on'); }
+    });
+  }, true);
+  tick();
+  setInterval(tick, 1200);
+})();
