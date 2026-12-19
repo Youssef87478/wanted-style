@@ -76,7 +76,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
 "use strict";
 function $(id){return document.getElementById(id)}
-function visible(el){if(!el)return false;var s=getComputedStyle(el);if(s.display==="none"||s.visibility==="hidden")return false;var r=el.getBoundingClientRect();return r.width>0&&r.height>0}
+function visible(el){if(!el)return false;var s=getComputedStyle(el);if(s.display==="none"||s.visibility==="hidden"||parseFloat(s.opacity)<0.05||s.pointerEvents==="none")return false;var r=el.getBoundingClientRect();return r.width>0&&r.height>0}
 function enhance(){
   var modal=$("productModal");if(!modal)return;
   var buy=$("modalBuy"),wa=$("modalWhatsApp"),fav=$("modalFav");
@@ -101,8 +101,8 @@ function enhance(){
   if(buy&&buy.parentNode!==bar)bar.insertBefore(buy,row);
   if(wa&&wa.parentNode!==row)row.appendChild(wa);
   if(fav&&fav.parentNode!==row)row.appendChild(fav);
-  var sheet=$("orderSheet");
-  bar.style.display=((modal.classList.contains("open")||document.documentElement.classList.contains("ws-landing"))&&visible(modal)&&!(sheet&&visible(sheet)))?"flex":"none";
+  var sheet=$("orderSheet");var other=Array.prototype.some.call(document.querySelectorAll(".modal.open,dialog[open],#accountModal.open,#cartDrawer.open"),function(d){return d!==modal&&visible(d)});
+  bar.style.display=((modal.classList.contains("open")||document.documentElement.classList.contains("ws-landing"))&&visible(modal)&&!other&&!(sheet&&visible(sheet)))?"flex":"none";
   /* Commande 3 étapes : champs clairs (darija/français), clavier adapté */
   var name=$("fName"),phone=$("fPhone"),city=$("fCity");
   if(name){name.placeholder="Smiytek — nom complet";name.autocomplete="name"}
