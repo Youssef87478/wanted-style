@@ -1,0 +1,46 @@
+name: Platform Charms prix 119 dec2026
+on:
+  push:
+    paths:
+      - '.github/workflows/platform-charms-price119-dec2026.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mettre les 4 Platform Charms a 119 DH
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          colors = [
+              ('platform-charms-beige', 'beige'),
+              ('platform-charms-gris', 'gris'),
+              ('platform-charms-noir', 'noir'),
+              ('platform-charms-olive', 'olive'),
+          ]
+          for slug, color in colors:
+              old_desc = 'Nouvelle Collection : semelle plateforme, breloques décoratives et sangle pivotante, coloris ' + color + '. Confort au quotidien. Pointures 40 à 44.'
+              new_desc = old_desc + ' Prix : 119 DH. Livraison offerte à Laâyoune, paiement à la livraison.'
+              assert s.count(old_desc) == 1, (slug, 'desc', s.count(old_desc))
+              s = s.replace(old_desc, new_desc)
+              pattern = r'(id:"' + slug + r'"[^}]*?price:)159\b'
+              s, n = re.subn(pattern, r'\g<1>119', s, count=1)
+              assert n == 1, (slug, 'price', n)
+              assert re.search(r'id:"' + slug + r'"[^}]*?price:119,old:219', s), (slug, 'check119')
+          assert re.search(r'id:"marble-basket-beige"[^}]*?price:159,old:219', s), 'marble inchange'
+          p.write_text(s, encoding='utf-8')
+          print('OK: 4 Platform Charms a 119 DH, Marble Basket inchange a 159 DH')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --stat
+          git commit -m "Platform Charms (4 coloris) a 119 DH, description actualisee"
+          git push
