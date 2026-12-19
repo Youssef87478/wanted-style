@@ -460,3 +460,12 @@ html body #catGrid article.card .f9-app-bag{display:grid!important;place-content
  html body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
 }
 @media(min-width:821px){html body .f9-app-bottomnav{display:none!important}}
+
+/* ===== v9.4: empty filters removed, heart on every card, sort/afficher ===== */
+html body #produits aside.filters .f-group.f9-empty-filter,
+html body #produits aside.filters .f-group.f9-deco{display:none!important}
+html body #catGrid article.card .ph{position:relative!important}
+html body #catGrid article.card .fav-btn.f9-card-heart{display:grid!important;place-content:center!important;position:absolute!important;top:10px!important;right:10px!important;z-index:20!important;width:38px!important;height:38px!important;border-radius:50%!important;background:rgba(255,255,255,.97)!important;border:1px solid #eee!important;box-shadow:0 4px 14px rgba(0,0,0,.16)!important;cursor:pointer!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+html body #catGrid article.card .fav-btn.f9-card-heart svg{width:19px!important;height:19px!important;fill:none!important;stroke:#111!important;stroke-width:1.8!important;pointer-events:none!important}
+html body #catGrid article.card .fav-btn.f9-card-heart.sel svg{fill:#e11d2e!important;stroke:#e11d2e!important}
+html body #catGrid .model-sep{display:none!important}

@@ -26,6 +26,13 @@ function matchColor(c){if(favOnly&&!c.querySelector(".fav-btn.sel"))return false
  var hay=cardColors(c),terms=SYN[color]||[color];
  return terms.some(function(t){return hay.indexOf(t)>-1;});}
 var expanding=false,expandExhausted=false,expandLastCount=-1,desiredSort="";
+try{desiredSort=sessionStorage.getItem("f9Sort")||"";}catch(e){}
+function setDesiredSort(v){desiredSort=v||"";try{if(desiredSort)sessionStorage.setItem("f9Sort",desiredSort);else sessionStorage.removeItem("f9Sort");}catch(e){}}
+function sortCompare(mode){return function(a,b){
+ if(mode==="price-asc")return cardPrice(a)-cardPrice(b);
+ if(mode==="price-desc")return cardPrice(b)-cardPrice(a);
+ if(mode==="name")return (a.getAttribute("data-name")||"").localeCompare(b.getAttribute("data-name")||"","fr");
+ return 0;};}
 function resetExpand(){expandExhausted=false;expandLastCount=-1;}
 function expand(){var btn=document.getElementById("loadMoreBtn");
  if(!btn||btn.hidden||expanding||expandExhausted)return false;
@@ -38,38 +45,57 @@ function cardPrice(c){var el=c.querySelector(".card-price .p")||c.querySelector(
  var m=el&&el.textContent.replace(/[^0-9]/g," ").trim().split(/\s+/)[0];return parseFloat(m)||0;}
 function sortCards(){var grid=document.getElementById("catGrid"),sel=document.getElementById("sortSel");
  if(!grid||!sel)return;if(desiredSort&&sel.value!==desiredSort)sel.value=desiredSort;var mode=sel.value,cs=cards();
- if(mode==="featured"){if(sortSig){sortSig="";cs.forEach(function(c){c.style.order="";});}return;}
- var sorted=cs.slice().sort(function(a,b){
-  if(mode==="price-asc")return cardPrice(a)-cardPrice(b);
-  if(mode==="price-desc")return cardPrice(b)-cardPrice(a);
-  if(mode==="name")return (a.getAttribute("data-name")||"").localeCompare(b.getAttribute("data-name")||"","fr");
-  return 0;});
- sorted.forEach(function(c,i){c.style.order=i;}); /* visual order survives tidy.js regrouping */
+ if(mode==="featured"){if(sortSig){sortSig="";cs.forEach(function(c){c.style.removeProperty("order");});}return;}
+ var sorted=cs.slice().sort(sortCompare(mode));
+ sorted.forEach(function(c,i){var v=String(i+1);
+  if(c.style.getPropertyValue("order")!==v||c.style.getPropertyPriority("order")!=="important")
+   c.style.setProperty("order",v,"important");}); /* v9.4: !important visual order survives tidy.js regrouping + native rerenders */
+ grid.querySelectorAll(".model-sep").forEach(function(n){
+  if(n.style.getPropertyValue("order")!=="9999")n.style.setProperty("order","9999","important");});
  var sig=mode+"|"+sorted.map(function(c){return c.getAttribute("data-pid")||"";}).join(",");
  if(sig===sortSig)return; /* DOM already reordered for this set: no mutation loop with tidy */
  sortSig=sig;
  grid.querySelectorAll(".model-sep").forEach(function(n){n.remove();});
  sorted.forEach(function(c){grid.appendChild(c);});}
-function applyPage(){var grid=document.getElementById("catGrid");if(!grid)return;sortCards();
- if(expand())return; /* observer re-runs after re-render with +24 */
+var applyTimer=null;
+function scheduleApply(ms){clearTimeout(applyTimer);applyTimer=setTimeout(applyPage,ms||420);}
+function nativeTotal(){var el=document.getElementById("catCount");
+ var m=el&&el.textContent.replace(/[^0-9]/g," ").trim().split(/\s+/)[0];
+ var n=parseInt(m,10);return isNaN(n)?0:n;}
+function applyPage(){var grid=document.getElementById("catGrid");if(!grid)return;
+ pruneEmptyFilters();adornCards();sortCards();
+ var sel=document.getElementById("sortSel"),mode=desiredSort||(sel?sel.value:"featured");
  var cs=cards().filter(function(c){return c.style.display!=="none";});
  var vis=cs.filter(matchColor);
- var pages=Math.max(1,Math.ceil(vis.length/PAGE));if(page>pages)page=pages;
+ if(mode&&mode!=="featured")vis=vis.slice().sort(sortCompare(mode)); /* paging slices the sorted set, not DOM/tidy order */
+ var filtering=(color!=="all"||favOnly);
+ var total=filtering?vis.length:Math.max(vis.length,nativeTotal());
+ /* Expand native catalogue only as far as needed: all of it for colour/fav
+    filtering (fix9-side), otherwise just enough for the shown window.
+    Re-apply on a timer after the native rerender so the pager is rebuilt
+    (and AFFICHER PLUS hides) even if observers are coalesced. */
+ var btn=document.getElementById("loadMoreBtn");
+ var need=filtering?Infinity:Math.min(shown,total||shown);
+ if(btn&&!btn.hidden&&cards().length<need){
+  if(expand()){scheduleApply(450);return;}
+ }
+ if(filtering&&btn&&!btn.hidden&&!expandExhausted){scheduleApply(450);return;}
+ sortCards(); /* rerender may have replaced cards since first pass */
+ cs=cards().filter(function(c){return c.style.display!=="none";});
+ vis=cs.filter(matchColor);
+ if(mode&&mode!=="featured")vis=vis.slice().sort(sortCompare(mode));
+ total=filtering?vis.length:Math.max(vis.length,nativeTotal());
+ var pages=Math.max(1,Math.ceil(total/PAGE));if(page>pages)page=pages;
  cards().forEach(function(c){c.classList.add("f9-page-hidden");});
  vis.slice(0,shown).forEach(function(c){c.classList.remove("f9-page-hidden");});
  var old=document.querySelector(".f9-pager");if(old)old.remove();
  var nav=document.createElement("nav");nav.className="f9-pager";nav.setAttribute("aria-label","Pagination du catalogue");
  var info=document.createElement("span");info.className="f9-page-info";
- info.textContent=vis.length?(Math.min(shown,vis.length)+" / "+vis.length+" produit"+(vis.length>1?"s":"")):(favOnly?"Aucun favori pour le moment":"Aucun produit trouvé");
+ info.textContent=total?(Math.min(shown,total)+" / "+total+" produit"+(total>1?"s":"")):(favOnly?"Aucun favori pour le moment":"Aucun produit trouvé");
  nav.appendChild(info);
- for(var i=1;i<=0;i++){(function(i){var b=document.createElement("button");b.type="button";b.textContent=i;
-  b.setAttribute("aria-label","Page "+i);
-  if(i===page){b.setAttribute("aria-current","page");b.disabled=true;}
-  b.onclick=function(){page=i;applyPage();
-   var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});};
-  nav.appendChild(b);})(i);}
- if(shown<vis.length){var more=document.createElement("button");more.type="button";more.className="f9-more";
-  more.textContent="AFFICHER PLUS";more.onclick=function(){shown+=PAGE;applyPage();};
+ if(shown<total){var more=document.createElement("button");more.type="button";more.className="f9-more";
+  more.textContent="AFFICHER PLUS";
+  more.onclick=function(){shown+=PAGE;resetExpand();applyPage();scheduleApply(500);};
   nav.insertBefore(more,nav.children[1]||null);}
  grid.after(nav);buildColorOptions();}
 var COLORS=["noir","blanc","beige","gris","bleu","rouge","vert","rose","marron","camel","olive","bordeaux","orange","menthe","cafe","brun","kaki","marine","creme"];
@@ -83,6 +109,31 @@ function buildColorOptions(){var sel=document.querySelector(".f9-color select");
  sel.innerHTML='<option value="all">Toutes</option>'+present.map(function(c){
   return '<option value="'+c+'">'+c[0].toUpperCase()+c.slice(1)+"</option>";}).join("");
  sel.value=present.indexOf(color)>-1?color:"all";if(sel.value==="all")color="all";}
+function pruneEmptyFilters(){
+ /* v9.4: no empty/decorative filter accordions (COLLECTION, FERMETURE,
+    HAUTEUR, LARGEUR, TECHNOLOGIE, CARACTERISTIQUES, empty GENRE/TYPE).
+    Real groups are only hidden while they have no options, and reappear
+    if native JS populates them later. */
+ document.querySelectorAll("#produits aside.filters .f9-deco").forEach(function(g){g.remove();});
+ document.querySelectorAll("#produits aside.filters .f-group").forEach(function(g){
+  if(g.classList.contains("f9-color"))return;
+  var opts=g.querySelectorAll(".f-opt,select,input[type=checkbox],input[type=radio]");
+  var empty=opts.length===0;
+  if(empty!==g.classList.contains("f9-empty-filter"))g.classList.toggle("f9-empty-filter",empty);});
+ /* 119 DH (Platform Charms) price option, sidebar + mobile select */
+ var mp=document.getElementById("mPriceSel");
+ if(mp&&!mp.querySelector('option[value="119"]')){
+  var o=document.createElement("option");o.value="119";o.textContent="119 DH";
+  var ref=mp.querySelector('option[value="129"]');if(ref)mp.insertBefore(o,ref);else mp.appendChild(o);}
+ var allBtn=document.querySelector('[data-price-filter="all"]');
+ if(allBtn&&!document.querySelector('[data-price-filter="119"]')){
+  var b=document.createElement("button");b.type="button";b.className="f-opt";
+  b.setAttribute("data-price-filter","119");
+  b.innerHTML='<span class="dot"></span>119 DH';
+  b.onclick=function(){var m=document.getElementById("mPriceSel");
+   if(m){m.value="119";m.dispatchEvent(new Event("change",{bubbles:true}));}};
+  allBtn.after(b);}
+}
 function colorFilter(){if(document.querySelector(".f9-color"))return;
  var bar=document.querySelector("#produits .filters");if(!bar)return;
  var d=document.createElement("div");d.className="f-group f9-color";
@@ -156,12 +207,7 @@ function exactBrief(){
    else if(rename[key]){t.innerHTML=rename[key][0]+" <i>⌄</i>";g.style.order=rename[key][1];
     if(rename[key][0]!=="GENRE")g.classList.add("f9-closed");}
    if(!t.dataset.f9)t.addEventListener("click",function(){g.classList.toggle("f9-closed");});});
-  [["COLLECTION",5],["TYPE DE FERMETURE",7],["HAUTEUR",8],["LARGEUR",9],["TECHNOLOGIE",10],["CARACTÉRISTIQUES",11]]
-  .forEach(function(m){var d=document.createElement("div");
-   d.className="f-group f9-deco f9-closed";d.style.order=m[1];
-   d.innerHTML='<div class="f-title">'+m[0]+' <i>⌄</i></div>';
-   d.querySelector(".f-title").addEventListener("click",function(){d.classList.toggle("f9-closed");});
-   aside.appendChild(d);});}
+  pruneEmptyFilters();} /* v9.4: decorative empty filters removed, not created */
  /* cards: colour count under name, no duplicate badges */
  document.querySelectorAll("#catGrid article.card").forEach(function(card){
   var body=card.querySelector(".card-body"),h3=body&&body.querySelector("h3");
@@ -265,6 +311,15 @@ function adornCards(){
     var add=card.querySelector("[data-add]"),open=card.querySelector("[data-open]");
     if(add)add.click();else if(open)open.click();};} /* size choice in sheet, never adds wrong size */
   card.querySelectorAll(".fav-btn").forEach(function(b,i){if(i>0)b.remove();});
+  var heart=card.querySelector(".fav-btn");
+  if(heart){
+   if(heart.parentElement!==ph)ph.appendChild(heart); /* sibling of image button, never nested/hidden inside it */
+   if(!heart.classList.contains("f9-card-heart"))heart.classList.add("f9-card-heart");
+   if(heart.style.display==="none")heart.style.removeProperty("display");
+   if(heart.hidden)heart.hidden=false;
+   if(!heart.querySelector("svg"))heart.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.6-3.5 6.9-8.5 10.9Z"/></svg>';
+   if(!heart.getAttribute("aria-label"))heart.setAttribute("aria-label","Favoris");
+  }
  });}
 function dedupe(){
  /* product cards: same product must appear once in the grid */
@@ -329,7 +384,10 @@ function dedupe(){
  document.querySelectorAll("#catGrid article.card .card-body").forEach(function(body){
   body.querySelectorAll(".f9-color-count").forEach(function(n,i){if(i>0)n.remove();});});
 }
-function run(){dedupe();productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();adornCards();dedupe();watchGrid();applyPage();document.body.classList.add("f9-ready");}
+function run(){dedupe();productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();adornCards();pruneEmptyFilters();dedupe();watchGrid();
+ if(desiredSort){var ss=document.getElementById("sortSel");
+  if(ss&&ss.value!==desiredSort){ss.value=desiredSort;ss.dispatchEvent(new Event("change",{bubbles:true}));}}
+ applyPage();scheduleApply(900);document.body.classList.add("f9-ready");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
 /* v9.3 observer-loop fix: debounce (setTimeout, not queueMicrotask), disconnect while
    applying so our own DOM writes cannot retrigger us, ignore our own injected UI
@@ -360,7 +418,7 @@ var f93Observer=new MutationObserver(function(records){
   if(f93Applying)return;
   f93Applying=true;f93RunTimes.push(Date.now());
   f93Observer.disconnect(); /* guard: our own mutations are not observed */
-  try{dedupe();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();adornCards();dedupe();}
+  try{dedupe();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();adornCards();pruneEmptyFilters();sortCards();dedupe();}
   catch(e){if(window.console)console.warn("fix9 observer",e);}
   finally{
    f93Observer.takeRecords(); /* drain anything queued */
@@ -376,6 +434,7 @@ function watchGrid(){var grid=document.getElementById("catGrid");
   gridTimer=setTimeout(function(){colorFilter();applyPage();},250); /* v9.3 debounce */});
  gridObs.observe(grid,{childList:true});}
 document.addEventListener("click",function(e){
+ if(e.target.closest("#resetFilters,.f9-reset")){setDesiredSort("");sortSig="";}
  if(e.target.closest(".f9-pager,.f9-color,#loadMoreBtn"))return;
  if(e.target.closest("#produits .toolbar,#produits .chips,#produits aside,#resetFilters")){
   page=1;shown=PAGE;resetExpand();setTimeout(applyPage,400);}});
@@ -383,7 +442,10 @@ document.addEventListener("input",function(e){
  if(e.target.id==="catSearch"){page=1;shown=PAGE;resetExpand();setTimeout(applyPage,450);}});
 document.addEventListener("change",function(e){
  if(/^(sortSel|mPriceSel|mSizeSel|wsFCouleur|wsFPointure|wsFRemise)$/.test(e.target.id||"")){
-  page=1;shown=PAGE;resetExpand();if(e.target.id==="sortSel"){sortSig="";desiredSort=e.target.value;}setTimeout(applyPage,400);}});
+  page=1;shown=PAGE;resetExpand();
+  if(e.target.id==="sortSel"){sortSig="";setDesiredSort(e.target.value==="featured"?"":e.target.value);
+   setTimeout(applyPage,120);scheduleApply(700);setTimeout(applyPage,1600);} /* survive native/tidy stabilisation rerenders */
+  else setTimeout(applyPage,400);}});
 watchGrid();setTimeout(watchGrid,800);
 })();
 /* ===== v9 mobile app design (e-Ville reference) ===== */
