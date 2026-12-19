@@ -109,8 +109,8 @@ function enhance(){
   if(phone){phone.placeholder="06 XX XX XX XX";phone.setAttribute("inputmode","tel");phone.autocomplete="tel"}
   if(city){city.placeholder="Mdina — ville (ex : Laâyoune)";city.autocomplete="address-level2"}
   /* Stock en info-bulle/aria sur les pointures de la commande (texte inchangé) */
-  var stock={};
-  modal.querySelectorAll("#modalSizes .size").forEach(function(b){var m=b.textContent.trim().match(/^(\d+)\s*(.*)$/);if(m&&/stock/.test(m[2]))stock[m[1]]=m[2].replace(/^·\s*/,"")});
+  modal.querySelectorAll("#modalSizes .size").forEach(function(b){if(!b.querySelector("small")){var sm=document.createElement("small");sm.textContent=b.disabled?"rupture":"en stock";b.appendChild(sm)}});  var stock={};
+  var stock={};modal.querySelectorAll("#modalSizes .size").forEach(function(b){var m=b.textContent.trim().match(/^(\d+)\s*(.*)$/);if(m&&/stock/.test(m[2]))stock[m[1]]=m[2].replace(/^·\s*/,"")});
   document.querySelectorAll(".ws107-pills button").forEach(function(b){
     var s=b.textContent.trim();
     if(stock[s]){b.title="Pointure "+s+" — "+stock[s];b.setAttribute("aria-label","Pointure "+s+", "+stock[s])}
