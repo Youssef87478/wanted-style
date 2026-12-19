@@ -2280,3 +2280,197 @@ html body textarea:focus-visible{outline:2px solid var(--ws-accent)!important;
 
 /* v42 follow-up — hero price was #111 on the black chip (invisible) */
 html body .f29-price-chip b{color:#fff!important}
+
+
+/* v43 — design polish / finishing pass (ui_ux_pro_max_safe Set A +
+   frontend_dev_safe). Append AFTER v42 in fix9.css.
+   Design only: no product/price/photo/logo/text/ordering change.
+   One system: white / #F6F6F6 / #E5E5E5 / #111 / muted #5B6472
+   (5.98:1 on white, 5.54:1 on surface) / black primary /
+   red #E10600 accent <10%, #B90500 for small accent text (6.3:1).
+   Type: label 12, body 14, card 14, price 17, section 24/20.
+   Spacing 4/8/12/16/24/32/48. Buttons 48 (sheet/cart 52), pill.
+   Radius card 16 / input 12 / button pill. One soft shadow. */
+:root{--ws-muted:#5B6472;--ws-accent:#E10600;--ws-accent-text:#B90500}
+html body ::selection{background:#111;color:#fff}
+
+/* ---- type rhythm: hierarchy by weight/spacing, labels on scale ---- */
+html body .f29-eyebrow,html body .f29-promo-copy small,
+html body .f29-club small{font-size:12px!important}
+html body .f29-club small{color:var(--ws-accent-text)!important}
+html body .f29-hero h1,html body .f29-trend-head h2,
+html body .f29-sec h2,html body .f29-promo-copy h3,
+html body .f29-club h2,html body #productModal.open #modalTitle{
+ text-wrap:balance!important}
+html body .f29-hero p,html body .f29-promo-copy p,
+html body .f29-club p,html body #productModal.open #modalDesc{
+ text-wrap:pretty!important}
+html body #produits .toolbar label,html body #produits .m-filters label,
+html body #produits .toolbar .f9-color .f-title{
+ font-size:12px!important;color:var(--ws-muted)!important}
+html body #produits #catGrid article.card .card-cat,
+html body #produits #catGrid article.card .f28-cat{
+ font-size:12px!important;color:var(--ws-muted)!important}
+
+/* ---- header: every icon a real 44px tap target ---- */
+html body header.nav .icon-btn{width:44px!important;height:44px!important;
+ min-width:44px!important;min-height:44px!important;border-radius:999px!important}
+html body header.nav .cart-count{font-size:11px!important;
+ min-width:18px!important;height:18px!important;padding:0 4px!important;
+ box-sizing:border-box!important}
+
+/* ---- hero: price chip final (white on black, never cropped) ---- */
+html body .f29-price-chip{background:#111!important;color:#fff!important;
+ border:1px solid #111!important;border-radius:12px!important;
+ padding:12px 16px!important;box-shadow:0 8px 24px rgba(0,0,0,.16)!important}
+html body .f29-price-chip small,html body .f29-price-chip span,
+html body .f29-price-chip b{color:#fff!important}
+html body .f29-price-chip small{opacity:.75!important}
+html body .f29-price-chip b{font-size:17px!important;
+ font-variant-numeric:tabular-nums!important}
+html body .f29-price-chip i{background:var(--ws-accent)!important;
+ width:8px!important;height:8px!important;border-radius:50%!important;
+ flex:0 0 auto!important}
+html body .f29-actions{flex-wrap:wrap!important;gap:12px!important}
+html body .f29-hero-img img{filter:drop-shadow(0 24px 24px rgba(0,0,0,.12))!important}
+
+/* ---- category circles: quiet hover, clear pressed state ---- */
+html body .f29-cat{line-height:1.3!important}
+html body .f29-cat span{transition:border-color .2s ease,transform .2s ease!important}
+@media(hover:hover){html body .f29-cat:hover span{transform:translateY(-2px)!important}}
+html body .f29-cat:active span{transform:scale(.98)!important}
+
+/* ---- filters: aligned, values ellipsis instead of overflowing ---- */
+html body #produits select,html body #produits input[type=search],
+html body #catSearch{text-overflow:ellipsis!important}
+html body #produits select:focus,html body #produits input[type=search]:focus,
+html body #catSearch:focus,html body #orderForm input:focus,
+html body #orderForm select:focus,html body #orderForm textarea:focus,
+html body #cartDrawer input:focus,html body #cartDrawer select:focus{
+ border-color:#111!important;outline:none!important;
+ box-shadow:0 0 0 3px rgba(225,6,0,.16)!important}
+html body #loadMoreBtn{min-height:48px!important;height:48px!important;
+ padding:0 32px!important;border-radius:999px!important;
+ border:1.5px solid #111!important;background:#fff!important;color:#111!important;
+ font-size:14px!important;font-weight:700!important;letter-spacing:.02em!important;
+ cursor:pointer!important}
+@media(hover:hover){html body #loadMoreBtn:hover{background:#111!important;color:#fff!important}}
+
+/* ---- cards: photo breathing room, 44px heart, readable old price ---- */
+html body #produits #catGrid article.card .ph{background:#FAFAF7!important}
+html body #produits #catGrid article.card .ph img{background:#FAFAF7!important;
+ padding:12px!important;box-sizing:border-box!important}
+html body #produits #catGrid article.card .ph .fav-btn.f9-card-heart,
+html body #produits #catGrid article.card .fav-btn{
+ width:44px!important;height:44px!important;top:8px!important;right:8px!important}
+html body #produits #catGrid article.card .fav-btn.sel svg,
+html body #productModal.open #modalFav.sel svg{
+ fill:var(--ws-accent)!important;stroke:var(--ws-accent)!important}
+html body #produits #catGrid article.card .badge{
+ max-width:calc(100% - 64px)!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important}
+html body #produits #catGrid article.card .badge.tagb,
+html body #produits #catGrid .f18-badge{background:#C40500!important;color:#fff!important}
+html body #produits #catGrid article.card .card-price .p,
+html body #produits #catGrid article.card .v58-sizes{
+ font-variant-numeric:tabular-nums!important}
+html body #produits #catGrid article.card .card-price s,
+html body #produits #catGrid article.card .card-price .old{
+ color:var(--ws-muted)!important;font-size:13px!important}
+html body #produits #catGrid article.card .dot,
+html body #produits #catGrid article.card .color-dot{
+ width:16px!important;height:16px!important}
+html body #produits #catGrid article.card .card-actions .btn-buy:active,
+html body #produits #catGrid article.card .card-actions .f19-add:active,
+html body .f29-btn:active,html body .f29-pill:active{transform:scale(.99)!important}
+/* focus: red system outline (kills leftover gold focus from v28) */
+html body #produits #catGrid article.card .card-actions .btn-buy:focus-visible,
+html body #produits #catGrid article.card .card-actions .f19-add:focus-visible,
+html body #produits #catGrid article.card .fav-btn:focus-visible{
+ outline:2px solid var(--ws-accent)!important;outline-offset:2px!important}
+
+/* ---- promo / mood / trust / club: same surfaces, clear states ---- */
+html body .f29-pill{border:1.5px solid transparent!important;
+ transition:background .2s ease,color .2s ease,border-color .2s ease!important}
+@media(hover:hover){
+ html body .f29-promo .f29-pill:hover{background:#111!important;color:#fff!important;
+  border-color:#fff!important}
+ html body .f29-promo.light .f29-pill:hover{background:#fff!important;color:#111!important;
+  border-color:#111!important}}
+html body .f29-mood-copy{text-shadow:0 1px 8px rgba(0,0,0,.45)!important}
+html body .f29-club img{border:1px solid var(--ws-border)!important}
+html body .f29-trust b{line-height:1.35!important}
+html body .f29-trust span{color:var(--ws-muted)!important}
+
+/* ---- product sheet: readable old price, selection never colour-only ---- */
+html body #productModal.open #modalPrice{font-variant-numeric:tabular-nums!important}
+html body #productModal.open #modalPrice .old,
+html body #productModal.open #modalPrice s{color:var(--ws-muted)!important}
+html body #productModal.open .gal-thumbs>*{
+ border:1px solid var(--ws-border)!important;box-sizing:border-box!important}
+html body #productModal.open .gal-thumbs>.sel,
+html body #productModal.open .gal-thumbs>.active,
+html body #productModal.open .gal-thumbs>[aria-selected="true"]{
+ outline:2px solid #111!important;outline-offset:2px!important}
+html body #productModal.open .color-chip.sel,
+html body #productModal.open #modalSizeWrap button.sel,
+html body #productModal.open .size-btn.sel{
+ box-shadow:inset 0 0 0 2px #fff!important;font-weight:800!important}
+
+/* ---- cart: 44px qty/close, uncropped photos, aligned totals ---- */
+html body #cartDrawer .modal-close{width:44px!important;height:44px!important;
+ min-width:44px!important;min-height:44px!important}
+html body #cartDrawer .ci-qty button{width:44px!important;height:44px!important;
+ min-width:44px!important;min-height:44px!important}
+html body #cartDrawer .cart-item img{object-fit:contain!important;
+ background:#FAFAF7!important;border-radius:12px!important;
+ padding:4px!important;box-sizing:border-box!important}
+html body #cartDrawer .ci-name{line-height:1.35!important}
+html body #cartDrawer .ci-meta,html body #cartDrawer .note{
+ color:var(--ws-muted)!important}
+html body #cartDrawer .breakdown{font-variant-numeric:tabular-nums!important}
+html body #cartDrawer .b-row.total{font-size:17px!important;font-weight:800!important}
+html body #cartDrawer .btn-order-site,html body #cartDrawer .btn-order-wa{
+ min-height:52px!important;height:52px!important}
+
+/* ---- bottom nav + toast + footer: one system ---- */
+html body .f9-app-bottomnav button,html body .v104-bottom-nav button,
+html body .f9-app-bottomnav a,html body .v104-bottom-nav a{
+ font-size:12px!important;min-height:56px!important;line-height:1.25!important}
+html body .f9-app-bottomnav .on,html body .v104-bottom-nav .on,
+html body .f9-app-bottomnav .active,html body .v104-bottom-nav .active{
+ box-shadow:inset 0 3px 0 var(--ws-accent)!important}
+html body .toast{background:#111!important;color:#fff!important;
+ border-radius:999px!important;font-size:14px!important;font-weight:600!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.18)!important;text-align:center!important}
+html body .toast.error,html body .toast.bad{background:#B90500!important}
+html body footer a{color:#D1D5DB!important;text-underline-offset:4px!important}
+@media(hover:hover){html body footer a:hover{color:#fff!important;
+ text-decoration:underline!important}}
+
+/* ---- phone finishing: stacked trust hairlines, no cut-off ---- */
+@media(max-width:760px){
+ html body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ html body header.nav .nav-icons{gap:4px!important}
+ html body header.nav .brand img{max-width:38vw!important;object-fit:contain!important}
+ html body #produits #catGrid article.card .ph img{padding:8px!important}
+ html body .f29-promo-copy{max-width:68%!important}
+ html body .f29-trust div{border-left:0!important;
+  border-top:1px solid var(--ws-border)!important;padding:12px 16px!important}
+ html body .f29-trust div:first-child{border-top:0!important}
+ html body .f29-price-chip{padding:10px 12px!important}
+ html body header.nav .icon-btn{width:44px!important;height:44px!important}
+}
+@media(max-width:360px){
+ html body #produits #catGrid article.card .card-actions .btn-buy,
+ html body #produits #catGrid article.card .card-actions .f19-add{
+  font-size:13px!important;padding:0 4px!important}
+ html body .f29-promo-copy{max-width:72%!important;padding:20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .f29-cat span,html body .f29-pill{transition:none!important}
+ html body .f29-cat:hover span,html body .f29-cat:active span,
+ html body #produits #catGrid article.card .card-actions .btn-buy:active,
+ html body #produits #catGrid article.card .card-actions .f19-add:active{
+  transform:none!important}
+}
