@@ -3162,3 +3162,47 @@ setInterval(tick,700);tick();})();
 
 /* v51 design audit — French headings, spacing typos, card cleanup, packs race */
 (function(){var R=[['Shop by Mood','Acheter selon l’envie'],['Bold by Design','Audacieux par design'],['MAKE IT YOURS','À VOTRE STYLE'],['Laâyoune•','Laâyoune •'],['confirmer.Choisissez','confirmer. Choisissez'],['WhatsApp :0','WhatsApp : 0'],['confort,à','confort, à'],['—DH','— DH']];function tx(e){return (e&&e.textContent||'').trim();}function run(){try{var hero=document.querySelector('.f29-hero-img img');document.querySelectorAll('.f29-cat').forEach(function(b){if(/Packs/.test(tx(b))&&hero){var img=b.querySelector('img');if(img&&img.src!==hero.src)img.src=hero.src;}});document.querySelectorAll('#produits article button').forEach(function(b){if(tx(b)==='Ajouter au panier')b.classList.add('ws51-ghost');});document.querySelectorAll('#produits article div,#produits article span').forEach(function(e){if(e.children.length===0&&tx(e)==='SABOTS STYLE CROCS')e.style.setProperty('display','none','important');});var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var v=n.nodeValue,nv=v;R.forEach(function(r){if(nv.indexOf(r[0])>-1)nv=nv.split(r[0]).join(r[1]);});if(nv!==v)n.nodeValue=nv;}}catch(e){}}setInterval(run,400);run();})();
+
+/* ============================================================
+   v52 — SHOP GUARDS (append to fix9.js)
+   Two small, guarded behaviours. No data, no network.
+   ============================================================ */
+(function () {
+  if (window.__ws52shop) return;
+  window.__ws52shop = 1;
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (e) {}
+
+  function currentYear() {
+    var year = String(new Date().getFullYear());
+    document.querySelectorAll("footer").forEach(function (foot) {
+      var walker = document.createTreeWalker(foot, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeValue.indexOf("© 2026") >= 0) {
+          node.nodeValue = node.nodeValue.replace("© 2026", "© " + year);
+        }
+      }
+    });
+  }
+
+  function revealReady() {
+    document.querySelectorAll(".ws52-reveal").forEach(function (el) {
+      if (!el.classList.contains("ws52-in")) el.classList.add("ws52-in");
+    });
+  }
+
+  function tick() {
+    try {
+      currentYear();
+      revealReady();
+      if (reduceMotion) document.documentElement.classList.add("ws52-reduced");
+    } catch (e) {}
+  }
+
+  tick();
+  setInterval(tick, 1200);
+})();
