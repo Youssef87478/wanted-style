@@ -925,3 +925,57 @@ dialog:has(.adm-side) .adm-main{background:#F7F8FA!important}
  #ws116Nav,#wsBottom{display:none!important}
  dialog:has(.adm-side) .adm-main{padding-bottom:40px!important}
 }
+
+
+/* v46 — dashboard simple & clear (ui_ux_pro_max_safe + frontend_dev_safe).
+   One system: white / #F6F6F6 / #E5E5E5 / #111 / #5B6472 / red #E10600 <10%.
+   No gold, no nested cards, no duplicate nav/date/logout/bell on desktop.
+   Type: label 12, body 14, card title 18, KPI 28. Radius 16, buttons pill 48. */
+dialog:has(.adm-side){background:#F6F6F6!important;color:#111!important}
+dialog:has(.adm-side) .adm-side{background:#fff!important;width:224px!important;
+ padding:20px 14px!important;border-right:1px solid #E5E5E5!important}
+dialog:has(.adm-side) .adm-main{background:#F6F6F6!important;padding:24px 28px 40px!important}
+dialog:has(.adm-side) #admDash{max-width:1080px!important;margin:0 auto!important}
+/* sidebar: one icon, clear labels, black active pill */
+dialog:has(.adm-side) .adm-side button{display:flex!important;align-items:center!important;
+ gap:12px!important;min-height:48px!important;padding:0 14px!important;
+ border-radius:999px!important;font-size:14px!important;font-weight:600!important;
+ color:#111!important;background:transparent!important;text-align:left!important}
+dialog:has(.adm-side) .adm-side button svg{width:20px!important;height:20px!important;
+ flex:0 0 auto!important}
+dialog:has(.adm-side) .adm-side button svg:nth-of-type(2){display:none!important}
+dialog:has(.adm-side) .adm-side button:hover{background:#F6F6F6!important}
+dialog:has(.adm-side) .adm-side button.active,
+dialog:has(.adm-side) .adm-side button.on,
+dialog:has(.adm-side) .adm-side button[aria-selected="true"]{
+ background:#111!important;color:#fff!important;box-shadow:none!important}
+/* top bar: search + one bell + Voir le site only (JS hides duplicates) */
+dialog:has(.adm-side) input[type=search],dialog:has(.adm-side) .ws97-search input{
+ height:48px!important;border:1.5px solid #D1D5DB!important;border-radius:999px!important;
+ background:#fff!important;padding:0 16px!important;font-size:14px!important}
+dialog:has(.adm-side) .ws97-search button{background:#111!important;color:#fff!important;
+ min-height:48px!important;border-radius:999px!important;padding:0 20px!important;
+ font-weight:700!important}
+/* hello + KPI: flat white cards, one border, no shadow */
+#admDash .ws97-hello{background:transparent!important;border:0!important;
+ box-shadow:none!important;padding:8px 2px 20px!important}
+#admDash .ws97-hello h2{font-size:28px!important;font-weight:800!important;color:#111!important}
+#admDash .ws97-grid{gap:16px!important}
+#admDash .ws97-card,#admDash .ws97-box,#dashboard .dash-card,
+#dashboard .dash-stat{background:#fff!important;border:1px solid #E5E5E5!important;
+ border-radius:16px!important;box-shadow:none!important;padding:20px!important}
+#admDash .ws97-card b{font-size:28px!important;font-weight:800!important;
+ font-variant-numeric:tabular-nums!important;color:#111!important}
+#admDash .ws97-box h3{font-size:18px!important;font-weight:800!important;color:#111!important}
+/* avatar / badges: shop red, not gold */
+.ws116-avatar{background:#E10600!important;color:#fff!important;box-shadow:none!important}
+dialog:has(.adm-side) [class*=badge]{background:#E10600!important;color:#fff!important}
+/* bottom nav mobile only */
+@media(min-width:901px){
+ dialog:has(.adm-side) nav[aria-label="Navigation du dashboard"],
+ #ws116Nav,#wsBottom{display:none!important}
+}
+@media(max-width:760px){
+ dialog:has(.adm-side) .adm-main{padding:16px 16px 96px!important}
+ #admDash .ws97-grid{grid-template-columns:1fr 1fr!important;gap:12px!important}
+}
