@@ -1053,3 +1053,51 @@
     document.addEventListener("DOMContentLoaded", boot); else boot();
   document.addEventListener("click", function () { setTimeout(run, 350); }, true);
 })();
+
+/* v46 keeper — older dashboard intervals repaint gold/English/bottom-nav;
+   re-apply the simple clear state every second. */
+(function () {
+  "use strict";
+  function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function txt(el) { return (el && el.textContent || "").trim(); }
+  function hide(el) { if (el) el.style.setProperty("display", "none", "important"); }
+  function run() {
+    try {
+      var dlg = qa("dialog").filter(function (d) {
+        return d.querySelector(".adm-side"); })[0];
+      if (!dlg) return;
+      if (window.innerWidth > 900) {
+        hide(document.querySelector("#ws116Nav"));
+        hide(document.querySelector("#wsBottom"));
+      }
+      qa("*", dlg).forEach(function (el) {
+        if (el.children.length === 0 && /^\d{1,2} déc\. \d{4}$/.test(txt(el)))
+          hide(el.closest("button,span,div") || el);
+      });
+      qa("button", dlg).forEach(function (b) {
+        if (txt(b) === "Se déconnecter" && !b.closest(".adm-side")) hide(b);
+        if (txt(b) === "Chercher") {
+          b.style.setProperty("background", "#111", "important");
+          b.style.setProperty("color", "#fff", "important");
+        }
+      });
+      qa(".ws97-hello button", dlg).forEach(function (b) {
+        if (!txt(b)) hide(b);
+      });
+      var map = {"Earnings history": "Historique des ventes",
+        "Store analytics": "Statistiques de la boutique",
+        "My products": "Mes produits", "Hi, Youssef": "Bonjour, Youssef"};
+      qa("h1,h2,h3", dlg).forEach(function (h) {
+        if (map[txt(h)]) h.textContent = map[txt(h)];
+      });
+      qa(".adm-side button", dlg).forEach(function (b) {
+        qa("svg", b).slice(1).forEach(hide);
+        if (b.classList.contains("active") || b.classList.contains("on")) {
+          b.style.setProperty("background", "#111", "important");
+          b.style.setProperty("color", "#fff", "important");
+        }
+      });
+    } catch (e) {}
+  }
+  setInterval(run, 1000); run();
+})();
