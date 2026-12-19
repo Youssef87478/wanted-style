@@ -1002,3 +1002,54 @@
   tick();
   setInterval(tick, 1000);
 })();
+
+
+/* v46 — dashboard simple & clear: one date, one logout, one bell,
+   French headings, no old shop page behind /admin. Idempotent. */
+(function () {
+  "use strict";
+  function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function txt(el) { return (el && el.textContent || "").trim(); }
+  function hide(el) { if (el) el.style.setProperty("display", "none", "important"); }
+  function run() {
+    try {
+      var dlg = qa("dialog").filter(function (d) {
+        return d.querySelector(".adm-side"); })[0];
+      if (!dlg) return;
+      document.documentElement.classList.add("ws45-admin", "ws-v46");
+      /* old shop page behind the dashboard */
+      qa("body > main, body > footer").forEach(hide);
+      /* duplicate date: keep "sam. 19 déc. 2026", hide the pill copy */
+      qa("*", dlg).forEach(function (el) {
+        if (el.children.length === 0 && /^\d{1,2} déc\. \d{4}$/.test(txt(el)))
+          hide(el.closest("button,span,div") || el);
+      });
+      /* duplicate logout: keep sidebar one, hide top-bar one */
+      var outs = qa("button", dlg).filter(function (b) {
+        return txt(b) === "Se déconnecter"; });
+      outs.forEach(function (b) {
+        if (!b.closest(".adm-side")) hide(b);
+      });
+      /* duplicate bell in greeting: keep top-bar bell */
+      qa(".ws97-hello button", dlg).forEach(function (b) {
+        if (!txt(b)) hide(b);
+      });
+      /* French, clear headings */
+      var map = {"Earnings history": "Historique des ventes",
+        "Store analytics": "Statistiques de la boutique",
+        "My products": "Mes produits", "Hi, Youssef": "Bonjour, Youssef"};
+      qa("h1,h2,h3", dlg).forEach(function (h) {
+        if (map[txt(h)]) h.textContent = map[txt(h)];
+      });
+      /* single icon per sidebar item */
+      qa(".adm-side button", dlg).forEach(function (b) {
+        qa("svg", b).slice(1).forEach(hide);
+      });
+    } catch (e) {}
+  }
+  var tries = 0;
+  function boot() { run(); if (++tries < 24) setTimeout(boot, 500); }
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", boot); else boot();
+  document.addEventListener("click", function () { setTimeout(run, 350); }, true);
+})();
