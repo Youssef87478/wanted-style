@@ -25,7 +25,7 @@ var SYN={marron:["marron","brun","cafe"],beige:["beige","creme","camel"],bleu:["
 function cardColors(c){var a=[c.getAttribute("data-name")||""];
  c.querySelectorAll("[data-color],.color-dot").forEach(function(d){a.push(d.getAttribute("data-color")||"",d.getAttribute("title")||"",d.getAttribute("aria-label")||"");});
  return norm(a.join(" "));}
-function matchColor(c){if(favOnly&&!c.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]'))return false; if(color==="all")return true;
+function matchColor(c){if(favOnly&&!c.classList.contains("f14-is-fav")&&!c.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]'))return false; if(color==="all")return true;
  var hay=cardColors(c),terms=SYN[color]||[color];
  return terms.some(function(t){return hay.indexOf(t)>-1;});}
 var expanding=false,expandExhausted=false,expandLastCount=-1,desiredSort="";
@@ -163,6 +163,7 @@ function setFav(on){on=!!on;
     sidebar "Favoris" always means ON, Home/category/reset always OFF,
     only the header heart toggles. This fixes the inverted favoris. */
  var changed=favOnly!==on;favOnly=on;
+ document.body.classList.toggle("f14-fav-only",on); /* v14: CSS hides non-favorites instantly, even while catalogue expands/rerenders */
  var h=document.querySelector(".f9-heart");
  if(h){h.classList.toggle("sel",on);h.setAttribute("aria-pressed",on?"true":"false");}
  document.querySelectorAll('.f9-app-bottomnav button[data-act="fav"],.f10-side nav button[data-a="fav"]').forEach(function(b){b.classList.toggle("on",on);});
@@ -971,4 +972,70 @@ document.addEventListener("click",function(e){
 },true);
 window.addEventListener("resize",placeColor);
 simplify();setInterval(simplify,1000);
+})();
+
+/* ===== v14 favoris bulletproof + professional clean =====
+   Root cause: filtering relied only on applyPage(), which early-returns
+   while expanding the native catalogue (loadMore clicks + rerenders), so
+   Favoris showed the whole catalogue. Fix: body.f14-fav-only CSS hides
+   every card not marked .f14-is-fav immediately; marking is by product id,
+   persisted in localStorage and re-synced from red hearts, so rerenders,
+   category changes and reloads cannot lose favorites. Sidebar/bottom-nav
+   Favoris clicks are intercepted in capture phase: always ON, once. */
+(function(){
+"use strict";
+var KEY="ws_fav_ids_v14";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return[];}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
+var favIds=load();
+function pid(c){var b=c.querySelector("[data-fav]");return c.getAttribute("data-pid")||(b?b.getAttribute("data-fav"):"")||"";}
+function mark(){
+ /* sync from native red hearts (account favorites) */
+ var changed=false;
+ document.querySelectorAll("#catGrid article.card").forEach(function(c){
+  var id=pid(c);if(!id)return;
+  var sel=!!c.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]');
+  if(sel&&favIds.indexOf(id)<0){favIds.push(id);changed=true;}
+ });
+ if(changed)save(favIds);
+ document.querySelectorAll("#catGrid article.card").forEach(function(c){
+  var on=favIds.indexOf(pid(c))>-1;
+  if(on!==c.classList.contains("f14-is-fav"))c.classList.toggle("f14-is-fav",on);
+ });
+ var on=window.__f9FavOn&&window.__f9FavOn();
+ if(document.body.classList.contains("f14-fav-only")!==!!on)
+  document.body.classList.toggle("f14-fav-only",!!on);
+ /* empty state */
+ var grid=document.getElementById("catGrid"),empty=document.querySelector(".f14-fav-empty");
+ if(on&&grid&&favIds.length===0){
+  if(!empty){empty=document.createElement("div");empty.className="f14-fav-empty";
+   empty.innerHTML="<b>Aucun favori pour le moment</b><span>Touchez le cœur sur un produit pour l'ajouter ici.</span>";
+   grid.after(empty);}
+  empty.style.display="flex";
+ }else if(empty)empty.style.display="none";
+}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ /* heart: remember id locally too (after native toggle settles) */
+ var heart=t.closest("#catGrid .fav-btn");
+ if(heart){var card=heart.closest("article.card"),id=card?pid(card):heart.getAttribute("data-fav");
+  setTimeout(function(){
+   var sel=card&&card.isConnected?!!card.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]')
+     :!!document.querySelector('#catGrid article.card[data-pid="'+id+'"] .fav-btn.sel');
+   var i=favIds.indexOf(id);
+   if(sel&&i<0)favIds.push(id);
+   if(!sel&&i>-1&&card&&card.isConnected)favIds.splice(i,1);
+   save(favIds);mark();
+  },600);return;}
+ /* sidebar + bottom-nav Favoris: explicit ON, single handler */
+ if(t.closest('.f10-side nav button[data-a="fav"],.f9-app-bottomnav button[data-act="fav"]')){
+  e.preventDefault();e.stopPropagation();
+  mark();
+  if(window.__f9SetFav)window.__f9SetFav(true);
+  document.body.classList.add("f14-fav-only");mark();
+  var sec=document.getElementById("produits");
+  if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+},true);
+mark();setInterval(mark,700);
 })();
