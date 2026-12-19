@@ -997,30 +997,32 @@ function paintHeart(h,on){if(!h)return;
 function toast22(msg){var t=document.getElementById("toast");if(!t)return;
  t.textContent=msg;t.classList.add("show");
  clearTimeout(t.__f22);t.__f22=setTimeout(function(){t.classList.remove("show");},2600);}
+function accountFavs(){var u=session();
+ return u&&Array.isArray(u.favorites)?u.favorites:[];}
 function mark(){
  /* v22: native toggleFavorite() refuses guests ("Connectez-vous…" +
     opens register), so the heart looked dead. Guests: local list is
     the truth, paint hearts from it (native rerenders render them
-    un-selected). Logged in: native account hearts are the truth,
-    sync additions AND removals for rendered cards. */
+    un-selected).
+    v24: logged in, the truth is the UNION of the local list and the
+    account favorites. The old sync deleted every local favorite the
+    account did not contain (guest hearts added before login, admin
+    session on the owner's phone) — Favoris then showed NOTHING.
+    Never delete here; removals happen only on a heart tap below. */
  var changed=false,logged=!!session();
+ accountFavs().forEach(function(id){
+  if(id&&favIds.indexOf(id)<0){favIds.push(id);changed=true;}});
  document.querySelectorAll("#catGrid article.card").forEach(function(c){
   var id=pid(c);if(!id)return;
-  var h=c.querySelector(".fav-btn");
-  if(logged){
-   var sel=!!c.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]');
-   var i=favIds.indexOf(id);
-   if(sel&&i<0){favIds.push(id);changed=true;}
-   if(!sel&&i>-1){favIds.splice(i,1);changed=true;}
-  }else paintHeart(h,favIds.indexOf(id)>-1);
+  paintHeart(c.querySelector(".fav-btn"),favIds.indexOf(id)>-1);
  });
  if(changed)save(favIds);
  document.querySelectorAll("#catGrid article.card").forEach(function(c){
   var on=favIds.indexOf(pid(c))>-1;
   if(on!==c.classList.contains("f14-is-fav"))c.classList.toggle("f14-is-fav",on);
  });
- /* modal heart reflects local list for guests */
- if(!logged){var mh=document.getElementById("modalFav");
+ /* modal heart reflects the union list (guest or logged in) */
+ {var mh=document.getElementById("modalFav");
   var m=(location.hash||"").match(/#produit\/([^/?#]+)/);
   if(mh&&m){var mon=favIds.indexOf(decodeURIComponent(m[1]))>-1;
    paintHeart(mh,mon);
@@ -1065,14 +1067,31 @@ document.addEventListener("click",function(e){
   toast22(mOn?"Ajouté à vos favoris":"Retiré de vos favoris");
   return;}
  if(heart){var card=heart.closest("article.card"),id=card?pid(card):heart.getAttribute("data-fav");
-  setTimeout(function(){
-   var sel=card&&card.isConnected?!!card.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]')
-     :!!document.querySelector('#catGrid article.card[data-pid="'+id+'"] .fav-btn.sel');
-   var i=favIds.indexOf(id);
-   if(sel&&i<0)favIds.push(id);
-   if(!sel&&i>-1&&card&&card.isConnected)favIds.splice(i,1);
-   save(favIds);mark();
-  },600);return;}
+  if(!id)return;
+  /* v24: toggle the union list immediately. If the account state
+     disagrees with what the client sees (guest favorite, account
+     empty), native toggleFavorite would do the OPPOSITE — intercept
+     and toggle locally only. If they agree, let native run so the
+     account drawer stays in sync. */
+  var wasOn=favIds.indexOf(id)>-1,accOn=accountFavs().indexOf(id)>-1;
+  if(wasOn)favIds.splice(favIds.indexOf(id),1);else favIds.push(id);
+  save(favIds);paintHeart(heart,!wasOn);
+  if(accOn!==wasOn){e.preventDefault();e.stopPropagation();
+   mark();toast22(!wasOn?"Ajouté à vos favoris":"Retiré de vos favoris");
+   if(window.__f9FavOn&&window.__f9FavOn()&&window.__f9SetFav)
+    setTimeout(function(){window.__f9SetFav(true);},60);}
+  else setTimeout(mark,350);
+  return;}
+ if(modalHeart){var mm2=(location.hash||"").match(/#produit\/([^/?#]+)/);
+  if(!mm2)return;
+  var mid2=decodeURIComponent(mm2[1]);
+  var wasOn2=favIds.indexOf(mid2)>-1,accOn2=accountFavs().indexOf(mid2)>-1;
+  if(wasOn2)favIds.splice(favIds.indexOf(mid2),1);else favIds.push(mid2);
+  save(favIds);
+  if(accOn2!==wasOn2){e.preventDefault();e.stopPropagation();
+   mark();toast22(!wasOn2?"Ajouté à vos favoris":"Retiré de vos favoris");}
+  else setTimeout(mark,350);
+  return;}
  /* sidebar + bottom-nav Favoris: explicit ON, single handler */
  if(t.closest('.f10-side nav button[data-a="fav"],.f9-app-bottomnav button[data-act="fav"]')){
   e.preventDefault();e.stopPropagation();
@@ -1757,4 +1776,193 @@ run23();setInterval(run23,800);
 var g23=document.getElementById("catGrid");
 if(g23)new MutationObserver(function(){clearTimeout(g23.__f23t);
  g23.__f23t=setTimeout(run23,150);}).observe(g23,{childList:true});
+})();
+
+/* ===== v24: Ajouter cards delegated + Favoris never blank + wallet crumb =====
+   1. Ajouter au panier still dead on cards: the handler lived in a
+      per-button onclick assigned when the button was created, so any
+      native rerender / repair pass that replaced or moved the button
+      could leave a visible button with no working handler, and the
+      size picker could be created hidden behind card CSS. Fix: ONE
+      delegated capture handler on document for .f19-add / .f19-size
+      (survives every rerender), sizes read from the card OR the
+      product itself, picker forced visible (CSS v24) and scrolled
+      into view. Wallets add directly; sized products open the inline
+      pointure picker, tapping a pointure adds via native addToCart.
+   2. Favoris blank: favorites could exist (local + account union,
+      see v14 mark v24) while no favorite card was in the DOM —
+      category/search filter active, or beyond the first native page,
+      or hidden by the pager. Fix: in Favoris view, favorite cards
+      are always unhidden (CSS v24), the catalogue is expanded via
+      load-more, and if still absent the filters are reset once and
+      Favoris re-enabled. Empty list shows the empty message, never
+      a blank grid.
+   3. Wallet breadcrumb: the sheet crumb was hard-coded
+      "Chaussures et sabots › Sabots" for every product, and gallery
+      captions said "semelle" on wallets. Fix: crumb + captions
+      follow the actual product category. */
+(function(){
+"use strict";
+function toast24(msg){var t=document.getElementById("toast");if(!t)return;
+ t.textContent=msg;t.classList.add("show");
+ clearTimeout(t.__f24);t.__f24=setTimeout(function(){t.classList.remove("show");},2600);}
+function prodOf(card){
+ var open=card&&card.querySelector("[data-open]");
+ var id=(card&&card.getAttribute("data-pid"))||(open&&open.getAttribute("data-open"))||"";
+ return {id:id,prod:(id&&window.__wsById)?window.__wsById(id):null,open:open};}
+function sizesOf24(card,prod){
+ var out=[];
+ card.querySelectorAll(".v58-sizes .v111-size,.sizes .size[data-size]").forEach(function(s){
+  var v=(s.getAttribute("data-size")||s.textContent||"").trim();
+  if(v&&out.indexOf(v)===-1)out.push(v);});
+ if(!out.length&&prod&&Array.isArray(prod.sizeList))
+  prod.sizeList.forEach(function(v){v=String(v).trim();
+   if(v&&out.indexOf(v)===-1)out.push(v);});
+ return out;}
+function doAdd24(card,size,btn){
+ var p=prodOf(card);
+ if(!p.prod||!window.__wsAddToCart){
+  if(p.open)p.open.click(); /* fallback: same sheet as the photo */
+  return false;}
+ var dot=card.querySelector(".color-dot.sel");
+ var ok=window.__wsAddToCart(p.prod,size,1,dot?dot.getAttribute("data-color")||"":"",false);
+ if(ok&&btn){var old="🛍 Ajouter au panier";btn.textContent="✓ Ajouté au panier";
+  btn.classList.add("f19-added");
+  setTimeout(function(){btn.textContent=old;btn.classList.remove("f19-added");},1600);}
+ return ok;}
+function openPicker24(card,btn,sizes){
+ var old=card.querySelector(".f19-sizes");
+ if(old){old.remove();return;} /* tap again = close */
+ var pick=document.createElement("div");
+ pick.className="f19-sizes f24-sizes";
+ pick.setAttribute("role","group");
+ pick.setAttribute("aria-label","Choisissez votre pointure");
+ pick.innerHTML='<span class="f19-sizes-label">Choisissez votre pointure :</span>';
+ sizes.forEach(function(sz){
+  var chip=document.createElement("button");
+  chip.type="button";chip.className="f19-size f24-size";
+  chip.textContent=sz;chip.setAttribute("data-f24-size",sz);
+  chip.setAttribute("aria-label","Pointure "+sz);
+  pick.appendChild(chip);});
+ var actions=card.querySelector(".card-actions");
+ if(actions)actions.after(pick);
+ else (card.querySelector(".card-body")||card).appendChild(pick);
+ toast24("Choisissez votre pointure");
+ setTimeout(function(){
+  try{pick.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){}
+ },60);}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ var chip=t.closest("#catGrid .f19-size");
+ if(chip){
+  e.preventDefault();e.stopPropagation();
+  var cardC=chip.closest("article.card");if(!cardC)return;
+  var size=chip.getAttribute("data-f24-size")||chip.textContent.trim();
+  chip.parentNode.querySelectorAll(".f19-size").forEach(function(x){
+   x.classList.toggle("sel",x===chip);});
+  var btnC=cardC.querySelector(".f19-add");
+  if(doAdd24(cardC,size,btnC)){
+   var pick=chip.closest(".f19-sizes");
+   setTimeout(function(){if(pick&&pick.parentNode)pick.remove();},350);}
+  return;}
+ var btn=t.closest("#catGrid .f19-add");
+ if(!btn)return;
+ e.preventDefault();e.stopPropagation();
+ if(btn.disabled)return;
+ var card=btn.closest("article.card");if(!card)return;
+ var p=prodOf(card),sizes=sizesOf24(card,p.prod);
+ if(sizes.length){openPicker24(card,btn,sizes);return;}
+ if(p.prod&&p.prod.sizes){ /* sized product, no sizes found: sheet */
+  toast24("Choisissez votre pointure d'abord");
+  if(p.open)p.open.click();
+  return;}
+ doAdd24(card,"",btn); /* portefeuille: direct add */
+},true);
+/* --- Favoris never blank --- */
+function favIds24(){
+ var out=[];
+ try{(JSON.parse(localStorage.getItem("ws_fav_ids_v14")||"[]")||[])
+  .forEach(function(id){if(id&&out.indexOf(id)<0)out.push(id);});}catch(e){}
+ try{var c=JSON.parse(localStorage.getItem("ws_client_session_v1")||"null");
+  var u=c&&(c.profile||c.client||c);
+  if(u&&Array.isArray(u.favorites))u.favorites.forEach(function(id){
+   if(id&&out.indexOf(id)<0)out.push(id);});}catch(e){}
+ return out;}
+var lastRescue=0,rescueTries=0;
+function favRescue(){
+ var on=window.__f9FavOn&&window.__f9FavOn();
+ var grid=document.getElementById("catGrid");if(!grid)return;
+ var ids=favIds24();
+ /* dashboard counter = real favorites, not just rendered hearts */
+ document.querySelectorAll(".f10-n-fav").forEach(function(el){
+  if(el.textContent!==String(ids.length))el.textContent=ids.length;});
+ if(!on){rescueTries=0;return;}
+ /* favorite cards present: always visible in Favoris view */
+ var present=0;
+ grid.querySelectorAll("article.card").forEach(function(c){
+  if(ids.indexOf(c.getAttribute("data-pid"))>-1){
+   present++;
+   if(!c.classList.contains("f14-is-fav"))c.classList.add("f14-is-fav");
+   if(c.classList.contains("f9-page-hidden"))c.classList.remove("f9-page-hidden");
+   if(c.style.display==="none")c.style.removeProperty("display");}});
+ var empty=document.querySelector(".f14-fav-empty");
+ if(!ids.length){ /* truly empty: message, not blank */
+  if(!empty){empty=document.createElement("div");
+   empty.className="f14-fav-empty";
+   empty.innerHTML="<b>Aucun favori pour le moment</b><span>Touchez le cœur sur un produit pour l'ajouter ici.</span>";
+   grid.after(empty);}
+  if(empty.style.display!=="flex")empty.style.display="flex";
+  return;}
+ if(empty&&empty.style.display!=="none")empty.style.display="none";
+ if(present>0){rescueTries=0;return;}
+ /* favorites exist but no card in DOM: expand, then reset filters
+    (capped: a stale favorite id must not loop resets forever) */
+ if(rescueTries>=4)return;
+ var now=Date.now();if(now-lastRescue<2500)return;lastRescue=now;rescueTries++;
+ var more=document.getElementById("loadMoreBtn");
+ if(more&&!more.hidden){more.click();
+  setTimeout(function(){if(window.__f9SetFav)window.__f9SetFav(true);},500);
+  return;}
+ var tout=document.querySelector('#v70Cats button[data-v70cat="tout"]');
+ var reset=document.getElementById("resetFilters");
+ if(tout&&!tout.classList.contains("sel"))tout.click();
+ else if(reset)reset.click();
+ else return;
+ /* category/reset exits Favoris (v12) — come back once rerendered */
+ setTimeout(function(){if(window.__f9SetFav)window.__f9SetFav(true);},450);
+ setTimeout(function(){if(window.__f9SetFav)window.__f9SetFav(true);},1100);}
+/* --- Wallet / category breadcrumb + gallery captions --- */
+function crumb24(){
+ var m=(location.hash||"").match(/#produit\/([^/?#]+)/);
+ var crumb=document.querySelector("#productModal .f8-crumb");
+ if(!m||!crumb)return;
+ var id=decodeURIComponent(m[1]);
+ var prod=window.__wsById?window.__wsById(id):null;
+ var cat=prod?String(prod.cat||""):"";
+ var name=prod?String(prod.name||""):"";
+ var wallet=cat==="wallets"||/portefeuille/i.test(name);
+ var want=wallet?"Portefeuilles  ›  Portefeuille  ›  WANTED STYLE"
+  :cat==="bundles"?"Packs  ›  Bundle  ›  WANTED STYLE"
+  :cat==="enfants"?"Enfants  ›  Sabots enfants  ›  WANTED STYLE"
+  :cat==="sport"?"Sport  ›  Sabots sport  ›  WANTED STYLE"
+  :cat==="nouvelle-collection"?"Nouvelle Collection  ›  Sabots  ›  WANTED STYLE"
+  :"Chaussures et sabots  ›  Sabots  ›  WANTED STYLE";
+ if(crumb.textContent!==want)crumb.textContent=want;
+ if(wallet){
+  ["galCap","lbCap"].forEach(function(cid){
+   var el=document.getElementById(cid);if(!el)return;
+   var v=el.textContent.replace(/Côté \/ semelle/g,"Vue de côté")
+    .replace(/\bSemelle\b/g,"Détail");
+   if(v!==el.textContent)el.textContent=v;});
+  document.querySelectorAll("#galThumbs .gal-thumb").forEach(function(b){
+   var a=b.getAttribute("aria-label")||"";
+   var na=a.replace(/Côté \/ semelle/g,"Vue de côté")
+    .replace(/\bSemelle\b/g,"Détail");
+   if(na!==a)b.setAttribute("aria-label",na);});
+  var img=document.getElementById("modalImg");
+  if(img&&/\bsemelle\b/i.test(img.alt||""))
+   img.alt=img.alt.replace(/\bsemelle\b/gi,"détail");}}
+function run24(){favRescue();crumb24();}
+run24();setInterval(run24,600);
+window.addEventListener("hashchange",function(){setTimeout(crumb24,120);});
 })();

@@ -921,3 +921,19 @@ html body #produits #catGrid article.card .card-actions .f19-add{
  overflow:visible!important;text-overflow:clip!important}
 html body #catGrid article.card.f18-highlight{order:-999!important}
 html body #produits #catGrid article.card .card-actions .f19-add:disabled{opacity:.45!important;cursor:not-allowed!important}
+
+/* ===== v24: Ajouter picker visible + Favoris cards never hidden ===== */
+html body #produits #catGrid article.card .card-actions .f19-add{
+ position:relative!important;z-index:5!important;pointer-events:auto!important;
+ touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+html body #catGrid article.card .f19-sizes.f24-sizes{
+ display:flex!important;flex-wrap:wrap!important;gap:6px!important;
+ align-items:center!important;position:static!important;visibility:visible!important;
+ opacity:1!important;z-index:5!important;margin-top:10px!important;
+ padding:10px!important;background:#fff!important;border:1.5px solid #111!important;
+ border-radius:14px!important;pointer-events:auto!important}
+html body #catGrid article.card .f24-size{
+ min-width:44px!important;min-height:44px!important;pointer-events:auto!important;
+ touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+html body.f14-fav-only #catGrid article.card.f14-is-fav{display:flex!important}
+html body .f14-fav-empty{width:100%!important}
