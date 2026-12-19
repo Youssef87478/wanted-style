@@ -220,3 +220,92 @@ html body #produits #catGrid{display:grid!important;grid-template-columns:repeat
  html body #produits .shop>div{grid-column:1!important;grid-row:2!important}
  html body #produits #catGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+/* ---- v6 simple, no duplicates (mobile first) ---- */
+/* duplicate breadcrumb injected by collection.css h1::after */
+html body main h1::after{content:none!important;display:none!important}
+/* category pills + section headings: duplicates of sidebar filters */
+html body #produits .chips,html body #audienceChips,html body #chipsList,
+html body .cat-quick,html body #catGrid .model-sep{display:none!important}
+@media(max-width:760px){
+ /* one breadcrumb, one title */
+ html body #produits{padding:16px 0 40px!important}
+ html body #produits .crumb{margin:0 0 6px!important}
+ html body #produits .coll-head{margin:0!important;width:auto!important}
+ html body #produits .coll-head h1{margin:0 0 14px!important}
+ html body main h1::before{font-size:28px!important;text-transform:uppercase!important;letter-spacing:.01em!important}
+ /* one filter row only: sidebar pills, no Prix/Pointure selects below */
+ html body #produits .m-filters{display:none!important}
+ html body #produits .shop>aside.filters{padding:0 0 12px!important;gap:8px!important;align-items:flex-start!important}
+ html body #produits .f-group{padding:8px 14px!important;border-radius:999px!important;align-self:flex-start!important}
+ html body #produits .f-title{font-size:11px!important;line-height:1.2!important}
+ html body .f9-color select{padding:8px 12px!important;font-size:12px!important}
+ /* toolbar: search full width, then count left + sort right, one row */
+ html body #produits .toolbar{display:grid!important;grid-template-columns:1fr auto!important;gap:10px 12px!important;align-items:center!important;padding:0 0 14px!important}
+ html body #produits .toolbar .search{grid-column:1/-1!important;position:relative!important;height:44px!important}
+ html body #produits .toolbar .search svg{position:absolute!important;left:14px!important;top:50%!important;transform:translateY(-50%)!important}
+ html body #produits #catSearch{padding-left:28px!important;font-size:14px!important}
+ html body #produits .cat-count{width:auto!important;margin:0!important;font-size:12px!important}
+ html body #produits .sort{margin-left:0!important;justify-self:end!important}
+ html body #produits .sort label{font-size:10px!important}
+ html body #produits #sortSel{font-size:13px!important;padding:4px 0!important}
+ /* chat bubble: small, clear of cards */
+ html body .ws-ai-fab{width:44px!important;height:44px!important;min-height:44px!important;right:14px!important;left:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;opacity:.94!important;z-index:55!important}
+ /* grid: clear 2 columns */
+ html body #produits #catGrid{gap:26px 14px!important}
+}
+
+/* ---- v7 exact brief: Jordan-reference layout, WANTED STYLE data only ---- */
+html body header.nav .nav-links{display:flex!important}
+html body header.nav #accountFab{display:none!important}
+html body #produits .coll-head h1{font-size:32px!important;font-weight:900!important}
+html body #produits .toolbar{justify-content:flex-end!important;padding:0 0 10px!important}
+html body #produits .toolbar .search,html body #produits .cat-count{display:none!important}
+html body.f9-search-open #produits .toolbar .search{display:flex!important;flex:1 1 220px!important}
+html body #produits .sort label{text-transform:uppercase!important;color:#111!important;font-weight:800!important}
+html body #produits .shop>aside.filters{display:flex!important;flex-direction:column!important}
+html body #produits .f-group{border-bottom:1px solid #e5e5e2!important;border-top:0!important;border-left:0!important;border-right:0!important;border-radius:0!important;padding:16px 0!important;background:#fff!important}
+html body #produits .f-title{font-size:12px!important;letter-spacing:.08em!important}
+html body #produits .f-group.f9-closed>*:not(.f-title){display:none!important}
+html body #produits .card{cursor:pointer!important}
+html body #produits .card .ph{background:#F6F6F6!important;border-radius:0!important;box-shadow:none!important}
+html body #produits .card-actions,html body #produits .color-dots,html body #produits .v58-sizes{display:none!important}
+html body #produits .badge,html body #produits .badge.tagb{top:12px!important;bottom:auto!important;left:12px!important;color:#d40000!important;background:none!important}
+html body #produits .card-body h3{font-weight:800!important}
+html body .f9-color-count{font-size:12px!important;color:#767676!important;margin:0 0 4px!important}
+html body .f9-pager .f9-page-info,html body .f9-pager button:not(.f9-more){display:none!important}
+html body .f9-pager .f9-more{background:#fff!important;color:#111!important;border:1.5px solid #111!important;border-radius:999px!important;padding:13px 34px!important;height:auto!important}
+html body .f9-mobile-cats{display:none!important}
+/* black footer */
+html body footer{background:#000!important;color:#fff!important}
+html body footer .wrap{background:#000!important}
+html body footer a,html body footer p,html body footer .fname,html body footer .fsub,html body footer .copy,html body footer .f9-disclaimer{color:#fff!important}
+html body footer h4{color:#fff!important;text-transform:uppercase!important;letter-spacing:.08em!important;font-size:13px!important}
+html body .f9-news-form{display:flex!important;border:1px solid #444!important;border-radius:999px!important;overflow:hidden!important;margin-top:12px!important}
+html body .f9-news-form input{flex:1!important;min-width:0!important;background:#111!important;color:#fff!important;border:0!important;padding:12px 16px!important;outline:none!important}
+html body .f9-news-form button{background:#fff!important;color:#111!important;border:0!important;padding:0 18px!important;font-weight:900!important;cursor:pointer!important}
+html body .f9-footer-links a{color:#fff!important}
+/* product: black add / white favourite */
+html body #productModal #modalBuy{background:#111!important;color:#fff!important;border-radius:999px!important}
+html body #productModal .modal-fav{background:#fff!important;color:#111!important;border:1px solid #ccc!important;border-radius:999px!important}
+/* tablet: filters on top, 3 columns */
+@media(min-width:761px) and (max-width:1024px){
+ html body header.nav .nav-links{display:flex!important;gap:14px!important}
+ html body #produits .shop{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}
+ html body #produits .shop>aside.filters{position:static!important;flex-direction:row!important;overflow-x:auto!important;gap:22px!important;padding-bottom:8px!important}
+ html body #produits .f-group{flex:0 0 auto!important;border-bottom:0!important;padding:8px 0!important}
+ html body #produits #catGrid,html body #produits .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+/* mobile: categories blocks + 2 col grid, one filter row */
+@media(max-width:760px){
+ html body header.nav .nav-links{display:none!important}
+ html body .f9-mobile-cats{display:grid!important;gap:14px!important;margin:0 0 22px!important}
+ html body .f9-cat-block{position:relative!important;height:240px!important;overflow:hidden!important;background:#F6F6F6!important}
+ html body .f9-cat-block img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+ html body .f9-cat-block span{position:absolute!important;left:0!important;right:0!important;top:44%!important;text-align:center!important;color:#fff!important;font-weight:900!important;letter-spacing:.1em!important;font-size:20px!important;text-shadow:0 1px 10px rgba(0,0,0,.55)!important}
+ html body .f9-cat-block button{position:absolute!important;left:50%!important;top:58%!important;transform:translateX(-50%)!important;background:#fff!important;color:#111!important;border:0!important;border-radius:999px!important;padding:10px 26px!important;font-weight:800!important;font-size:11px!important;letter-spacing:.08em!important;cursor:pointer!important}
+ html body #produits .shop>aside.filters{flex-direction:row!important}
+ html body #produits .f-group{border:1px solid #e5e5e2!important;border-radius:999px!important;padding:8px 14px!important}
+ html body #produits #catGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body footer .foot-grid{display:grid!important;grid-template-columns:1fr!important;gap:26px!important}
+}

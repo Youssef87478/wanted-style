@@ -44,7 +44,7 @@ function applyPage(){var grid=document.getElementById("catGrid");if(!grid)return
    var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});};
   nav.appendChild(b);})(i);}
  if(page<pages){var more=document.createElement("button");more.type="button";more.className="f9-more";
-  more.textContent="Show more";more.onclick=function(){page=page+1;applyPage();};
+  more.textContent="AFFICHER PLUS";more.onclick=function(){page=page+1;applyPage();};
   nav.insertBefore(more,nav.children[1]||null);}
  grid.after(nav);buildColorOptions();}
 var COLORS=["noir","blanc","beige","gris","bleu","rouge","vert","rose","marron","camel","olive","bordeaux","orange","menthe","cafe","brun","kaki","marine","creme"];
@@ -79,14 +79,16 @@ function footer(){if(document.querySelector(".f9-disclaimer"))return;
  '<p class="f9-disclaimer">Sabots Style Crocs dès 129 DH • Portefeuilles 129 DH. Non affilié à Crocs®. Avis clients affichés uniquement s’ils sont réels.</p>';
  f.appendChild(d);}
 function cleanup(){document.querySelectorAll("#produits .f-group").forEach(function(g){g.classList.remove("f9-closed");});
- document.querySelectorAll("#wsFilterBar,.v104-bottom-nav,.cat-quick,#produits .chips,#produits .f-note,#produits .tiles,#produits .trust,#produits .price-pills,.f9-hero-cta,.f9-trust").forEach(function(n){n.remove();});
+ document.querySelectorAll("#wsFilterBar,.v104-bottom-nav,.cat-quick,#produits .chips,#audienceChips,#chipsList,#produits .f-note,#produits .tiles,#produits .trust,#produits .price-pills,.f9-hero-cta,.f9-trust").forEach(function(n){n.style.setProperty("display","none","important");});
+ document.querySelectorAll("#catGrid .model-sep").forEach(function(n){n.style.setProperty("display","none","important");});
+ var crumbs=document.querySelectorAll("#produits .crumb");crumbs.forEach(function(n,i){if(i>0)n.remove();});
  var grid=document.getElementById("catGrid");
  if(grid)Array.prototype.slice.call(grid.children).forEach(function(n){
-  if(!n.classList.contains("card")&&!n.classList.contains("empty"))n.remove();});
- var t1=document.getElementById("heroTitle1");if(t1&&t1.textContent!=="COLLECTION")t1.textContent="COLLECTION";
+  if(!n.classList.contains("card")&&!n.classList.contains("empty")&&!n.classList.contains("model-sep"))n.remove();});
+ var t1=document.getElementById("heroTitle1");if(t1&&t1.textContent!=="COLLECTION")t1.textContent="CHAUSSURES";
  var crumb=document.querySelector("#produits .crumb");
  if(crumb&&!crumb.dataset.f9){crumb.dataset.f9="1";
-  crumb.innerHTML='<a href="#top">Accueil</a><span class="sep">›</span><b>Collection</b>';}
+  crumb.innerHTML='<a href="#top">Accueil</a><span class="sep">›</span><b>Chaussures</b>';}
  document.querySelectorAll("#produits .f-group .f-title").forEach(function(t){
   if(t.dataset.f9)return;t.dataset.f9="1";
   t.addEventListener("click",function(){var g=t.parentElement;
@@ -100,9 +102,86 @@ function cleanup(){document.querySelectorAll("#produits .f-group").forEach(funct
   var cart=document.getElementById("cartFab");
   if(cart)icons.insertBefore(a,cart);else icons.appendChild(a);}
 }
-function run(){rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();watchGrid();applyPage();}
+
+function exactBrief(){
+ /* header menu exact, existing links/functions kept */
+ var nav=document.querySelector("header.nav .nav-links");
+ if(nav&&!nav.dataset.f9exact){nav.dataset.f9exact="1";
+  var map=[["nouvelle-collection","NOUVEAUTÉS"],["homme","HOMME"],["femme","FEMME"],["bundles","COLLABS"]];
+  var keep=[];
+  map.forEach(function(m){var a=nav.querySelector('[data-tile="'+m[0]+'"],[data-audience="'+m[0]+'"]');
+   if(a){a.textContent=m[1];keep.push(a);}});
+  var store=document.getElementById("navCatalogue");
+  if(store){store.textContent="STORE";keep.push(store);}
+  Array.prototype.slice.call(nav.children).forEach(function(a){
+   if(keep.indexOf(a)<0)a.style.setProperty("display","none","important");});
+  keep.forEach(function(a){nav.appendChild(a);});}
+ /* header search toggles the one catalogue search */
+ var sIcon=document.querySelector('header.nav .nav-icons a[aria-label*="Rechercher"]');
+ if(sIcon&&!sIcon.dataset.f9exact){sIcon.dataset.f9exact="1";
+  sIcon.addEventListener("click",function(){document.body.classList.toggle("f9-search-open");
+   setTimeout(function(){var i=document.getElementById("catSearch");if(i)i.focus();},80);});}
+ /* filters: exact labels/order, real groups kept, decorative collapsed rows added */
+ var aside=document.querySelector("#produits .shop>aside.filters");
+ if(aside&&!aside.dataset.f9exact){aside.dataset.f9exact="1";
+  var rename={"Pour qui":["GENRE",6],"Catégorie":["TYPE DE PRODUIT",1],"Pointure":["TAILLE",2],"Prix":["ACHETER PAR PRIX",4]};
+  aside.querySelectorAll(".f-group").forEach(function(g){
+   var t=g.querySelector(".f-title");if(!t)return;
+   var key=t.textContent.replace(/[+⌄^]/g,"").trim();
+   if(g.classList.contains("f9-color")){t.innerHTML="COULEUR <i>⌄</i>";g.style.order=3;}
+   else if(rename[key]){t.innerHTML=rename[key][0]+" <i>⌄</i>";g.style.order=rename[key][1];
+    if(rename[key][0]!=="GENRE")g.classList.add("f9-closed");}
+   t.addEventListener("click",function(){g.classList.toggle("f9-closed");});});
+  [["COLLECTION",5],["TYPE DE FERMETURE",7],["HAUTEUR",8],["LARGEUR",9],["TECHNOLOGIE",10],["CARACTÉRISTIQUES",11]]
+  .forEach(function(m){var d=document.createElement("div");
+   d.className="f-group f9-deco f9-closed";d.style.order=m[1];
+   d.innerHTML='<div class="f-title">'+m[0]+' <i>⌄</i></div>';
+   d.querySelector(".f-title").addEventListener("click",function(){d.classList.toggle("f9-closed");});
+   aside.appendChild(d);});}
+ /* cards: colour count under name, no duplicate badges */
+ document.querySelectorAll("#catGrid article.card").forEach(function(card){
+  var body=card.querySelector(".card-body"),h3=body&&body.querySelector("h3");
+  if(h3&&!body.querySelector(".f9-color-count")){
+   var n=card.querySelectorAll(".color-dot").length||1;
+   var d=document.createElement("div");d.className="f9-color-count";
+   d.textContent=n+(n>1?" Couleurs":" Couleur");h3.after(d);}
+  var badges=card.querySelectorAll(".badge");
+  if(badges.length>1)badges.forEach(function(b,i){if(i>0)b.style.display="none";});
+  badges.forEach(function(b){if(/TOP VENTE/i.test(b.textContent))b.textContent="BEST SELLER";});});
+ /* mobile categories HOMME / FEMME, existing tile images */
+ var shop=document.querySelector("#produits .shop");
+ if(shop&&!document.querySelector(".f9-mobile-cats")){
+  var tiles=document.querySelectorAll("#catTiles .tile img");
+  var img1=tiles[1]?tiles[1].src:"",img2=tiles[0]?tiles[0].src:"";
+  var d=document.createElement("div");d.className="f9-mobile-cats";
+  d.innerHTML='<div class="f9-cat-block"><img alt="" src="'+img1+'"><span>HOMME</span><button type="button" data-f9-aud="homme">ACHETER</button></div>'+
+   '<div class="f9-cat-block"><img alt="" src="'+img2+'"><span>FEMME</span><button type="button" data-f9-aud="femme">ACHETER</button></div>';
+  shop.before(d);
+  d.querySelectorAll("[data-f9-aud]").forEach(function(b){b.onclick=function(){
+   var a=document.querySelector('header.nav [data-audience="'+b.dataset.f9Aud+'"]');
+   if(a)a.click();shop.scrollIntoView({behavior:"smooth"});};});}
+ /* footer: À PROPOS + newsletter (no fake backend: local thanks only) */
+ var foot=document.querySelector("footer .foot-grid");
+ if(foot&&!foot.querySelector(".f9-news")){
+  var first=foot.children[0];
+  if(first&&!first.querySelector(".f9-about")){var hh=document.createElement("h4");
+   hh.className="f9-about";hh.textContent="À PROPOS DE NOUS";first.prepend(hh);}
+  var n=document.createElement("div");n.className="fcol f9-news";
+  n.innerHTML='<h4>SOYEZ LE PREMIER INFORMÉ</h4><p>Inscrivez-vous pour recevoir les nouveautés WANTED STYLE.</p>'+
+   '<form class="f9-news-form"><input type="email" required placeholder="E-mail" aria-label="E-mail">'+
+   '<button type="submit" aria-label="S’inscrire">→</button></form><p class="f9-news-ok" hidden>Merci !</p>';
+  foot.appendChild(n);
+  n.querySelector("form").onsubmit=function(e){e.preventDefault();
+   n.querySelector(".f9-news-ok").hidden=false;e.target.reset();};}
+}
+document.addEventListener("click",function(e){
+ var card=e.target.closest&&e.target.closest("#catGrid article.card");
+ if(!card||e.target.closest(".fav-btn,.color-dot,[data-open]"))return;
+ var open=card.querySelector("[data-open]");if(open)open.click();});
+
+function run(){rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();watchGrid();applyPage();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
-var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){rename(document.body);killEnglishFaq();lazy();cleanup();},400);})
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();},400);})
  .observe(document.body,{childList:true,subtree:true});
 function watchGrid(){var grid=document.getElementById("catGrid");
  if(!grid||gridObs)return;
