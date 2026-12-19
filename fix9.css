@@ -2651,3 +2651,14 @@ html body .f29-hero-img img{mix-blend-mode:multiply!important}
 html body #produits article button[aria-label*="des favoris"]{color:#111111!important}
 html body #produits article button[aria-label*="des favoris"][aria-pressed="true"]{color:#E10600!important}
 html body .ws51-ghost{background:#FFFFFF!important;color:#111111!important;border:1px solid #D1D5DB!important;box-shadow:none!important}
+
+/* v53 harmonize colors — paper #F6F6F6, ink #111, grey #5B6472, line #E5E5E5, red #E10600 only accent */
+html body{background:#ffffff!important;color:#111111!important}
+html body .f29-hero{background:linear-gradient(135deg,#ffffff 0%,#f6f6f6 100%)!important;border-color:#e5e5e5!important}
+html body .f29-hero-img{background:radial-gradient(circle at 50% 42%,#ffffff 0%,#f6f6f6 70%,#e5e5e5 100%)!important}
+html body .f29-eyebrow,html body .f29-hero p{color:#5b6472!important}
+html body h1,html body h2,html body h3{color:#111111!important}
+html body .f29-cat{border-color:#e5e5e5!important;background:#ffffff!important}
+html body #produits article{border-color:#e5e5e5!important;background:#ffffff!important}
+html body #produits .toolbar,html body #produits .m-filters{border-color:#e5e5e5!important;background:#ffffff!important}
+html body a{color:#111111}
