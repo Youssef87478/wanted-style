@@ -2513,3 +2513,16 @@ html body #produits .toolbar .reset-filters{align-self:flex-end!important;
   grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
  html body #produits .toolbar .sort{flex:1 1 100%!important}
 }
+
+/* v44 follow-up — one flat filter bar, all four selects on one baseline */
+html body #produits .toolbar .m-filters{background:transparent!important;
+ border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+html body #produits .toolbar .m-filters>label,
+html body #produits .toolbar .m-filters .f9-color,
+html body #produits .toolbar .sort{justify-content:flex-end!important}
+html body #produits .toolbar .m-filters select,
+html body #produits .toolbar .f9-color select,
+html body #produits .toolbar .sort select#sortSel{
+ border:1.5px solid #D1D5DB!important;border-radius:12px!important;
+ background:#fff!important;color:#111!important;padding:0 12px!important;
+ font-size:14px!important;font-weight:600!important}
