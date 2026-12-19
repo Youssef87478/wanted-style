@@ -2677,3 +2677,8 @@ html body a[href*="wa.me"],html body button[class*=whatsapp]{background:#127a4a!
 html body input,html body select,html body textarea{min-height:48px!important;font-size:16px!important;border-color:#d1d5db!important;color:#111111!important;background:#ffffff!important}
 html body section{scroll-margin-top:96px!important}
 @media(max-width:760px){html body h2{font-size:28px!important}html body #produits article h3{font-size:14px!important}html body #produits article button{min-height:48px!important}}
+
+html body nav button,html body nav a{background:transparent!important}
+html body nav button[class*=promo],html body nav a[class*=promo]{background:transparent!important;color:#e10600!important}
+
+
