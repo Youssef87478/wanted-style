@@ -3206,3 +3206,6 @@ setInterval(tick,700);tick();})();
   tick();
   setInterval(tick, 1200);
 })();
+
+/* v55 remove similar products — one card per model in catalogue, no similar/popular rails */
+(function(){function tx(e){return (e&&e.textContent||'').trim().toLowerCase().replace(/\s+/g,' ');}function run(){try{var seen={};document.querySelectorAll('#produits article').forEach(function(a){var h=a.querySelector('h3');if(!h)return;var key=tx(h);if(seen[key]){a.style.setProperty('display','none','important');a.setAttribute('data-ws55-similar','hidden');}else{seen[key]=1;a.style.removeProperty('display');}});document.querySelectorAll('h2,h3').forEach(function(h){var t=tx(h);if(t==='produits similaires'||t==='produits populaires'||t==='vous aimerez aussi'||t==='produits recommandés'){var s=h.closest('section')||h.parentElement;if(s)s.style.setProperty('display','none','important');}});}catch(e){}}setInterval(run,700);run();})();
