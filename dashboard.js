@@ -1101,3 +1101,48 @@
   }
   setInterval(run, 1000); run();
 })();
+
+/* v46b — correct dashboard root is #dashboard (not dialog .adm-side). */
+(function () {
+  "use strict";
+  function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function txt(el) { return (el && el.textContent || "").trim(); }
+  function hide(el) { if (el) el.style.setProperty("display", "none", "important"); }
+  function run() {
+    try {
+      var root = document.querySelector("#dashboard");
+      if (!root) return;
+      document.documentElement.classList.add("ws45-admin", "ws-v46");
+      qa("body > main, body > footer").forEach(hide);
+      if (window.innerWidth > 900) {
+        hide(document.querySelector("#ws116Nav"));
+        hide(document.querySelector("#wsBottom"));
+      }
+      qa("*", root).forEach(function (el) {
+        if (el.children.length === 0 && /^\d{1,2} déc\. \d{4}$/.test(txt(el)))
+          hide(el.closest("button,span,div") || el);
+      });
+      qa("button", root).forEach(function (b) {
+        var inSide = b.closest(".dash-tabs,.adm-side,[role=tablist]");
+        if (txt(b) === "Se déconnecter" && !inSide) hide(b);
+        if (txt(b) === "Chercher") {
+          b.style.setProperty("background", "#111", "important");
+          b.style.setProperty("color", "#fff", "important");
+        }
+      });
+      qa(".ws97-hello button", root).forEach(function (b) {
+        if (!txt(b)) hide(b);
+      });
+      var map = {"Earnings history": "Historique des ventes",
+        "Store analytics": "Statistiques de la boutique",
+        "My products": "Mes produits", "Hi, Youssef": "Bonjour, Youssef"};
+      qa("h1,h2,h3", root).forEach(function (h) {
+        if (map[txt(h)]) h.textContent = map[txt(h)];
+      });
+      qa(".dash-tabs button,.adm-side button", root).forEach(function (b) {
+        qa("svg", b).slice(1).forEach(hide);
+      });
+    } catch (e) {}
+  }
+  setInterval(run, 1000); run();
+})();
