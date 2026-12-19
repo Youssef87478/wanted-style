@@ -1589,3 +1589,172 @@ document.addEventListener("click",function(e){
   clearSearch();setTitle("Chaussures");}
 },true);
 })();
+
+/* ===== v23: QA fixes — Ajouter cards, title, search, footer price, Air first =====
+   1. Ajouter au panier: exactly one working button per card, under
+      COMMANDER, full width, never overlapping/duplicated/missing after
+      native rerenders (created here with its own handler if absent).
+   2. Title/breadcrumb: driven by data-f23-title (CSS attr) from the
+      selected category button, so ANY label shows instantly and cannot
+      lag one category behind (fix96/v22 only knew fixed slugs).
+   3. Search: reset/category/Home/Catalogue/logo clear EVERY search
+      field and re-clear briefly afterwards if a native sync refills it.
+   4. Footer/hero/meta price: "Sabots Style Crocs dès 119 DH" (Platform
+      Charms 119 DH is the real minimum); Portefeuilles stays 129 DH.
+      Guarded re-check beats native settings re-rendering "dès 129 DH".
+   5. Air Orange first in the default/featured view (Tout/Homme/Sport,
+      no search): DOM first + inline order -999 + never page-hidden.
+      Explicit price/name sort, search or another category is respected.
+   All writes guarded (only when different) — no observer loop. */
+(function(){
+"use strict";
+var clearUntil=0,lastType=0;
+function slug(v){return (v||"").toLowerCase().normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function searchInputs(){
+ return Array.prototype.slice.call(document.querySelectorAll(
+  '#catSearch,input[type="search"],.f9-app-search input,.f10-side-search input,header.nav input[placeholder*="Recherch" i],#produits input[placeholder*="Recherch" i]'));}
+function clearSearch23(){
+ var main=document.getElementById("catSearch"),had=main&&main.value;
+ searchInputs().forEach(function(i){if(i.value)i.value="";});
+ if(main&&had){main.dispatchEvent(new Event("input",{bubbles:true}));
+  main.dispatchEvent(new Event("change",{bubbles:true}));}
+ clearUntil=Date.now()+1200;}
+document.addEventListener("input",function(e){
+ if(e.target&&searchInputs().indexOf(e.target)>-1)lastType=Date.now();},true);
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ if(t.closest("#v70Cats button[data-v70cat],#resetFilters,.f9-reset,#wsFReset,"+
+  "header.nav [data-audience],header.nav [data-tile],header.nav .logo,#mobileMenu a,"+
+  '.f9-app-bottomnav button[data-act="home"],.f9-app-bottomnav button[data-act="catalogue"],'+
+  '.f10-side [data-a="home"],.f10-side [data-a="catalogue"],#navCatalogue,.f9-app-all,'+
+  "[data-audience-filter],[data-cat]"))clearSearch23();
+},true);
+/* --- Ajouter au panier on every card --- */
+function sizesOf23(card){var out=[];
+ card.querySelectorAll(".v58-sizes .v111-size").forEach(function(s){
+  var v=s.textContent.trim();if(v&&out.indexOf(v)===-1)out.push(v);});
+ return out;}
+function doAdd23(card,size,btn){
+ var open=card.querySelector("[data-open]");
+ var id=open?open.getAttribute("data-open"):card.getAttribute("data-pid");
+ var prod=window.__wsById?window.__wsById(id):null;
+ if(!prod||!window.__wsAddToCart){if(open)open.click();return false;}
+ var dot=card.querySelector(".color-dot.sel");
+ var ok=window.__wsAddToCart(prod,size,1,dot?dot.getAttribute("data-color")||"":"",false);
+ if(ok&&btn){var old=btn.textContent;btn.textContent="✓ Ajouté au panier";
+  btn.classList.add("f19-added");
+  setTimeout(function(){btn.textContent=old;btn.classList.remove("f19-added");},1600);}
+ return ok;}
+function makeAdd23(card,actions,buy){
+ var b=document.createElement("button");
+ b.type="button";b.className="f19-add f23-add";
+ b.textContent="🛍 Ajouter au panier";
+ b.setAttribute("aria-label","Ajouter au panier");
+ if(buy)buy.after(b);else actions.appendChild(b);
+ b.onclick=function(e){e.preventDefault();e.stopPropagation();
+  if(b.disabled)return;
+  var sizes=sizesOf23(card);
+  if(!sizes.length){doAdd23(card,"",b);return;}
+  var pick=card.querySelector(".f19-sizes");
+  if(pick){pick.remove();return;}
+  pick=document.createElement("div");pick.className="f19-sizes";
+  pick.innerHTML='<span class="f19-sizes-label">Choisissez votre pointure :</span>';
+  sizes.forEach(function(sz){
+   var chip=document.createElement("button");
+   chip.type="button";chip.className="f19-size";chip.textContent=sz;
+   chip.setAttribute("aria-label","Pointure "+sz);
+   chip.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+    pick.querySelectorAll(".f19-size").forEach(function(x){x.classList.remove("sel");});
+    chip.classList.add("sel");
+    if(doAdd23(card,sz,b))setTimeout(function(){if(pick.parentNode)pick.remove();},350);};
+   pick.appendChild(chip);});
+  actions.after(pick);};
+ return b;}
+function fixCards23(){
+ document.querySelectorAll("#catGrid article.card").forEach(function(card){
+  var actions=card.querySelector(".card-actions");
+  if(!actions){actions=document.createElement("div");actions.className="card-actions";
+   var buy0=card.querySelector("[data-buy]");
+   if(buy0&&buy0.parentNode)buy0.parentNode.insertBefore(actions,buy0);
+   else (card.querySelector(".card-body")||card).appendChild(actions);
+   if(buy0)actions.appendChild(buy0);}
+  var buy=actions.querySelector("[data-buy]")||card.querySelector("[data-buy]");
+  if(buy&&buy.parentNode!==actions)actions.insertBefore(buy,actions.firstChild);
+  var adds=actions.querySelectorAll(".f19-add");
+  for(var i=1;i<adds.length;i++)adds[i].remove(); /* exactly one */
+  var add=adds[0]||makeAdd23(card,actions,buy);
+  add.classList.remove("btn");
+  if(buy&&buy.nextElementSibling!==add)actions.insertBefore(add,buy.nextSibling);
+  var rupture=!!(buy&&buy.disabled);
+  if(add.disabled!==rupture)add.disabled=rupture;
+  var want=rupture?"Rupture":"🛍 Ajouter au panier";
+  if(!add.classList.contains("f19-added")&&add.textContent!==want)add.textContent=want;
+ });}
+/* --- Title / breadcrumb from selected category --- */
+function fixTitle23(){
+ var sel=document.querySelector("#v70Cats button.sel");
+ var label=sel?sel.textContent.replace(/\s+/g," ").trim():"";
+ if(!label){var cc=document.getElementById("catCount");
+  var m=cc&&cc.textContent.split("—")[1];label=m?m.trim():"";}
+ if(!label||/^(tout|tous|toutes( les cat[ée]gories)?|chaussures)$/i.test(label))
+  label="Chaussures";
+ var title=label==="Chaussures"?"COLLECTION":label.toUpperCase();
+ var h1=document.querySelector("main .coll-head h1")||document.querySelector("main h1");
+ if(h1){if(h1.dataset.f23Title!==title)h1.dataset.f23Title=title;
+  if(h1.dataset.f23Crumb!==label)h1.dataset.f23Crumb=label;
+  var sl=label==="Chaussures"?"":slug(label);
+  if((h1.dataset.f9Cat||"")!==sl)h1.dataset.f9Cat=sl;}
+ var crumb=document.querySelector("#produits .crumb .f9-crumb-cat");
+ if(crumb&&crumb.textContent!==label)crumb.textContent=label;
+ var t1=document.getElementById("heroTitle1");
+ if(t1&&t1.textContent.trim()!==title)t1.textContent=title;}
+/* --- Footer / hero / meta price dès 119 DH --- */
+function fixPrice23(){
+ document.querySelectorAll("footer .foot-prices,footer .f9-disclaimer,#heroTitle2")
+ .forEach(function(el){
+  var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   var v=n.nodeValue.replace(/Sabots Style Crocs dès 129 DH/g,"Sabots Style Crocs dès 119 DH")
+    .replace(/(^|[•·|]\s*)dès 129 DH/g,"$1dès 119 DH");
+   if(v!==n.nodeValue)n.nodeValue=v;}});
+ document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')
+ .forEach(function(m){var v=m.getAttribute("content")||"";
+  var nv=v.replace(/Sabots Style Crocs dès 129 DH/g,"Sabots Style Crocs dès 119 DH");
+  if(nv!==v)m.setAttribute("content",nv);});}
+/* --- Air Orange first (default view only) --- */
+function fixAir23(){
+ var grid=document.getElementById("catGrid");if(!grid)return;
+ var card=grid.querySelector('article.card[data-pid="air-orange-noir"]');
+ if(!card)return;
+ card.classList.add("f18-highlight");
+ var sort=document.getElementById("sortSel");
+ var sorting=sort&&sort.value&&sort.value!=="featured";
+ var searching=searchInputs().some(function(i){return i.value.trim();});
+ var sel=document.querySelector("#v70Cats button.sel");
+ var cat=sel?sel.getAttribute("data-v70cat"):"tout";
+ var inScope=!cat||/^(tout|homme|sport)$/i.test(cat);
+ if(sorting||searching||!inScope){
+  if(card.style.getPropertyValue("order")==="-999")card.style.removeProperty("order");
+  return;}
+ if(grid.firstElementChild!==card)grid.insertBefore(card,grid.firstElementChild);
+ if(card.style.getPropertyValue("order")!=="-999"||
+    card.style.getPropertyPriority("order")!=="important")
+  card.style.setProperty("order","-999","important");
+ card.classList.remove("f9-page-hidden");
+ if(card.style.display==="none")card.style.removeProperty("display");
+ var ph=card.querySelector(".ph");
+ if(ph&&!ph.querySelector(".f18-badge")){
+  var b=document.createElement("span");b.className="f18-badge";
+  b.textContent="★ NOUVEAU";ph.appendChild(b);}}
+function run23(){
+ if(Date.now()<clearUntil&&Date.now()-lastType>400){
+  var main=document.getElementById("catSearch");
+  if(main&&main.value){searchInputs().forEach(function(i){if(i.value)i.value="";});
+   main.dispatchEvent(new Event("input",{bubbles:true}));}}
+ fixCards23();fixTitle23();fixPrice23();fixAir23();}
+run23();setInterval(run23,800);
+var g23=document.getElementById("catGrid");
+if(g23)new MutationObserver(function(){clearTimeout(g23.__f23t);
+ g23.__f23t=setTimeout(run23,150);}).observe(g23,{childList:true});
+})();

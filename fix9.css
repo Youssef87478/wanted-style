@@ -904,3 +904,20 @@ html body #productModal .modal-grid{height:auto!important;max-height:none!import
 /* v22: guest favorites heart clearly on (card + product sheet) */
 html body #modalFav.sel svg{fill:#e11d2e!important;stroke:#e11d2e!important}
 html body #catGrid article.card .fav-btn:active{transform:scale(.9)}
+
+/* ===== v23: QA — title attr, Ajouter cards, Air first ===== */
+html body main .coll-head h1[data-f23-title]::before,
+html body main h1[data-f23-title]::before{content:attr(data-f23-title)!important}
+@media(max-width:720px){
+ html body main h1[data-f23-crumb]::after{content:"Accueil / " attr(data-f23-crumb)!important}
+}
+html body #produits #catGrid article.card .card-actions .f19-add.f23-add,
+html body #produits #catGrid article.card .card-actions .f19-add{
+ position:static!important;inset:auto!important;transform:none!important;
+ width:100%!important;max-width:100%!important;height:auto!important;
+ min-height:44px!important;margin:0!important;flex:none!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;white-space:normal!important;
+ overflow:visible!important;text-overflow:clip!important}
+html body #catGrid article.card.f18-highlight{order:-999!important}
+html body #produits #catGrid article.card .card-actions .f19-add:disabled{opacity:.45!important;cursor:not-allowed!important}
