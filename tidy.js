@@ -95,7 +95,7 @@ function enhance(){
   if(!bar){
     bar=document.createElement("div");bar.id="wsBuyBar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Commander ce produit");
     var row=document.createElement("div");row.className="ws-buy-row";bar.appendChild(row);
-    modal.appendChild(bar);
+    document.body.appendChild(bar);
   }
   var row=bar.querySelector(".ws-buy-row");
   if(buy&&buy.parentNode!==bar)bar.insertBefore(buy,row);
