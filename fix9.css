@@ -309,3 +309,41 @@ html body #productModal .modal-fav{background:#fff!important;color:#111!importan
  html body #produits #catGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  html body footer .foot-grid{display:grid!important;grid-template-columns:1fr!important;gap:26px!important}
 }
+
+/* v8 product page exact reference */
+body #productModal .modal-grid{grid-template-columns:1.12fr .88fr!important;gap:52px!important;max-width:1180px!important;padding:28px 32px 56px!important}
+body #productModal .f8-crumb{grid-column:1/-1;font-size:11px;color:#999;margin:0 0 4px}
+body #productModal .gal-main{background:#f5f3ef!important;border-radius:14px!important;aspect-ratio:1.22!important}
+body #productModal .gal-main img{object-fit:contain!important}
+body #productModal .gal-thumbs{gap:12px!important;overflow-x:auto;padding-bottom:4px}
+body #productModal .gal-thumb{width:92px!important;height:78px!important;flex:0 0 92px;border-radius:10px!important;background:#f5f3ef!important}
+body #productModal .gal-thumb.sel,body #productModal .gal-thumb[aria-pressed="true"]{border:2px solid #111!important}
+body #productModal .f8-more{display:grid;place-content:center;background:#fff!important;font-size:13px;font-weight:600}
+body #productModal .f8-brand{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+body #productModal .f8-brand .code{color:#bbb;font-weight:400;font-size:11px}
+body #productModal #modalTitle{font-size:27px!important;margin:14px 0 8px!important}
+body #productModal .f8-stars{color:#f5b301;font-size:14px;letter-spacing:2px}
+body #productModal .f8-stars span{color:#999;letter-spacing:0;font-size:12px;margin-left:8px}
+body #productModal .card-price .p{font-size:36px!important}
+body #productModal .sizes{grid-template-columns:repeat(6,1fr)!important}
+body #productModal .sizes button{border-radius:8px!important;padding:11px 2px!important;font-weight:600!important}
+body #productModal .colors button{width:52px!important;height:44px!important;border-radius:8px!important;overflow:hidden}
+body #productModal .f8-actions{display:flex;gap:12px;margin-top:20px}
+body #productModal .f8-actions #modalAdd{flex:1;background:#111!important;color:#fff!important;border:1px solid #111!important;border-radius:10px!important;padding:16px!important;font-weight:700;font-size:14px;cursor:pointer}
+body #productModal .f8-actions .modal-fav{width:54px;border-radius:10px!important;padding:0!important;display:grid;place-content:center}
+body #productModal .f8-actions .modal-fav span{display:none}
+body #productModal .f8-actions .modal-fav svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:1.7}
+body #productModal .f8-actions .modal-fav[aria-pressed="true"] svg{fill:#111}
+body #productModal .f8-delivery{font-size:12px;color:#333;margin-top:14px}
+body #productModal .order-options{margin-top:16px!important}
+@media(max-width:760px){body #productModal .modal-grid{grid-template-columns:1fr!important;gap:20px!important;padding:18px 16px 90px!important}body #productModal .f8-actions{position:sticky;bottom:12px;z-index:6;background:#fff;padding:8px 0}body #productModal .sizes{grid-template-columns:repeat(5,1fr)!important}}
+
+/* v8 bugfix spacing/cart/fav */
+html body header.nav .nav-icons{gap:18px!important;align-items:center!important}
+html body .f9-heart.sel svg{fill:#111!important}
+html body #cartDrawer .cart-items,html body #cartItems{display:flex!important;flex-direction:column!important;gap:14px!important;padding:16px!important}
+html body #cartDrawer .cart-item{gap:14px!important;padding:12px!important;align-items:center!important}
+html body .f9-pager{display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;margin:34px auto 10px!important}
+html body .f9-more{order:-1}
+html body #produits .toolbar{gap:16px!important;align-items:center!important}
+@media(max-width:760px){html body header.nav .nav-icons{gap:12px!important}html body #cartItems{padding:12px!important;gap:10px!important}}

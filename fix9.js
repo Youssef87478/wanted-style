@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-var PAGE=24,page=1,color="all",gridObs=null,gridTimer=null;
+var PAGE=24,page=1,shown=24,color="all",favOnly=false,gridObs=null,gridTimer=null;
 function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);var a=[];while(w.nextNode())a.push(w.currentNode);return a;}
 function rename(root){txt(root).forEach(function(t){var v=t.nodeValue;if(!v)return;
  v=v.replace(/Crocs dès 139 DH/g,"Sabots Style Crocs dès 129 DH").replace(/dès 139 DH/g,"dès 129 DH")
@@ -16,9 +16,9 @@ function cards(){return Array.prototype.slice.call(document.querySelectorAll("#c
 function norm(v){return (v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 var SYN={marron:["marron","brun","cafe"],beige:["beige","creme","camel"],bleu:["bleu","marine"],gris:["gris","kaki","olive"]};
 function cardColors(c){var a=[c.getAttribute("data-name")||""];
- c.querySelectorAll("[data-color]").forEach(function(d){a.push(d.getAttribute("data-color"));});
+ c.querySelectorAll("[data-color],.color-dot").forEach(function(d){a.push(d.getAttribute("data-color")||"",d.getAttribute("title")||"",d.getAttribute("aria-label")||"");});
  return norm(a.join(" "));}
-function matchColor(c){if(color==="all")return true;
+function matchColor(c){if(favOnly&&!c.querySelector(".fav-btn.sel"))return false; if(color==="all")return true;
  var hay=cardColors(c),terms=SYN[color]||[color];
  return terms.some(function(t){return hay.indexOf(t)>-1;});}
 var expanding=false;
@@ -31,20 +31,20 @@ function applyPage(){var grid=document.getElementById("catGrid");if(!grid)return
  var vis=cs.filter(matchColor);
  var pages=Math.max(1,Math.ceil(vis.length/PAGE));if(page>pages)page=pages;
  cards().forEach(function(c){c.classList.add("f9-page-hidden");});
- vis.slice((page-1)*PAGE,page*PAGE).forEach(function(c){c.classList.remove("f9-page-hidden");});
+ vis.slice(0,shown).forEach(function(c){c.classList.remove("f9-page-hidden");});
  var old=document.querySelector(".f9-pager");if(old)old.remove();
  var nav=document.createElement("nav");nav.className="f9-pager";nav.setAttribute("aria-label","Pagination du catalogue");
  var info=document.createElement("span");info.className="f9-page-info";
- info.textContent=vis.length?("Page "+page+" / "+pages+" — "+vis.length+" produit"+(vis.length>1?"s":"")):"Aucun produit dans cette couleur";
+ info.textContent=vis.length?(Math.min(shown,vis.length)+" / "+vis.length+" produit"+(vis.length>1?"s":"")):(favOnly?"Aucun favori pour le moment":"Aucun produit trouvé");
  nav.appendChild(info);
- for(var i=1;i<=pages;i++){(function(i){var b=document.createElement("button");b.type="button";b.textContent=i;
+ for(var i=1;i<=0;i++){(function(i){var b=document.createElement("button");b.type="button";b.textContent=i;
   b.setAttribute("aria-label","Page "+i);
   if(i===page){b.setAttribute("aria-current","page");b.disabled=true;}
   b.onclick=function(){page=i;applyPage();
    var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});};
   nav.appendChild(b);})(i);}
- if(page<pages){var more=document.createElement("button");more.type="button";more.className="f9-more";
-  more.textContent="AFFICHER PLUS";more.onclick=function(){page=page+1;applyPage();};
+ if(shown<vis.length){var more=document.createElement("button");more.type="button";more.className="f9-more";
+  more.textContent="AFFICHER PLUS";more.onclick=function(){shown+=PAGE;applyPage();};
   nav.insertBefore(more,nav.children[1]||null);}
  grid.after(nav);buildColorOptions();}
 var COLORS=["noir","blanc","beige","gris","bleu","rouge","vert","rose","marron","camel","olive","bordeaux","orange","menthe","cafe","brun","kaki","marine","creme"];
@@ -63,8 +63,8 @@ function colorFilter(){if(document.querySelector(".f9-color"))return;
  var d=document.createElement("div");d.className="f-group f9-color";
  d.innerHTML='<div class="f-title">Couleur <i>⌄</i></div><label><select aria-label="Filtrer par couleur"><option value="all">Toutes</option></select></label>'+
  '<button type="button" class="f9-reset">Réinitialiser</button>';
- d.querySelector("select").onchange=function(e){color=e.target.value;page=1;applyPage();};
- d.querySelector(".f9-reset").onclick=function(){color="all";page=1;
+ d.querySelector("select").onchange=function(e){color=e.target.value;page=1;shown=PAGE;applyPage();};
+ d.querySelector(".f9-reset").onclick=function(){color="all";favOnly=false;page=1;shown=PAGE;
   d.querySelector("select").value="all";
   var ws=document.getElementById("wsFReset");if(ws)ws.click();
   var main=document.getElementById("resetFilters");if(main)main.click();
@@ -78,7 +78,7 @@ function footer(){if(document.querySelector(".f9-disclaimer"))return;
  '<a href="https://www.tiktok.com/@wanted.style.ma">TikTok</a></nav>'+
  '<p class="f9-disclaimer">Sabots Style Crocs dès 129 DH • Portefeuilles 129 DH. Non affilié à Crocs®. Avis clients affichés uniquement s’ils sont réels.</p>';
  f.appendChild(d);}
-function cleanup(){document.querySelectorAll("#produits .f-group").forEach(function(g){g.classList.remove("f9-closed");});
+function cleanup(){
  document.querySelectorAll("#wsFilterBar,.v104-bottom-nav,.cat-quick,#produits .chips,#audienceChips,#chipsList,#produits .f-note,#produits .tiles,#produits .trust,#produits .price-pills,.f9-hero-cta,.f9-trust").forEach(function(n){n.style.setProperty("display","none","important");});
  document.querySelectorAll("#catGrid .model-sep").forEach(function(n){n.style.setProperty("display","none","important");});
  var crumbs=document.querySelectorAll("#produits .crumb");crumbs.forEach(function(n,i){if(i>0)n.remove();});
@@ -97,7 +97,7 @@ function cleanup(){document.querySelectorAll("#produits .f-group").forEach(funct
  var icons=document.querySelector("header.nav .nav-icons");
  if(icons&&!icons.querySelector(".f9-heart")){
   var a=document.createElement("a");a.className="icon-btn f9-heart";a.href="#produits";
-  a.setAttribute("aria-label","Favoris");
+  a.setAttribute("aria-label","Favoris");a.setAttribute("aria-pressed","false");a.addEventListener("click",function(e){e.preventDefault();favOnly=!favOnly;a.setAttribute("aria-pressed",favOnly?"true":"false");a.classList.toggle("sel",favOnly);shown=PAGE;applyPage();var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});});
   a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.6-3.5 6.9-8.5 10.9Z"/></svg>';
   var cart=document.getElementById("cartFab");
   if(cart)icons.insertBefore(a,cart);else icons.appendChild(a);}
@@ -131,7 +131,7 @@ function exactBrief(){
    if(g.classList.contains("f9-color")){t.innerHTML="COULEUR <i>⌄</i>";g.style.order=3;}
    else if(rename[key]){t.innerHTML=rename[key][0]+" <i>⌄</i>";g.style.order=rename[key][1];
     if(rename[key][0]!=="GENRE")g.classList.add("f9-closed");}
-   t.addEventListener("click",function(){g.classList.toggle("f9-closed");});});
+   if(!t.dataset.f9)t.addEventListener("click",function(){g.classList.toggle("f9-closed");});});
   [["COLLECTION",5],["TYPE DE FERMETURE",7],["HAUTEUR",8],["LARGEUR",9],["TECHNOLOGIE",10],["CARACTÉRISTIQUES",11]]
   .forEach(function(m){var d=document.createElement("div");
    d.className="f-group f9-deco f9-closed";d.style.order=m[1];
@@ -179,9 +179,46 @@ document.addEventListener("click",function(e){
  if(!card||e.target.closest(".fav-btn,.color-dot,[data-open]"))return;
  var open=card.querySelector("[data-open]");if(open)open.click();});
 
-function run(){rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();watchGrid();applyPage();}
+
+function productPage(){var m=document.getElementById("productModal");if(!m)return;
+ var grid=m.querySelector(".modal-grid"),body=m.querySelector(".modal-body");if(!grid||!body)return;
+ if(!grid.querySelector(".f8-crumb")){var c=document.createElement("div");c.className="f8-crumb";
+  c.textContent="Chaussures et sabots  ›  Sabots  ›  WANTED STYLE";grid.prepend(c);}
+ if(!body.querySelector(".f8-brand")){var b=document.createElement("div");b.className="f8-brand";
+  b.innerHTML='<span>● WANTED STYLE</span><span class="code"></span>';
+  var over=document.getElementById("modalCat");if(over)over.after(b);else body.prepend(b);}
+ /* real reviews only: show stars only if summary visible with count */
+ var sum=document.getElementById("reviewsSummary"),title=document.getElementById("modalTitle");
+ var stars=body.querySelector(".f8-stars");
+ if(sum&&sum.style.display!=="none"&&/avis/.test(sum.textContent)){
+  if(!stars&&title){stars=document.createElement("div");stars.className="f8-stars";title.after(stars);}
+  if(stars)stars.innerHTML="★★★★★<span>"+sum.textContent.replace(/\s+/g," ").trim()+"</span>";
+ }else if(stars)stars.remove();
+ /* labels */
+ var cl=document.querySelector("#modalColorWrap .size-label");
+ if(cl&&cl.dataset.f8!=="1"){cl.dataset.f8="1";cl.textContent="Couleur";}
+ var sl=document.querySelector("#modalSizeWrap .size-label");
+ if(sl&&sl.dataset.f8!=="1"){sl.dataset.f8="1";sl.textContent="Pointure • EU";}
+ /* +more thumb */
+ var thumbs=document.getElementById("galThumbs");
+ if(thumbs&&thumbs.children.length>4&&!thumbs.querySelector(".f8-more")){
+  var more=document.createElement("button");more.type="button";more.className="gal-thumb f8-more";
+  more.textContent="+"+(thumbs.children.length-4)+" more";
+  more.onclick=function(){var img=document.getElementById("modalImg");if(img)img.click();};
+  thumbs.appendChild(more);}
+ /* actions row: Add to cart + heart, order options preserved below */
+ var add=document.getElementById("modalAdd"),fav=document.getElementById("modalFav");
+ if(add&&fav&&!body.querySelector(".f8-actions")){
+  var row=document.createElement("div");row.className="f8-actions";
+  var opts=body.querySelector(".order-options");
+  if(opts)opts.before(row);else body.appendChild(row);
+  add.textContent="🛍  Ajouter au panier";row.appendChild(add);row.appendChild(fav);
+  var d=document.createElement("p");d.className="f8-delivery";
+  d.textContent="🚚 Livraison offerte à Laâyoune • Paiement à la livraison";row.after(d);}
+}
+function run(){productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();watchGrid();applyPage();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
-var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();},400);})
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();},400);})
  .observe(document.body,{childList:true,subtree:true});
 function watchGrid(){var grid=document.getElementById("catGrid");
  if(!grid||gridObs)return;
@@ -191,11 +228,11 @@ function watchGrid(){var grid=document.getElementById("catGrid");
 document.addEventListener("click",function(e){
  if(e.target.closest(".f9-pager,.f9-color,#loadMoreBtn"))return;
  if(e.target.closest("#produits .toolbar,#produits .chips,#produits aside,#resetFilters")){
-  page=1;setTimeout(applyPage,400);}});
+  page=1;shown=PAGE;setTimeout(applyPage,400);}});
 document.addEventListener("input",function(e){
- if(e.target.id==="catSearch"){page=1;setTimeout(applyPage,450);}});
+ if(e.target.id==="catSearch"){page=1;shown=PAGE;setTimeout(applyPage,450);}});
 document.addEventListener("change",function(e){
  if(/^(sortSel|mPriceSel|mSizeSel|wsFCouleur|wsFPointure|wsFRemise)$/.test(e.target.id||"")){
-  page=1;setTimeout(applyPage,400);}});
+  page=1;shown=PAGE;setTimeout(applyPage,400);}});
 watchGrid();setTimeout(watchGrid,800);
 })();
