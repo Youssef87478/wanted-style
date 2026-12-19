@@ -3139,3 +3139,6 @@ setInterval(tick,700);tick();})();
   }
   setInterval(run, 1000); run();
 })();
+
+/* v45 follow-up — DH spacing, empty total, footer duplicate */
+(function(){function run(){try{document.querySelectorAll('small,span,strong,b').forEach(function(e){if(e.children.length===0&&e.textContent.trim()==='DH')e.classList.add('ws45-dh');if(e.children.length===0&&e.textContent.trim()==='--')e.textContent='—';});document.querySelectorAll('footer *').forEach(function(e){if(e.children.length===0&&/Premium/.test(e.textContent)&&/179/.test(e.textContent))e.style.setProperty('display','none','important');});}catch(err){}}setInterval(run,1000);run();})();
