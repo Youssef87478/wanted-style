@@ -25,7 +25,7 @@ var SYN={marron:["marron","brun","cafe"],beige:["beige","creme","camel"],bleu:["
 function cardColors(c){var a=[c.getAttribute("data-name")||""];
  c.querySelectorAll("[data-color],.color-dot").forEach(function(d){a.push(d.getAttribute("data-color")||"",d.getAttribute("title")||"",d.getAttribute("aria-label")||"");});
  return norm(a.join(" "));}
-function matchColor(c){if(favOnly&&!c.querySelector(".fav-btn.sel"))return false; if(color==="all")return true;
+function matchColor(c){if(favOnly&&!c.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]'))return false; if(color==="all")return true;
  var hay=cardColors(c),terms=SYN[color]||[color];
  return terms.some(function(t){return hay.indexOf(t)>-1;});}
 var expanding=false,expandExhausted=false,expandLastCount=-1,desiredSort="";
@@ -84,8 +84,9 @@ function applyPage(){var grid=document.getElementById("catGrid");if(!grid)return
  }
  if(filtering&&btn&&!btn.hidden&&!expandExhausted){scheduleApply(450);return;}
  sortCards(); /* rerender may have replaced cards since first pass */
- cs=cards().filter(function(c){return c.style.display!=="none";});
+ cs=favOnly?cards():cards().filter(function(c){return c.style.display!=="none";});
  vis=cs.filter(matchColor);
+ if(favOnly)vis.forEach(function(c){if(c.style.display==="none")c.style.removeProperty("display");});
  if(mode&&mode!=="featured")vis=vis.slice().sort(sortCompare(mode));
  total=filtering?vis.length:Math.max(vis.length,nativeTotal());
  var pages=Math.max(1,Math.ceil(total/PAGE));if(page>pages)page=pages;
@@ -169,7 +170,7 @@ function setFav(on){on=!!on;
   if(fb){fb.classList.remove("on");
    var hb=document.querySelector('.f9-app-bottomnav button[data-act="home"]');
    if(hb)hb.classList.add("on");}}
- if(changed){page=1;shown=PAGE;resetExpand();applyPage();}}
+ page=1;shown=PAGE;resetExpand();applyPage();} /* v13: re-apply even if unchanged, kills desync */
 window.__f9SetFav=setFav;
 window.__f9FavOn=function(){return favOnly;};
 function cleanup(){
@@ -926,7 +927,7 @@ function simplify(){
 }
 function placeColor(){
  var wrap=document.querySelector(".f9-color");if(!wrap)return;
- var mobile=window.innerWidth<=1024;
+ var mobile=true; /* v13: colour select lives in toolbar, sidebar pills removed */
  var mf=document.querySelector("#produits .toolbar .m-filters");
  var aside=document.querySelector("#produits .shop>aside.filters");
  if(mobile&&mf&&wrap.parentElement!==mf){
