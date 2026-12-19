@@ -2219,3 +2219,180 @@ if(g25)new MutationObserver(function(){
  clearTimeout(g25.__f25t);g25.__f25t=setTimeout(run25,120);})
  .observe(g25,{childList:true});
 })();
+
+/* ===== v28: premium cards — category label from real product name =====
+   Design only. Guarded/idempotent, no observer loop: a light tick +
+   childList observer on the grid (same pattern as v25). Category is
+   derived from the product's own name, never invented data. */
+(function(){
+"use strict";
+function catOf(name){
+ name=(name||"").toLowerCase();
+ if(name.indexOf("portefeuille")>-1||name.indexOf("wallet")>-1)
+  return "Portefeuilles";
+ if(name.indexOf("kids")>-1||name.indexOf("enfant")>-1)
+  return "Enfants";
+ if(name.indexOf("pack")>-1||name.indexOf("bundle")>-1)
+  return "Packs";
+ return "Sabots Style Crocs";}
+function run28(){
+ document.querySelectorAll("#catGrid article.card").forEach(function(c){
+  var body=c.querySelector(".card-body");if(!body)return;
+  if(!body.querySelector(".f28-cat")){
+   var d=document.createElement("div");d.className="f28-cat";
+   d.textContent=catOf(c.getAttribute("data-name")||
+    (body.querySelector("h3")||{}).textContent);
+   body.insertBefore(d,body.firstChild);}
+  var img=c.querySelector(".ph img");
+  if(img){
+   if(!img.getAttribute("alt"))
+    img.setAttribute("alt",c.getAttribute("data-name")||"Produit");
+   if(!img.getAttribute("decoding"))img.setAttribute("decoding","async");}
+ });}
+run28();setInterval(run28,900);
+var g28=document.getElementById("catGrid");
+if(g28)new MutationObserver(function(){
+ clearTimeout(g28.__f28t);g28.__f28t=setTimeout(run28,140);})
+ .observe(g28,{childList:true});
+})();
+
+/* WANTED STYLE v29 homepage — mockup layout, real products/actions only.
+   Append to fix9.js after approval. No prices/products invented:
+   images/names/prices are read from the existing catalogue cards. */
+(function(){
+"use strict";
+if(window.__f29Home)return;window.__f29Home=1;
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function cards(){return $$("#catGrid article.card")}
+function nameOf(c){return (c.getAttribute("data-name")||(($("h3",c)||{}).textContent)||"Produit").trim()}
+function imgOf(c){var i=$(".ph img",c)||$("img",c);return i?(i.currentSrc||i.src||""):""}
+function priceOf(c){var p=$(".card-price .p",c)||$(".card-price",c);return p?p.textContent.replace(/\s+/g," ").trim():""}
+function pick(words,fallback){
+ var cs=cards();
+ for(var w=0;w<words.length;w++)for(var i=0;i<cs.length;i++)
+  if(nameOf(cs[i]).toLowerCase().indexOf(words[w])>-1&&imgOf(cs[i]))return cs[i];
+ return cs[fallback||0]||cs[0];}
+function goCat(key){
+ var b=$('#v70Cats button[data-v70cat="'+key+'"]');
+ if(b)b.click();
+ var sec=document.getElementById("produits");
+ if(sec)setTimeout(function(){sec.scrollIntoView({behavior:"smooth",block:"start"})},70);}
+function openCard(c){
+ if(!c)return;
+ var t=$(".ph-open",c)||$("[data-open]",c)||$(".ph img",c);
+ if(t)t.click();}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;
+ if(html!=null)e.innerHTML=html;return e}
+function build(){
+ if(document.querySelector(".f29-home"))return true;
+ var sec=document.getElementById("produits");
+ var cs=cards();
+ if(!sec||cs.length<4||!imgOf(cs[0]))return false;
+ document.body.classList.add("f29-on");
+ var air=pick(["air orange"],0),mind=pick(["mind sport"],1),
+     platform=pick(["platform charms"],2),wallet=pick(["portefeuille"],3),
+     kids=pick(["kids","enfant"],4),pack=pick(["pack","bundle"],5);
+ /* top bar + centre nav */
+ var header=$("header.nav");
+ if(header&&!$(".f29-topbar")){
+  var bar=el("div","f29-topbar",
+   "<span>Livraison gratuite à Laâyoune</span><span>•</span>"+
+   "<span>Paiement à la livraison</span>"+
+   '<a href="https://wa.me/212708787459" target="_blank" rel="noopener">WhatsApp : 0708787459 →</a>');
+  header.parentNode.insertBefore(bar,header);
+  var nav=el("nav","f29-nav");nav.setAttribute("aria-label","Catégories");
+  [["Nouveautés","nouvelle-collection"],["Femme","femme"],["Homme","homme"],
+   ["Enfants","enfants"],["Portefeuilles","portefeuilles"],["Promo","tout"]]
+   .forEach(function(n){var b=el("button","",n[0]);b.type="button";
+    b.addEventListener("click",function(){goCat(n[1])});nav.appendChild(b);});
+  var icons=$(".nav-icons",header);
+  if(icons)icons.parentNode.insertBefore(nav,icons);}
+ /* hero + category circles, before catalogue */
+ var home=el("div","f29-home");
+ home.innerHTML=
+  '<section class="f29-hero"><div class="f29-hero-copy">'+
+  '<div class="f29-eyebrow">Nouveauté</div>'+
+  "<h1>Le confort,<br>à votre style.</h1>"+
+  "<p>Des sabots légers, confortables et faciles à porter tous les jours, "+
+  "avec livraison partout au Maroc et paiement à la livraison.</p>"+
+  '<div class="f29-actions"><button type="button" class="f29-btn" data-f29="hero">Commander →</button>'+
+  '<button type="button" class="f29-link" data-f29="trend">Voir les tendances</button></div>'+
+  '<div class="f29-dots"><b>●</b> ○ ○&nbsp;&nbsp;01 / 03</div></div>'+
+  '<div class="f29-hero-img"><img alt="">'+
+  '<button type="button" class="f29-price-chip" data-f29="hero"><small></small>'+
+  "<span><i></i>à partir de <b></b></span></button></div></section>"+
+  '<section class="f29-cats" aria-label="Catégories"></section>';
+ var heroImg=$(".f29-hero-img img",home);
+ heroImg.src=imgOf(air);heroImg.alt=nameOf(air);
+ $(".f29-price-chip small",home).textContent=nameOf(air);
+ $(".f29-price-chip b",home).textContent=priceOf(air);
+ var catsBox=$(".f29-cats",home);
+ [["Femme","femme",platform],["Homme","homme",mind],["Enfants","enfants",kids],
+  ["Portefeuilles","portefeuilles",wallet],["Packs","bundles",pack]]
+ .forEach(function(c){
+  var b=el("button","f29-cat");b.type="button";
+  b.innerHTML="<span><img alt=''></span>"+c[0]+" →";
+  var im=$("img",b);im.src=imgOf(c[2]);im.alt=c[0];
+  b.addEventListener("click",function(){goCat(c[1])});
+  catsBox.appendChild(b);});
+ sec.parentNode.insertBefore(home,sec);
+ $$('[data-f29="hero"]',home).forEach(function(b){
+  b.addEventListener("click",function(){openCard(air)})});
+ $('[data-f29="trend"]',home).addEventListener("click",function(){goCat("tout")});
+ /* Trending Now heading over the real catalogue grid */
+ var wrap=$(".wrap",sec)||sec;
+ if(!$(".f29-trend-head",sec)){
+  var head=el("div","f29-trend-head","<h2>Tendances du moment</h2>");
+  var all=el("button","","Tout voir →");all.type="button";
+  all.addEventListener("click",function(){goCat("tout")});
+  head.appendChild(all);wrap.insertBefore(head,wrap.firstChild);}
+ /* promos + trust + moods + club after catalogue */
+ var after=el("div","f29-after");
+ after.innerHTML=
+  '<section class="f29-promos">'+
+  '<button type="button" class="f29-promo" data-f29="mind"><img alt="">'+
+  '<span class="f29-promo-copy"><small>Nouvelle saison</small>'+
+  "<h3>Bold by<br>Design.</h3>"+
+  '<span class="f29-pill">Découvrir Mind Sport →</span></span></button>'+
+  '<button type="button" class="f29-promo light" data-f29="platform"><img alt="">'+
+  '<span class="f29-promo-copy"><small>Make it yours</small>'+
+  "<h3>Platform<br>Charms</h3><p>Le style qui se remarque, "+
+  "pointures 40 à 44.</p>"+
+  '<span class="f29-pill">Commander →</span></span></button></section>'+
+  '<section class="f29-trust">'+
+  "<div><b>Confort léger</b><span>Facile à porter toute la journée.</span></div>"+
+  "<div><b>Livraison au Maroc</b><span>Gratuite à Laâyoune, frais selon la ville ailleurs.</span></div>"+
+  "<div><b>Paiement à la livraison</b><span>Payez seulement quand vous recevez votre commande.</span></div></section>"+
+  '<section class="f29-sec"><div class="f29-sec-head"><h2>Shop by Mood</h2>'+
+  '<button type="button" class="f29-link" data-f29="all">Toutes les collections →</button></div>'+
+  '<div class="f29-moods"></div></section>'+
+  '<section class="f29-club"><div><small>WANTED STYLE CLUB</small>'+
+  "<h2>Les nouveautés, en premier.</h2>"+
+  "<p>Suivez les nouveaux modèles et les promos sur WhatsApp et Instagram.</p>"+
+  '<a class="f29-btn" style="display:inline-block;text-decoration:none" '+
+  'href="https://wa.me/212708787459" target="_blank" rel="noopener">Nous rejoindre →</a></div>'+
+  '<img alt=""></section>';
+ var promoImgs=$$(".f29-promo img",after);
+ promoImgs[0].src=imgOf(mind);promoImgs[0].alt=nameOf(mind);
+ promoImgs[1].src=imgOf(platform);promoImgs[1].alt=nameOf(platform);
+ var moods=$(".f29-moods",after);
+ [["City Ready","homme",air],["Cozy at Home","femme",platform],
+  ["Kids Style","enfants",kids]].forEach(function(m){
+  var b=el("button","f29-mood");b.type="button";
+  b.innerHTML="<img alt=''><span class='f29-mood-copy'><b>"+m[0]+
+   "</b><span>Découvrir →</span></span>";
+  var im=$("img",b);im.src=imgOf(m[2]);im.alt=m[0];
+  b.addEventListener("click",function(){goCat(m[1])});
+  moods.appendChild(b);});
+ var clubImg=$(".f29-club img",after);
+ clubImg.src=imgOf(wallet);clubImg.alt=nameOf(wallet);
+ $('[data-f29="mind"]',after).addEventListener("click",function(){openCard(mind)});
+ $('[data-f29="platform"]',after).addEventListener("click",function(){openCard(platform)});
+ $('[data-f29="all"]',after).addEventListener("click",function(){goCat("tout")});
+ sec.parentNode.insertBefore(after,sec.nextSibling);
+ return true;}
+if(!build()){
+ var tries=0,t=setInterval(function(){
+  if(build()||++tries>40)clearInterval(t);},300);}
+})();
