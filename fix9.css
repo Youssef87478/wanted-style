@@ -2607,3 +2607,10 @@ html.ws45-admin body>main,html.ws45-admin body>footer{display:none!important}
  html body .f29-promo-copy{padding:20px!important}
  html body .f29-price-chip{transform:none!important}
 }
+
+/* v45 follow-up — price currency spacing (DH is a separate node) */
+html body #catGrid .p small,html body #catGrid .price small,html body #catGrid [class*=price] small{margin-left:.22em!important}
+html body .ws45-dh{margin-left:.22em!important}
+
+
+
