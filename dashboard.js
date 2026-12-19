@@ -586,3 +586,170 @@
   tick();
   setInterval(tick, 700);
 })();
+
+/* ============================================================
+   v27 — Premium Admin Dashboard overlay (admin uniquement)
+   Icônes sidebar, recherche globale réelle, notifications
+   (compteurs réels), raccourcis Messages/Notifications.
+   Ne remplace aucun module : clique les vrais onglets data-dtab,
+   lit les vrais badges. Écritures gardées, aucun observer.
+   ============================================================ */
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function svg(p) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+  }
+  var ICONS = {
+    overview: svg('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+    orders: svg('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'),
+    products: svg('<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>'),
+    edit: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+    sizes: svg('<path d="M3 7h18M3 12h18M3 17h18"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/>'),
+    clients: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.4M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6"/>'),
+    promo: svg('<path d="M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1.4"/>'),
+    livraison: svg('<path d="M2 6h12v10H2z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/>'),
+    content: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.4"/>'),
+    site: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.7 3.9 9S14.6 18.4 12 21c-2.6-2.6-3.9-5.7-3.9-9S9.4 5.6 12 3Z"/>'),
+    ai: svg('<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/>'),
+    publish: svg('<path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>'),
+    login: svg('<path d="M12 3l7 3v5c0 4.8-3 8.4-7 10-4-1.6-7-5.2-7-10V6Z"/><path d="m9 12 2 2 4-4"/>'),
+    visits111: svg('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'),
+    services111: svg('<path d="M14.5 6.5a4 4 0 0 1 5.6-3.6l-3 3 1.4 2.8 3.4-.6a4 4 0 0 1-5.4 3.4L8 20.2a2 2 0 0 1-2.8-2.8l8.3-8.4a4 4 0 0 1 1-2.5Z"/>'),
+    messages: svg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5.2A8 8 0 1 1 21 12Z"/>'),
+    bell: svg('<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>'),
+    lock: svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>'),
+    search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>'),
+    money: svg('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>'),
+    eye: svg('<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/>'),
+    box: svg('<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/>')
+  };
+  function go(key) {
+    var b = $('#dashboard [data-dtab="' + key + '"]');
+    if (b) b.click();
+  }
+  function badgeCount(id) {
+    var el = document.getElementById(id);
+    if (!el || el.style.display === 'none') return 0;
+    var n = parseInt((el.textContent || '').replace(/\D/g, ''), 10);
+    return isNaN(n) ? 0 : n;
+  }
+  function icons(dash) {
+    $$('.dash-tab[data-dtab]', dash).forEach(function (b) {
+      if (b.querySelector('.ws27-ic')) return;
+      var key = b.getAttribute('data-dtab');
+      var ic = document.createElement('span');
+      ic.className = 'ws27-ic';
+      ic.innerHTML = ICONS[key] || ICONS.overview;
+      b.insertBefore(ic, b.firstChild);
+    });
+    $$('.dash-tab-lock', dash).forEach(function (b) {
+      if (b.querySelector('.ws27-ic')) return;
+      var ic = document.createElement('span');
+      ic.className = 'ws27-ic';
+      ic.innerHTML = ICONS.lock;
+      b.insertBefore(ic, b.firstChild);
+    });
+  }
+  function shortcuts(dash) {
+    var box = $('.dash-tabs-in', dash);
+    if (!box || $('#ws27Msg', box)) return;
+    var lock = $('.dash-tab-lock', box);
+    function mk(id, label, icon, fn) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = id;
+      b.className = 'dash-tab ws27-shortcut';
+      b.innerHTML = '<span class="ws27-ic">' + icon + '</span>' + label;
+      b.addEventListener('click', fn);
+      if (lock && lock.parentNode === box) box.insertBefore(b, lock);
+      else box.appendChild(b);
+    }
+    mk('ws27Msg', 'Messages WhatsApp', ICONS.messages, function () {
+      window.open('https://wa.me/212708787459', '_blank', 'noopener');
+    });
+    mk('ws27Notif', 'Notifications', ICONS.bell, function () { go('orders'); });
+  }
+  function topbar(dash) {
+    var headIn = $('.dash-head-in', dash);
+    if (!headIn || $('#ws27Search', headIn)) return;
+    var close = $('#dashClose', headIn);
+    var date = document.createElement('span');
+    date.className = 'ws27-date';
+    try {
+      date.textContent = new Date().toLocaleDateString('fr-FR',
+        { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) { date.textContent = ''; }
+    var form = document.createElement('form');
+    form.className = 'ws27-search';
+    form.id = 'ws27Search';
+    form.setAttribute('role', 'search');
+    form.innerHTML = ICONS.search +
+      '<input type="search" id="ws27SearchIn" placeholder="Rechercher produit, commande, téléphone…" aria-label="Recherche globale">' +
+      '<button type="submit">Chercher</button>';
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var q = ($('#ws27SearchIn', form).value || '').trim();
+      if (!q) return;
+      var digits = q.replace(/\D/g, '');
+      var isOrder = digits.length >= 6 || /^(ws|cmd|#)/i.test(q);
+      if (isOrder) {
+        go('orders');
+        setTimeout(function () {
+          var s = document.getElementById('ordersSearch');
+          if (s) { s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); }
+        }, 120);
+      } else {
+        go('products');
+        setTimeout(function () {
+          var s = document.getElementById('dashSearch');
+          if (s) { s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); }
+        }, 120);
+      }
+    });
+    var bell = document.createElement('button');
+    bell.type = 'button';
+    bell.className = 'ws27-bell';
+    bell.id = 'ws27Bell';
+    bell.setAttribute('aria-label', 'Notifications : nouvelles commandes et stock faible');
+    bell.innerHTML = ICONS.bell + '<span class="ws27-bn" id="ws27BellN">0</span>';
+    bell.addEventListener('click', function () { go('orders'); });
+    [date, form, bell].forEach(function (el) {
+      if (close && close.parentNode === headIn) headIn.insertBefore(el, close);
+      else headIn.appendChild(el);
+    });
+  }
+  function kpiIcons(dash) {
+    var seq = [ICONS.money, ICONS.orders, ICONS.eye, ICONS.clients, ICONS.box, ICONS.promo];
+    $$('#salesStats .dash-stat, #visitorStats .dash-stat, #ordersStats .dash-stat', dash)
+      .forEach(function (card, i) {
+        if (card.querySelector('.ws27-kic')) return;
+        var ic = document.createElement('span');
+        ic.className = 'ws27-kic';
+        ic.innerHTML = seq[i % seq.length];
+        card.insertBefore(ic, card.firstChild);
+      });
+  }
+  function bellCount() {
+    var bell = document.getElementById('ws27Bell');
+    var n = document.getElementById('ws27BellN');
+    if (!bell || !n) return;
+    var total = badgeCount('newOrdersBadge') + badgeCount('lowStockBadge') +
+      badgeCount('registeredBadge');
+    var label = total > 99 ? '99+' : String(total);
+    if (n.textContent !== label) n.textContent = label;
+    bell.classList.toggle('has', total > 0);
+  }
+  function tick() {
+    var dash = document.getElementById('dashboard');
+    if (!dash) return;
+    if (!dash.classList.contains('ws27')) dash.classList.add('ws27');
+    icons(dash);
+    shortcuts(dash);
+    topbar(dash);
+    kpiIcons(dash);
+    bellCount();
+  }
+  tick();
+  setInterval(tick, 1200);
+})();
