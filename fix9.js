@@ -267,7 +267,7 @@ function exactBrief(){
 var lastOpen={id:"",at:0};
 document.addEventListener("click",function(e){
  var card=e.target.closest&&e.target.closest("#catGrid article.card");
- if(!card||e.target.closest(".fav-btn,.color-dot,.f9-app-bag,[data-open],[data-buy],[data-add],[data-share]"))return;
+ if(!card||e.target.closest(".fav-btn,.color-dot,.f9-app-bag,.f19-add,.f19-sizes,[data-open],[data-buy],[data-add],[data-share]"))return;
  var open=card.querySelector("[data-open]");if(!open)return;
  var id=open.getAttribute("data-open"),now=Date.now();
  if(lastOpen.id===id&&now-lastOpen.at<800)return; /* sheet opens once, not twice */
@@ -1336,4 +1336,86 @@ var ci=document.getElementById("cartItems");
 if(ci)new MutationObserver(function(){clearTimeout(ci.__f18t);
  ci.__f18t=setTimeout(cartLabel,60);})
  .observe(ci,{childList:true,subtree:true,characterData:true});
+})();
+
+/* ===== v19: COMMANDER = same sheet as image + Ajouter au panier on card =====
+   Client asked: clicking COMMANDER or the photo must open the SAME product
+   sheet to choose; and a button on the card itself to add to the panier
+   from outside, without having to enter the sheet first.
+   - COMMANDER (card + hero) is intercepted in capture phase and routed to
+     the card's [data-open] (product sheet). Native index v19 does the same;
+     this also covers a cached old index. Order form is reached from inside
+     the sheet (Commander sur le site / WhatsApp), unchanged.
+   - "Ajouter au panier" button added under COMMANDER on every card.
+     No pointure needed (portefeuilles): adds directly.
+     Pointure needed: opens a small inline pointure picker on the card;
+     tapping a pointure adds that exact size via native addToCart
+     (window.__wsAddToCart, exposed in index v19) — stock checks, toast,
+     cart counter and totals all stay native. Client stays on the catalogue.
+   - Round bag icon hidden (CSS): it duplicated this button. */
+(function(){
+"use strict";
+document.addEventListener("click",function(e){
+ var buy=e.target.closest&&e.target.closest("#catGrid [data-buy]");
+ if(!buy||buy.disabled)return;
+ var card=buy.closest("article.card");
+ var open=card&&card.querySelector("[data-open]");
+ if(!open)return;
+ e.preventDefault();e.stopPropagation();
+ open.click(); /* same sheet as clicking the photo */
+},true);
+function sizesOf(card){
+ var out=[];
+ card.querySelectorAll(".v58-sizes .v111-size").forEach(function(s){
+  var v=s.textContent.trim();if(v&&out.indexOf(v)===-1)out.push(v);});
+ return out;}
+function colorOf(card){
+ var d=card.querySelector(".color-dot.sel");
+ return d?d.getAttribute("data-color")||"":"";}
+function doAdd(card,size,btn){
+ var open=card.querySelector("[data-open]");
+ var id=open?open.getAttribute("data-open"):card.getAttribute("data-pid");
+ var prod=window.__wsById?window.__wsById(id):null;
+ if(!prod||!window.__wsAddToCart){ /* old cached index: fall back to sheet */
+  if(open)open.click();return false;}
+ var ok=window.__wsAddToCart(prod,size,1,colorOf(card),false);
+ if(ok&&btn){var old=btn.textContent;btn.textContent="✓ Ajouté au panier";
+  btn.classList.add("f19-added");
+  setTimeout(function(){btn.textContent=old;btn.classList.remove("f19-added");},1600);}
+ return ok;}
+function adorn19(){
+ document.querySelectorAll("#catGrid article.card").forEach(function(card){
+  var actions=card.querySelector(".card-actions");
+  if(!actions||actions.querySelector(".f19-add"))return;
+  var buy=actions.querySelector("[data-buy]");
+  var b=document.createElement("button");
+  b.type="button";b.className="btn f19-add";
+  b.textContent="🛍 Ajouter au panier";
+  if(buy&&buy.disabled){b.disabled=true;b.textContent="Rupture";}
+  b.setAttribute("aria-label","Ajouter au panier");
+  if(buy)buy.after(b);else actions.appendChild(b);
+  b.onclick=function(e){
+   e.preventDefault();e.stopPropagation();
+   if(b.disabled)return;
+   var sizes=sizesOf(card);
+   if(!sizes.length){doAdd(card,"",b);return;}
+   var pick=card.querySelector(".f19-sizes");
+   if(pick){pick.remove();return;} /* tap again = close picker */
+   pick=document.createElement("div");pick.className="f19-sizes";
+   pick.innerHTML='<span class="f19-sizes-label">Choisissez votre pointure :</span>';
+   sizes.forEach(function(sz){
+    var chip=document.createElement("button");
+    chip.type="button";chip.className="f19-size";chip.textContent=sz;
+    chip.setAttribute("aria-label","Pointure "+sz);
+    chip.onclick=function(ev){
+     ev.preventDefault();ev.stopPropagation();
+     pick.querySelectorAll(".f19-size").forEach(function(x){x.classList.remove("sel");});
+     chip.classList.add("sel");
+     if(doAdd(card,sz,b))setTimeout(function(){if(pick.parentNode)pick.remove();},350);};
+    pick.appendChild(chip);});
+   actions.after(pick);};});}
+adorn19();setInterval(adorn19,700);
+var g19=document.getElementById("catGrid");
+if(g19)new MutationObserver(function(){clearTimeout(g19.__f19t);
+ g19.__f19t=setTimeout(adorn19,120);}).observe(g19,{childList:true});
 })();

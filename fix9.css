@@ -819,3 +819,16 @@ html body #cartDrawer .drawer-foot{flex:1 1 auto!important;overflow-y:auto!impor
 html body #cartDrawer .cart-item img{flex:0 0 96px!important}
 html body #cartDrawer .f18-line-total{font-weight:800;color:#111;font-size:14px;margin-top:4px}
 @media(max-height:700px){html body #cartDrawer .drawer-items{max-height:36dvh!important}}
+
+/* ===== v19: COMMANDER + Ajouter au panier stacked on card, inline pointures ===== */
+html body #catGrid article.card .f9-app-bag{display:none!important} /* duplicate of Ajouter au panier */
+html body #produits .card-actions{flex-direction:column!important;gap:8px!important}
+html body #produits .card-actions .btn-buy{width:100%!important}
+html body #produits .card-actions .f19-add{width:100%!important;display:block!important;background:#fff!important;color:#111!important;border:1.5px solid #111!important;border-radius:999px!important;padding:12px 10px!important;font-size:12px!important;font-weight:900!important;letter-spacing:.04em!important;cursor:pointer!important;min-height:44px!important;line-height:1.2!important}
+html body #produits .card-actions .f19-add:hover{background:#111!important;color:#fff!important}
+html body #produits .card-actions .f19-add.f19-added{background:#111!important;color:#fff!important}
+html body #produits .card-actions .f19-add:disabled{opacity:.45!important;cursor:not-allowed!important}
+html body #catGrid .f19-sizes{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;margin-top:10px!important}
+html body #catGrid .f19-sizes-label{flex:1 0 100%!important;font-size:12px!important;font-weight:800!important;color:#111!important}
+html body #catGrid .f19-size{min-width:42px!important;min-height:42px!important;padding:8px 10px!important;border:1.5px solid #111!important;border-radius:10px!important;background:#fff!important;color:#111!important;font-weight:800!important;font-size:14px!important;cursor:pointer!important}
+html body #catGrid .f19-size.sel{background:#111!important;color:#fff!important}
