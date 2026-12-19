@@ -2488,3 +2488,42 @@ function ensure(){
 ensure();
 setInterval(ensure,700);
 })();
+
+/* ===== v31: close X guaranteed + Escape =====
+   Native #modalClose already closes (closeAll + scroll restore);
+   v31 only guarantees it exists, says x, and is labelled. If a
+   rerender ever drops it, recreate it wired to the same close path
+   (click overlay close via native handler fallback: remove .open). */
+(function(){
+"use strict";
+function ensureX(){
+ var modal=document.getElementById("productModal");
+ if(!modal)return;
+ var x=document.getElementById("modalClose");
+ if(!x){
+  x=document.createElement("button");
+  x.className="modal-close";x.id="modalClose";x.type="button";
+  x.addEventListener("click",function(){
+   modal.classList.remove("open");
+   var ov=document.getElementById("overlay");
+   if(ov)ov.classList.remove("open","show");
+   document.body.style.overflow="";
+   if(location.hash.indexOf("#produit/")===0){
+    history.replaceState(null,"",location.pathname+location.search);
+   }
+  });
+  modal.insertBefore(x,modal.firstChild);
+ }
+ if(x.textContent.trim()!=="×")x.textContent="×";
+ if(x.getAttribute("aria-label")!=="Fermer")x.setAttribute("aria-label","Fermer");
+ if(x.getAttribute("title")!=="Fermer")x.setAttribute("title","Fermer");
+}
+ensureX();
+setInterval(ensureX,700);
+document.addEventListener("keydown",function(e){
+ if(e.key!=="Escape")return;
+ var modal=document.getElementById("productModal");
+ var x=document.getElementById("modalClose");
+ if(modal&&modal.classList.contains("open")&&x)x.click();
+});
+})();

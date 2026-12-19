@@ -1337,3 +1337,53 @@ html body footer a,html body footer p,html body footer li{color:#ddd!important}
  #productModal .modal-grid{max-width:1180px;margin:0 auto}
  #productModal .f30-top{max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box}
 }
+
+/* ===== v31: close X always visible + cards harmonious =====
+   User screenshot 18:02: sheet open, NO X to exit if he does not want
+   to order. Root causes: v30 hid the native close
+   (#productModal .modal-close{display:none}) relying only on the
+   f30-top back arrow, and html.ws-landing also hides #modalClose.
+   Fix: native #modalClose restored as THE clear X, fixed top-right
+   above everything (f30-top, gallery, buy bar), safe-area aware,
+   48px touch target. f30-top gets right padding so share/heart
+   never sit under the X. Cards: same image ratio, same title/price/
+   dots/sizes heights, actions pinned to the bottom, same buttons. */
+html body #productModal.open #modalClose{
+ display:grid!important;place-content:center!important;
+ position:fixed!important;top:calc(10px + env(safe-area-inset-top,0px))!important;
+ right:12px!important;left:auto!important;z-index:10060!important;
+ width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+ padding:0!important;margin:0!important;background:#141414!important;color:#fff!important;
+ border:2px solid #fff!important;border-radius:50%!important;
+ box-shadow:0 6px 20px rgba(0,0,0,.28)!important;
+ font-size:28px!important;font-weight:400!important;line-height:1!important;
+ cursor:pointer!important;opacity:1!important;visibility:visible!important;
+ pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-tap-highlight-color:transparent}
+html body #productModal.open #modalClose:active{transform:scale(.92)}
+html body #productModal.open #modalClose:focus-visible{outline:3px solid #cdea7a!important;outline-offset:2px!important}
+#productModal .f30-top{padding-right:72px!important}
+@media(max-width:760px){
+ #productModal .f30-top{padding:12px 72px 6px 14px!important}
+ #productModal .f30-top .f30-brand{font-size:12.5px!important;letter-spacing:.1em!important;white-space:nowrap}
+ #productModal .f30-circ{width:42px!important;height:42px!important;flex:0 0 42px}
+ #productModal .f30-top-right{gap:8px!important}
+}
+/* cards: all the same, harmonious */
+html body #produits #catGrid{align-items:stretch!important}
+html body #produits #catGrid article.card{height:100%!important;display:flex!important;flex-direction:column!important}
+html body #produits #catGrid article.card .ph{flex:0 0 auto!important;aspect-ratio:1/1!important;width:100%!important}
+html body #produits #catGrid article.card .card-body{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important}
+html body #produits #catGrid article.card .f28-cat{min-height:14px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #produits #catGrid article.card .card-body h3{height:2.8em!important;min-height:2.8em!important;max-height:2.8em!important}
+html body #produits #catGrid article.card .card-price{min-height:24px!important;align-items:center!important}
+html body #produits #catGrid article.card .color-dots{min-height:18px!important;align-items:center!important}
+html body #produits #catGrid article.card .v58-sizes{min-height:16px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #produits #catGrid article.card .card-actions{margin-top:auto!important;padding-top:14px!important;display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important;box-sizing:border-box!important}
+html body #produits #catGrid article.card .card-actions .btn-buy,
+html body #produits #catGrid article.card .card-actions .f19-add{
+ width:100%!important;max-width:100%!important;min-height:46px!important;height:46px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:0 8px!important;margin:0!important;box-sizing:border-box!important;
+ font-size:12px!important;line-height:1.15!important;text-align:center!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
