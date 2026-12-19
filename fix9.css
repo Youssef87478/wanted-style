@@ -2615,3 +2615,17 @@ html body .ws45-dh{margin-left:.22em!important}
 
 
 html body #produits article.card small{margin-left:.22em!important}
+
+/* v47 — harmonious hero: one rhythm, balanced copy/image, aligned actions */
+html body .f29-hero{max-width:1200px!important;margin:16px auto 8px!important;border:1px solid #E5E5E5!important;border-radius:24px!important;overflow:hidden!important;background:linear-gradient(135deg,#FFFFFF 0%,#F6F6F6 58%,#F1EFE9 100%)!important;display:grid!important;grid-template-columns:1.05fr .95fr!important;align-items:stretch!important;box-shadow:0 18px 45px rgba(17,17,17,.06)!important}
+html body .f29-hero-copy{padding:clamp(36px,5vw,64px)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;box-sizing:border-box!important}
+html body .f29-eyebrow{margin:0 0 18px!important;color:#5B6472!important;font-size:12px!important;font-weight:700!important;letter-spacing:.18em!important;text-transform:uppercase!important}
+html body .f29-hero h1{margin:0 0 18px!important;max-width:12ch!important;color:#111111!important;font-size:clamp(42px,5.2vw,64px)!important;line-height:1.02!important;letter-spacing:-.03em!important;font-weight:800!important}
+html body .f29-hero p{margin:0 0 28px!important;max-width:46ch!important;color:#5B6472!important;font-size:16px!important;line-height:1.65!important}
+html body .f29-hero-copy button{min-height:52px!important;padding:0 24px!important;margin:0 12px 12px 0!important;border-radius:999px!important;font-size:15px!important;font-weight:700!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body .f29-hero-copy button:first-of-type{background:#111111!important;color:#FFFFFF!important;border:1px solid #111111!important}
+html body .f29-hero-copy button:last-of-type{background:transparent!important;color:#111111!important;border:1px solid #D1D5DB!important;text-decoration:none!important}
+html body .f29-hero-img{position:relative!important;min-height:520px!important;background:radial-gradient(circle at 50% 42%,#FFFFFF 0%,#F1EFE9 62%,#E8E4D8 100%)!important;overflow:hidden!important}
+html body .f29-hero-img img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;padding:8% 7% 13%!important;box-sizing:border-box!important;filter:drop-shadow(0 24px 24px rgba(17,17,17,.16))!important}
+html body .f29-price-chip{position:absolute!important;left:24px!important;bottom:24px!important;z-index:3!important;background:#111111!important;color:#FFFFFF!important;border:0!important;border-radius:999px!important;padding:12px 18px!important;font-size:14px!important;font-weight:700!important;line-height:1!important;box-shadow:0 12px 28px rgba(17,17,17,.18)!important;transform:none!important}
+@media(max-width:760px){html body .f29-hero{margin:12px 12px 4px!important;border-radius:20px!important;grid-template-columns:1fr!important}html body .f29-hero-copy{padding:28px 22px 10px!important}html body .f29-eyebrow{margin-bottom:14px!important}html body .f29-hero h1{font-size:40px!important;margin-bottom:14px!important}html body .f29-hero p{font-size:15px!important;margin-bottom:22px!important}html body .f29-hero-copy button{min-height:50px!important;padding:0 20px!important}html body .f29-hero-img{min-height:300px!important}html body .f29-hero-img img{padding:4% 6% 15%!important}html body .f29-price-chip{left:16px!important;bottom:16px!important;padding:11px 16px!important}}
