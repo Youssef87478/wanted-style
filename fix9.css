@@ -433,3 +433,12 @@ body{background:#fff!important}
  #catGrid{grid-template-columns:repeat(4,1fr)!important;gap:16px!important}
  .f9-app-bottomnav{display:none!important}
 }
+
+/* ===== v9.1 card fix: image=product page, COMMANDER=order form, no duplicate ===== */
+html body #produits .card-actions{display:flex!important;gap:8px!important;margin-top:10px!important}
+html body #produits .card-actions .btn-buy{flex:1 1 auto!important;display:block!important;background:#111!important;color:#fff!important;border:1.5px solid #111!important;border-radius:999px!important;padding:12px 10px!important;font-size:12px!important;font-weight:900!important;letter-spacing:.08em!important;cursor:pointer!important;min-height:44px!important}
+html body #produits .card-actions .btn-buy:hover{background:#fff!important;color:#111!important}
+html body #produits .card-actions .btn-share{flex:0 0 auto!important}
+html body .f9-app-bag{display:none!important} /* duplicate of COMMANDER: removed */
+html body #produits .card .ph-open{cursor:pointer!important}
+html body #produits .card .ph-open img{pointer-events:none!important}

@@ -194,7 +194,7 @@ function exactBrief(){
 var lastOpen={id:"",at:0};
 document.addEventListener("click",function(e){
  var card=e.target.closest&&e.target.closest("#catGrid article.card");
- if(!card||e.target.closest(".fav-btn,.color-dot,[data-open],[data-buy],[data-add],[data-share]"))return;
+ if(!card||e.target.closest(".fav-btn,.color-dot,.f9-app-bag,[data-open],[data-buy],[data-add],[data-share]"))return;
  var open=card.querySelector("[data-open]");if(!open)return;
  var id=open.getAttribute("data-open"),now=Date.now();
  if(lastOpen.id===id&&now-lastOpen.at<800)return; /* sheet opens once, not twice */
@@ -293,6 +293,10 @@ function dedupe(){
   box.querySelectorAll("a[href]").forEach(function(a){
    var k=a.getAttribute("href")+"|"+a.textContent.replace(/\s+/g," ").trim().toLowerCase();
    if(a.textContent.trim()&&seen[k])a.remove();else seen[k]=1;});});
+ document.querySelectorAll("#catGrid article.card").forEach(function(card){
+  card.querySelectorAll(".f9-app-bag").forEach(function(n){n.remove();});
+  [".card-actions","[data-open]","[data-buy]"].forEach(function(sel){
+   card.querySelectorAll(sel).forEach(function(n,i){if(i>0)n.remove();});});});
  document.querySelectorAll("#catGrid article.card .card-body").forEach(function(body){
   body.querySelectorAll(".f9-color-count").forEach(function(n,i){if(i>0)n.remove();});});
 }
@@ -345,7 +349,7 @@ function buildApp(){
  heroes.forEach(function(c,i){var d=cardData(c);
   var s=el('<div class="f9-app-slide'+(i===0?" on":"")+'"><div class="f9-app-hero-txt"><h2></h2><p>Livraison offerte à Laâyoune • Paiement à la livraison</p><button type="button">Commander</button></div><img alt=""><span class="f9-app-arrow">→</span></div>');
   s.querySelector("h2").textContent=d.name;s.querySelector("img").src=d.img;
-  s.querySelector("button").onclick=function(){openProduct(d.open);};
+  s.querySelector("button").onclick=function(){var b=document.querySelector('#catGrid [data-buy="'+d.open+'"]');if(b)b.click();else openProduct(d.open);};
   s.querySelector(".f9-app-arrow").onclick=function(){showSlide(slideIdx+1);};
   hero.appendChild(s);});
  var dots=el('<div class="f9-app-dots"></div>');
@@ -414,14 +418,8 @@ function buildApp(){
    else if(a==="orders"){var cf=document.getElementById("cartFab");if(cf)cf.click();}
    else if(a==="account"){var af=document.getElementById("accountFab");if(af)af.click();}};});
   document.body.appendChild(nav);}
- /* bag button on cards: proxy existing add, else open sheet to choose size */
- document.querySelectorAll("#catGrid article.card").forEach(function(card){
-  if(card.querySelector(".f9-app-bag"))return;
-  var bag=el('<button type="button" class="f9-app-bag" aria-label="Ajouter au panier">🛍</button>');
-  bag.onclick=function(e){e.stopPropagation();
-   var add=card.querySelector("[data-add],[data-buy]");
-   if(add)add.click();else{var o=card.querySelector("[data-open]");if(o)o.click();}};
-  card.appendChild(bag);});
+
+ /* bag button removed v9.1: COMMANDER is the single order button */
 }
 var tries=0;var iv=setInterval(function(){buildApp();
  if(document.querySelector(".f9-app")||++tries>20)clearInterval(iv);},600);
