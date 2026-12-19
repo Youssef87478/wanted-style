@@ -88,8 +88,8 @@ function enhance(){
     t.innerHTML="<span>🚚 Livraison offerte à Laâyoune</span><span>💵 Paiement à la livraison</span>";
     price.insertAdjacentElement("afterend",t);
   }
-  modal.querySelectorAll("div,p").forEach(function(el){
-    if(el.children.length===0&&/Échange pointure/.test(el.textContent)&&el.textContent.length<220)el.style.display="none";
+  modal.querySelectorAll("div,p,span,li").forEach(function(el){
+    var x=el.textContent.trim();if(!el.closest(".ws-sheet-trust")&&el.children.length===0&&x.length<220&&(/Échange de pointure/.test(x)||x==="Livraison offerte à Laâyoune"||/^Livraison offerte à Laâyoune • Paiement/.test(x)||x==="Touchez pour agrandir et zoomer."))el.style.display="none";
   });
   var bar=$("wsBuyBar");
   if(!bar){
@@ -110,7 +110,7 @@ function enhance(){
   if(city){city.placeholder="Mdina — ville (ex : Laâyoune)";city.autocomplete="address-level2"}
   /* Stock en info-bulle/aria sur les pointures de la commande (texte inchangé) */
   var stock={};
-  modal.querySelectorAll("#modalSizes .size").forEach(function(b){var m=b.textContent.trim().match(/^(\d+)\s*·\s*(.+)$/);if(m)stock[m[1]]=m[2]});
+  modal.querySelectorAll("#modalSizes .size").forEach(function(b){var m=b.textContent.trim().match(/^(\d+)\s*(.*)$/);if(m&&/stock/.test(m[2]))stock[m[1]]=m[2].replace(/^·\s*/,"")});
   document.querySelectorAll(".ws107-pills button").forEach(function(b){
     var s=b.textContent.trim();
     if(stock[s]){b.title="Pointure "+s+" — "+stock[s];b.setAttribute("aria-label","Pointure "+s+", "+stock[s])}
