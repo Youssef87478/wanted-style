@@ -203,3 +203,20 @@ body #produits .toolbar .search{min-width:0!important}
  body #produits .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 12px!important}
  body #produits .btn-buy{font-size:10px!important;padding:10px 4px!important;letter-spacing:.06em!important}
 }
+
+/* ---- v5 root-cause fix: hidden aside must not pull catalogue into 230px col ----
+   collection.css: body:not(.ws-f-open) #produits .filters{display:none} outranked
+   fix9, so aside vanished and .shop>div auto-placed into column 1 (230px). */
+html body #produits .shop{display:grid!important;grid-template-columns:230px minmax(0,1fr)!important;gap:44px!important;width:100%!important}
+html body #produits .shop>aside.filters{grid-column:1!important;grid-row:1!important;display:block!important;visibility:visible!important;width:230px!important;min-width:0!important}
+html body:not(.ws-f-open) #produits .shop>aside.filters{display:block!important}
+html body #produits .shop>div{grid-column:2!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:100%!important}
+html body:not(.ws-f-open) #produits .toolbar{display:flex!important;visibility:visible!important}
+html body #produits #catGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;min-width:0!important}
+@media(max-width:1024px){html body #produits #catGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){
+ html body #produits .shop{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+ html body #produits .shop>aside.filters,html body:not(.ws-f-open) #produits .shop>aside.filters{grid-column:1!important;grid-row:1!important;display:flex!important;width:100%!important;overflow-x:auto!important}
+ html body #produits .shop>div{grid-column:1!important;grid-row:2!important}
+ html body #produits #catGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
