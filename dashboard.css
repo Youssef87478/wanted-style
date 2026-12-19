@@ -1081,3 +1081,12 @@ dialog:has(.adm-side) [class*=badge]{background:#E10600!important;color:#fff!imp
     scroll-behavior:auto !important;
   }
 }
+
+/* v53 harmonize colors — one palette: paper #F6F6F6, ink #111, grey #5B6472, line #E5E5E5, red #E10600 */
+#dashboard .dash-tabs [role="tab"][aria-selected="true"],#dashboard .adm-side button.active,#dashboard .adm-side button.on,#dashboard [aria-current="page"]{background:#111111!important;color:#ffffff!important;box-shadow:none!important;border-color:#111111!important}
+#dashboard .dash-tabs [role="tab"]{color:#111111!important}
+#dashboard a{color:#111111!important}
+#dashboard [class*="avatar"],#dashboard [class*="badge"]{background:#E10600!important;color:#ffffff!important}
+#dashboard button[class*="primary"],#dashboard .dash-primary{background:#111111!important;color:#ffffff!important;border-color:#111111!important}
+#dashboard h1,#dashboard h2,#dashboard h3{color:#111111!important}
+#dashboard p,#dashboard small{color:#5B6472!important}
