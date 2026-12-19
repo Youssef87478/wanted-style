@@ -91,7 +91,7 @@ function enhance(){
   modal.querySelectorAll("div,p,span,li").forEach(function(el){
     var x=el.textContent.trim();if(!el.closest(".ws-sheet-trust")&&el.children.length===0&&x.length<220&&(/Échange de pointure/.test(x)||x==="Livraison offerte à Laâyoune"||/^Livraison offerte à Laâyoune • Paiement/.test(x)||x==="Touchez pour agrandir et zoomer."))el.style.display="none";
   });
-  var bar=$("wsBuyBar");
+  var notes=modal.querySelector(".modal-notes");if(notes)notes.style.display="none";  var bar=$("wsBuyBar");
   if(!bar){
     bar=document.createElement("div");bar.id="wsBuyBar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Commander ce produit");
     var row=document.createElement("div");row.className="ws-buy-row";bar.appendChild(row);
