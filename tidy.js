@@ -109,7 +109,7 @@ function enhance(){
   if(phone){phone.placeholder="06 XX XX XX XX";phone.setAttribute("inputmode","tel");phone.autocomplete="tel"}
   if(city){city.placeholder="Mdina — ville (ex : Laâyoune)";city.autocomplete="address-level2"}
   /* Stock en info-bulle/aria sur les pointures de la commande (texte inchangé) */
-  modal.querySelectorAll("#modalSizes .size").forEach(function(b){if(performance.now()>2500&&!b.querySelector("small")){var sm=document.createElement("small");sm.textContent=b.disabled?"rupture":"en stock";b.appendChild(sm)}});  var stock={};
+  modal.querySelectorAll("#modalSizes .size").forEach(function(b){var g=b.querySelector("small.ws-generic");if(g&&/en stock\s*·|rupture\s*·/.test(b.textContent))g.remove();if(performance.now()>2500&&!b.querySelector("small")&&!/en stock|rupture/.test(b.textContent)){var sm=document.createElement("small");sm.className="ws-generic";sm.textContent=b.disabled?"rupture":"en stock";b.appendChild(sm)}});  var stock={};
   var stock={};modal.querySelectorAll("#modalSizes .size").forEach(function(b){var m=b.textContent.trim().match(/^(\d+)\s*(.*)$/);if(m&&/stock/.test(m[2]))stock[m[1]]=m[2].replace(/^·\s*/,"")});
   document.querySelectorAll(".ws107-pills button").forEach(function(b){
     var s=b.textContent.trim();
