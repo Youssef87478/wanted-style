@@ -6,7 +6,8 @@ function rename(root){txt(root).forEach(function(t){var v=t.nodeValue;if(!v)retu
  v=v.replace(/Crocs dès 139 DH/g,"Sabots Style Crocs dès 129 DH").replace(/dès 139 DH/g,"dès 129 DH")
  .replace(/139 à 179 DH/g,"129 DH et plus selon le modèle").replace(/129-279 DH/g,"129 DH et plus")
  .replace(/\bCrocs\b(?!\s*®)/g,"Sabots Style Crocs").replace(/Sabots Style Sabots Style Crocs/g,"Sabots Style Crocs")
- .replace(/Pointures 24 à 45/g,"Pointures selon chaque modèle");
+ .replace(/Pointures 24 à 45/g,"Pointures selon chaque modèle")
+ .replace(/(\d)\s*DH\b/g,"$1 DH"); /* v9.5: "179DH" -> "179 DH" everywhere, idempotent */
  if(v!==t.nodeValue)t.nodeValue=v;});
  if(root.querySelectorAll)root.querySelectorAll("[title],[aria-label],[placeholder],[alt]").forEach(function(n){
   ["title","aria-label","placeholder","alt"].forEach(function(a){var v=n.getAttribute(a);if(!v)return;
@@ -315,8 +316,17 @@ function adornCards(){
   if(heart){
    if(heart.parentElement!==ph)ph.appendChild(heart); /* sibling of image button, never nested/hidden inside it */
    if(!heart.classList.contains("f9-card-heart"))heart.classList.add("f9-card-heart");
-   if(heart.style.display==="none")heart.style.removeProperty("display");
    if(heart.hidden)heart.hidden=false;
+   /* v9.5: collection.css hides .fav-btn with 2-ID specificity
+      (#produits #catGrid .card .fav-btn{display:none!important}), which beat
+      the v9.4 overlay selector. Inline !important + higher-specificity CSS
+      (see fix9.css v9.5) win. Writes guarded: no observer loop. */
+   [["display","grid"],["visibility","visible"],["opacity","1"],
+    ["position","absolute"],["top","10px"],["right","10px"],["z-index","20"],
+    ["pointer-events","auto"]].forEach(function(kv){
+     if(heart.style.getPropertyValue(kv[0])!==kv[1]||
+        heart.style.getPropertyPriority(kv[0])!=="important")
+      heart.style.setProperty(kv[0],kv[1],"important");});
    if(!heart.querySelector("svg"))heart.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.6-3.5 6.9-8.5 10.9Z"/></svg>';
    if(!heart.getAttribute("aria-label"))heart.setAttribute("aria-label","Favoris");
   }
@@ -381,6 +391,14 @@ function dedupe(){
   card.querySelectorAll(".f9-app-bag").forEach(function(n,i){if(i>0)n.remove();});
   [".card-actions","[data-open]","[data-buy]"].forEach(function(sel){
    card.querySelectorAll(sel).forEach(function(n,i){if(i>0)n.remove();});});});
+ /* v9.5: Produits Populaires once, no duplicate pop cards */
+ document.querySelectorAll(".f9-app-popular").forEach(function(n,i){if(i>0)n.remove();});
+ document.querySelectorAll(".f9-app-pop-row").forEach(function(row){var seen={};
+  row.querySelectorAll(".f9-app-pop-card").forEach(function(m){
+   var img=m.querySelector("img"),nm=m.querySelector(".n");
+   var k=m.getAttribute("data-open")||
+    ((nm?nm.textContent.trim().toLowerCase():"")+"|"+(img?(img.getAttribute("src")||"").split("?")[0]:""));
+   if(k&&seen[k])m.remove();else if(k)seen[k]=1;});});
  document.querySelectorAll("#catGrid article.card .card-body").forEach(function(body){
   body.querySelectorAll(".f9-color-count").forEach(function(n,i){if(i>0)n.remove();});});
 }
@@ -452,8 +470,10 @@ watchGrid();setTimeout(watchGrid,800);
 (function(){
 "use strict";
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
-function cardData(c){var img=c.querySelector("img"),h=c.querySelector("h3"),p=c.querySelector(".price,.card-price,[class*=price]"),o=c.querySelector("[data-open]");
- return {img:img?img.src:"",name:h?h.textContent.trim():"",price:p?p.textContent.replace(/\s+/g," ").trim():"",open:o?o.getAttribute("data-open"):""};}
+function cardData(c){var img=c.querySelector("img"),h=c.querySelector("h3"),p=c.querySelector(".card-price .p")||c.querySelector(".price,.card-price,[class*=price]"),o=c.querySelector("[data-open]");
+ var price=p?p.textContent.replace(/\s+/g," ").trim().replace(/(\d)\s*DH\b/g,"$1 DH"):"";
+ var m=price.match(/\d[\d ]*DH/);if(m)price=m[0]; /* v9.5: current price only, no old-price/delivery text glued on */
+ return {img:img?img.src:"",name:h?h.textContent.trim():"",price:price,open:o?o.getAttribute("data-open"):""};}
 function openProduct(id){var b=document.querySelector('#catGrid [data-open="'+id+'"]');if(b)b.click();}
 var slideIdx=0,slideTimer=null;
 function buildApp(){
@@ -521,8 +541,15 @@ function buildApp(){
  if(!document.querySelector(".f9-app-popular")){
   var pop=el('<div class="f9-app-sec f9-app-popular"><div class="f9-app-sec-head"><h3>Produits Populaires</h3><button type="button" class="f9-app-all">Tout voir</button></div><div class="f9-app-pop-row"></div></div>');
   var prow=pop.querySelector(".f9-app-pop-row");
-  cards.slice(0,8).forEach(function(c){var d=cardData(c);
+  var popSeen={},popCards=[];
+  cards.forEach(function(c){if(popCards.length>=8)return;var d=cardData(c);
+   var base=d.name.split("—")[0].trim().toLowerCase(); /* one colour per model: no near-duplicates */
+   var k=d.open+"|"+base+"|"+(d.img||"").split("?")[0];
+   if(!d.open||popSeen[d.open]||popSeen[base]||popSeen[k])return;
+   popSeen[d.open]=1;popSeen[base]=1;popSeen[k]=1;popCards.push(d);});
+  popCards.forEach(function(d){
    var m=el('<button type="button" class="f9-app-pop-card"><img alt=""><span class="n"></span><span class="p"></span></button>');
+   m.setAttribute("data-open",d.open);
    m.querySelector("img").src=d.img;m.querySelector(".n").textContent=d.name;
    m.querySelector(".p").textContent=d.price;
    m.onclick=function(){openProduct(d.open);};prow.appendChild(m);});
