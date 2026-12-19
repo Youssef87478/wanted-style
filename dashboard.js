@@ -802,3 +802,88 @@
   tick();
   setInterval(tick, 1200);
 })();
+
+/* v40 — Dashboard labels white-on-white FIX (ui_ux_pro_max_safe).
+   CSS alone kept losing to older/inline rules painting the real
+   menu container white. This twin paints inline !important, which
+   beats every stylesheet rule: sidebar containers #121212, tab
+   labels white (gold tint when selected), Chercher white text on
+   black, bottom-nav labels visible, panel padded above nav.
+   Guarded tick, writes only when changed, no observer, no data. */
+(function () {
+  if (window.__ws40labels) return;
+  window.__ws40labels = 1;
+  function paint(el, prop, val) {
+    if (!el || !el.style) return;
+    if (el.style.getPropertyValue(prop) !== val ||
+        el.style.getPropertyPriority(prop) !== 'important') {
+      el.style.setProperty(prop, val, 'important');
+    }
+  }
+  function tick() {
+    var dash = document.getElementById('dashboard');
+    if (!dash) return;
+    if (!dash.classList.contains('ws27')) dash.classList.add('ws27');
+    /* Every possible sidebar container -> dark */
+    dash.querySelectorAll('.dash-tabs,.dash-tabs .wrap,.dash-tabs-in,' +
+      '.ws116-side,[role="tablist"],.dash-side,aside').forEach(function (c) {
+      paint(c, 'background-color', '#121212');
+      paint(c, 'color', '#ffffff');
+    });
+    /* Group labels + brand */
+    dash.querySelectorAll('.dash-group').forEach(function (g) {
+      paint(g, 'color', 'rgba(255,255,255,.66)');
+    });
+    dash.querySelectorAll('.dash-brand b').forEach(function (b) { paint(b, 'color', '#ffffff'); });
+    dash.querySelectorAll('.dash-brand span').forEach(function (s) { paint(s, 'color', '#d4af37'); });
+    /* Tabs + their label spans/icons/badges */
+    dash.querySelectorAll('.dash-tab,[role="tablist"] button').forEach(function (b) {
+      var sel = b.classList.contains('sel') || b.classList.contains('active') ||
+        b.classList.contains('on');
+      paint(b, 'background-color', sel ? 'rgba(212,175,55,.22)' : 'transparent');
+      paint(b, 'color', '#ffffff');
+      b.querySelectorAll('.ws39-label,span').forEach(function (s) {
+        if (s.classList.contains('tab-badge')) {
+          paint(s, 'background-color', '#d4af37');
+          paint(s, 'color', '#171717');
+        } else if (s.classList.contains('ws27-ic') || s.classList.contains('v101-ic')) {
+          paint(s, 'color', sel ? '#d4af37' : '#ffffff');
+        } else {
+          paint(s, 'color', '#ffffff');
+        }
+      });
+    });
+    /* Chercher button: white text on black */
+    dash.querySelectorAll('.ws27-search button').forEach(function (b) {
+      paint(b, 'background-color', '#121212');
+      paint(b, 'color', '#ffffff');
+    });
+    dash.querySelectorAll('.ws27-search input').forEach(function (i) {
+      paint(i, 'color', '#171717');
+    });
+    /* Bottom nav labels + content padding above it */
+    var nav = document.getElementById('ws116Nav');
+    if (nav) {
+      paint(nav, 'background-color', '#121212');
+      nav.querySelectorAll('button').forEach(function (b) {
+        var plus = b.classList.contains('ws116-plus');
+        var act = b.classList.contains('active');
+        paint(b, 'color', plus ? '#171717' : (act ? '#d4af37' : 'rgba(255,255,255,.85)'));
+        if (plus) paint(b, 'background-color', '#d4af37');
+        b.querySelectorAll('span').forEach(function (s) {
+          paint(s, 'color', plus ? '#171717' : (act ? '#d4af37' : 'rgba(255,255,255,.85)'));
+        });
+      });
+    }
+    dash.querySelectorAll('.dash-panel,.dash-main').forEach(function (p) {
+      paint(p, 'padding-bottom', '150px');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#dashboard .dash-tab,#ws116Nav button')) {
+      setTimeout(tick, 60);
+    }
+  }, true);
+  tick();
+  setInterval(tick, 1200);
+})();
