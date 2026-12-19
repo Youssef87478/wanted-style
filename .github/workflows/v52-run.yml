@@ -17,9 +17,9 @@ jobs:
           if grep -q "ws52" fix9.css; then echo "already applied"; exit 0; fi
           printf "\n" >> fix9.css
           git show origin/v52-temp:v52-shop.css >> fix9.css
-          git rm -rf --ignore-unmatch .github/workflows/v52-append.yml/v52-append.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A fix9.css .github/workflows/v52-append.yml
+          git add fix9.css
           git commit -m "v52 shop css"
+          git pull --rebase origin main
           git push origin main
