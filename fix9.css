@@ -2546,3 +2546,64 @@ html body #produits .toolbar .f9-color select{width:100%!important;
 
 /* v44 follow-up 4 — sidebar f-group padding was lifting the colour select */
 html body #produits .toolbar .f9-color{padding:0!important;border:0!important}
+
+
+/* v45 — audit design fixes (shop). Append after v44. */
+html body .ws45-hide{display:none!important}
+/* header: one active state only (JS marks .ws45-active), bigger logo */
+html body header.nav .brand img{height:42px!important;width:auto!important}
+html body .f29-nav a,html body .f29-nav button{box-shadow:none!important;
+ border-bottom:3px solid transparent!important;color:#111!important}
+html body .f29-nav .ws45-active{border-bottom-color:#E10600!important;color:#111!important}
+html body .f29-nav .ws45-promo{color:#B90500!important}
+html body .f29-nav .ws45-promo.ws45-active{border-bottom-color:#B90500!important}
+/* hero: soft image, chip inside, readable name */
+html body .f29-hero-img img{border-radius:16px!important}
+html body .f29-price-chip{transform:translate(-16px,-16px)!important}
+html body .f29-price-chip small{opacity:1!important;color:#D1D5DB!important}
+/* category circles: uniform crop/scale */
+html body .f29-cat span{overflow:hidden!important;border-radius:50%!important}
+html body .f29-cat img{width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center!important;transform:scale(1.08)!important}
+html body .f29-cat.ws45-pack span{position:relative!important}
+html body .f29-cat.ws45-pack span::after{content:"+ PORTEFEUILLE";position:absolute;
+ left:50%;bottom:14%;transform:translateX(-50%);background:#111;color:#fff;
+ font-size:10px;font-weight:800;letter-spacing:.06em;padding:4px 8px;border-radius:999px;
+ white-space:nowrap}
+/* cards: equal heights, title space, colour dots visible, one badge style */
+html body #produits #catGrid article.card{display:flex!important;
+ flex-direction:column!important;height:100%!important}
+html body #produits #catGrid article.card h3{min-height:2.6em!important;
+ display:-webkit-box!important;-webkit-line-clamp:2!important;
+ -webkit-box-orient:vertical!important;overflow:hidden!important}
+html body #produits #catGrid article.card .card-actions{margin-top:auto!important}
+html body #produits #catGrid article.card [class*=color] button,
+html body #produits #catGrid article.card .dot,
+html body #produits #catGrid article.card .color-dot{
+ border:1.5px solid #D1D5DB!important;box-shadow:inset 0 0 0 2px #fff!important}
+html body #produits #catGrid article.card .badge.tagb{display:none!important}
+/* promo / club / mood */
+html body .f29-promo-copy{padding:32px!important;box-sizing:border-box!important}
+html body .f29-promo img,html body .f29-club img{border-radius:16px!important;
+ object-fit:cover!important;width:100%!important;height:100%!important}
+html body .f29-club a,html body .f29-promo .f29-pill{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:48px!important;line-height:1.2!important}
+/* order + footer */
+html body #orderForm button[type=submit],html body .btn-order-wa{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:10px!important}
+html body footer{color:#D1D5DB!important}
+html body footer input::placeholder{color:#9CA3AF!important;opacity:1!important}
+html body footer img{background:transparent!important}
+/* floating buttons: clear stack, no overlap */
+html body .ws45-assistant{bottom:24px!important;right:24px!important}
+html body .ws45-top{bottom:88px!important;right:24px!important}
+/* product sheet */
+html body #productModal.open .gal-thumbs>*{border-radius:12px!important;overflow:hidden!important}
+/* /admin: hide old shop page behind dashboard (JS adds .ws45-admin) */
+html.ws45-admin body>main,html.ws45-admin body>footer{display:none!important}
+@media(max-width:760px){
+ html body .f29-promo-copy{padding:20px!important}
+ html body .f29-price-chip{transform:none!important}
+}
