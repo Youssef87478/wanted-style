@@ -174,10 +174,14 @@ function exactBrief(){
   n.querySelector("form").onsubmit=function(e){e.preventDefault();
    n.querySelector(".f9-news-ok").hidden=false;e.target.reset();};}
 }
+var lastOpen={id:"",at:0};
 document.addEventListener("click",function(e){
  var card=e.target.closest&&e.target.closest("#catGrid article.card");
- if(!card||e.target.closest(".fav-btn,.color-dot,[data-open]"))return;
- var open=card.querySelector("[data-open]");if(open)open.click();});
+ if(!card||e.target.closest(".fav-btn,.color-dot,[data-open],[data-buy],[data-add],[data-share]"))return;
+ var open=card.querySelector("[data-open]");if(!open)return;
+ var id=open.getAttribute("data-open"),now=Date.now();
+ if(lastOpen.id===id&&now-lastOpen.at<800)return; /* sheet opens once, not twice */
+ lastOpen={id:id,at:now};open.click();});
 
 
 function productPage(){var m=document.getElementById("productModal");if(!m)return;
@@ -216,9 +220,32 @@ function productPage(){var m=document.getElementById("productModal");if(!m)retur
   var d=document.createElement("p");d.className="f8-delivery";
   d.textContent="🚚 Livraison offerte à Laâyoune • Paiement à la livraison";row.after(d);}
 }
-function run(){productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();watchGrid();applyPage();}
+function dedupe(){
+ /* product cards: same product must appear once in the grid */
+ var seen={},grid=document.getElementById("catGrid");
+ if(grid)Array.prototype.slice.call(grid.querySelectorAll("article.card")).forEach(function(c){
+  var key=c.getAttribute("data-pid")||c.getAttribute("data-slug")||
+   ((c.getAttribute("data-name")||"")+"|"+((c.querySelector("img")||{}).src||""));
+  if(!key)return;
+  if(seen[key])c.remove();else seen[key]=1;});
+ /* product sheet: only one modal, one of each injected block */
+ var modals=document.querySelectorAll("#productModal");
+ modals.forEach(function(m,i){if(i>0)m.remove();});
+ [".f8-crumb",".f8-brand",".f8-stars",".f8-actions",".f8-delivery",".f9-pager",
+  ".f9-heart",".f9-color",".f9-mobile-cats",".f9-disclaimer",".f9-footer-links"]
+ .forEach(function(sel){document.querySelectorAll(sel).forEach(function(n,i){
+   if(i>0)n.remove();});});
+ /* order product list: no duplicate options */
+ document.querySelectorAll("select").forEach(function(sel){
+  var opts={},val=sel.value;
+  Array.prototype.slice.call(sel.options).forEach(function(o){
+   var k=o.value+"|"+o.textContent.trim();
+   if(o.value&&opts[k])o.remove();else opts[k]=1;});
+  if(val)sel.value=val;});
+}
+function run(){dedupe();productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();watchGrid();applyPage();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
-var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();},400);})
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){dedupe();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();dedupe();},400);})
  .observe(document.body,{childList:true,subtree:true});
 function watchGrid(){var grid=document.getElementById("catGrid");
  if(!grid||gridObs)return;
