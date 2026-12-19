@@ -1219,3 +1219,63 @@ restoreZone();relabel();
 [300,1000,2500].forEach(function(ms){setTimeout(restoreZone,ms);});
 setInterval(relabel,1500);
 })();
+
+/* ===== v17: false "Ajouté au panier" toast — stronger guard =====
+   v16 only hid the toast on timers after the click, so it could
+   still flash / overlap the native "Choisissez votre pointure
+   d'abord" toast (same bottom position), and it missed buttons
+   whose text is not exactly "AJOUTER AU PANIER" (favoris, ville,
+   Arabic labels). v73 fires wsToast("Ajouté au panier ✓") for ANY
+   button containing "AJOUTER", even when addToCart() refused.
+   Stronger fix: intercept window.wsToast itself. The claim is
+   shown ONLY if the cart counter really grew since the click that
+   triggered it (native add handler runs before v73's document
+   handler, so a real add is already counted). Otherwise the false
+   claim never appears at all and the native warning stays visible
+   alone. A MutationObserver belt also strips the claim if any
+   other code puts it on #wsToast directly. */
+(function(){
+"use strict";
+function cartN(){var e=document.getElementById("cartCount");
+ var m=e?String(e.textContent).match(/\d+/):null;
+ return m?parseInt(m[0],10):0;}
+var pending=null; /* {before, at} of last add-like click */
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("button");if(!b)return;
+ var txt=(b.textContent||"").trim().toUpperCase();
+ if(b.id==="modalAdd"||b.id==="modalFav"||txt.indexOf("AJOUTER")>-1||
+    txt.indexOf("أضف")>-1)
+  pending={before:cartN(),at:Date.now()};
+},true);
+function proven(){
+ return !!(pending&&Date.now()-pending.at<3000&&cartN()>pending.before);
+}
+var wrapped=null;
+function wrap(){
+ if(typeof window.wsToast!=="function"||window.wsToast===wrapped)return;
+ var orig=window.wsToast;
+ wrapped=function(msg){
+  if(/Ajouté au panier/.test(String(msg||""))&&!proven())return; /* false: never show */
+  return orig.apply(this,arguments);
+ };
+ window.wsToast=wrapped;
+}
+wrap();
+/* belt: strip the claim if shown by any other path without proof */
+function guardEl(el){
+ if(!el||el.__f17)return;el.__f17=true;
+ new MutationObserver(function(){
+  if(/Ajouté au panier/.test(el.textContent)&&
+     (el.classList.contains("ws-show")||el.classList.contains("show"))&&
+     !proven()){
+   el.classList.remove("ws-show","show");
+  }
+ }).observe(el,{attributes:true,attributeFilter:["class"],childList:true,characterData:true,subtree:true});
+}
+function guardAll(){
+ document.querySelectorAll('[id="wsToast"]').forEach(guardEl);
+ wrap(); /* re-wrap if a later script redefined wsToast */
+}
+guardAll();
+setInterval(guardAll,1000);
+})();
