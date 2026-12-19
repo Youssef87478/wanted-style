@@ -500,3 +500,39 @@ html body #wsTopBtn{right:16px!important;left:auto!important;bottom:calc(152px +
  html body .ws-ai-fab{right:22px!important;bottom:22px!important}
  html body #wsTopBtn{right:24px!important;bottom:86px!important}
 }
+
+/* ===== v9.7: hamburger opens categories + category title (ENFANTS) ===== */
+/* one hamburger only: #wsMenuBtn is a second, hidden system */
+html body #wsMenuBtn{display:none!important}
+/* visible title = h1::before; follow active category, default COLLECTION */
+html body main .coll-head h1[data-f9-cat="enfants"]::before{content:"ENFANTS"!important}
+html body main .coll-head h1[data-f9-cat="portefeuilles"]::before{content:"PORTEFEUILLES"!important}
+html body main .coll-head h1[data-f9-cat="homme"]::before{content:"HOMME"!important}
+html body main .coll-head h1[data-f9-cat="femme"]::before{content:"FEMME"!important}
+html body main .coll-head h1[data-f9-cat="sport"]::before{content:"SPORT"!important}
+html body main .coll-head h1[data-f9-cat="bundles"]::before,
+html body main .coll-head h1[data-f9-cat="collabs"]::before{content:"COLLABS"!important}
+html body main .coll-head h1[data-f9-cat="nouvelle-collection"]::before,
+html body main .coll-head h1[data-f9-cat="nouveautes"]::before{content:"NOUVEAUTÉS"!important}
+html body main .coll-head h1[data-f9-cat="crocs"]::before,
+html body main .coll-head h1[data-f9-cat="sabots-style-crocs"]::before{content:"SABOTS STYLE CROCS"!important}
+@media(min-width:761px) and (max-width:1024px){
+ html body #mobileMenuBtn{display:none!important} /* tablet keeps centre menu */
+}
+@media(max-width:760px){
+ html body header.nav{position:sticky!important;z-index:900!important}
+ html body #mobileMenuBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  grid-column:1!important;justify-self:start!important;width:44px!important;height:44px!important;min-width:44px!important;
+  background:none!important;border:0!important;font-size:22px!important;line-height:1!important;cursor:pointer!important;
+  color:#111!important;pointer-events:auto!important;position:relative!important;z-index:5!important;padding:0!important}
+ html body header.nav .brand{grid-column:2!important;justify-self:center!important}
+ html body header.nav .nav-icons{grid-column:3!important;justify-self:end!important}
+ html body #mobileMenu{display:none!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;
+  background:#fff!important;border-bottom:2px solid #111!important;box-shadow:0 18px 34px rgba(0,0,0,.16)!important;
+  z-index:999!important;padding:6px 20px 14px!important;max-height:calc(100dvh - 70px)!important;overflow-y:auto!important}
+ html body #mobileMenu.open{display:block!important}
+ html body #mobileMenu a.f9-menu-link,html body #mobileMenu a{display:block!important;padding:15px 4px!important;
+  font-weight:800!important;font-size:15px!important;letter-spacing:.06em!important;text-transform:uppercase!important;
+  border-bottom:1px solid #eee!important;color:#111!important;text-decoration:none!important;background:#fff!important}
+ html body #mobileMenu a:last-child{border-bottom:0!important}
+}

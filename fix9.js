@@ -407,6 +407,7 @@ function dedupe(){
    if(k&&seen[k]&&card!==seen[k])card.remove();else if(k)seen[k]=card;});});
  document.querySelectorAll("footer,header.nav").forEach(function(box){var seen={};
   box.querySelectorAll("a[href]").forEach(function(a){
+   if(a.closest("#mobileMenu"))return; /* v9.7: menu panel links are intentional clones */
    var k=a.getAttribute("href")+"|"+a.textContent.replace(/\s+/g," ").trim().toLowerCase();
    if(a.textContent.trim()&&seen[k])a.remove();else seen[k]=1;});});
  document.querySelectorAll("#catGrid article.card").forEach(function(card){
@@ -433,8 +434,14 @@ function fix96(){
   if(m&&!/toutes/i.test(m))label=m;}}
  var crumbB=document.querySelector("#produits .crumb .f9-crumb-cat");
  if(crumbB&&crumbB.textContent!==label)crumbB.textContent=label;
- var t1=document.getElementById("heroTitle1"),title=label.toUpperCase();
+ /* v9.7: visible title is collection.css h1::before "Collection", not
+    #heroTitle1 — drive it via data-f9-cat so ENFANTS shows ENFANTS. */
+ var title=label==="Chaussures"?"COLLECTION":label.toUpperCase();
+ var t1=document.getElementById("heroTitle1");
  if(t1&&t1.textContent.trim()!==title)t1.textContent=title;
+ var h1=document.querySelector("main .coll-head h1");
+ if(h1){var slug=label.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  if(h1.dataset.f9Cat!==slug)h1.dataset.f9Cat=slug;}
  /* v9.6 footer: no duplicate links (same visible text, keep first) */
  document.querySelectorAll("footer").forEach(function(f){var seen={};
   f.querySelectorAll("a[href]").forEach(function(a){
@@ -442,7 +449,65 @@ function fix96(){
    if(!k)return;
    if(seen[k])a.remove();else seen[k]=1;});});
 }
-function run(){dedupe();productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();adornCards();pruneEmptyFilters();fix96();dedupe();watchGrid();
+function mobileMenu97(){
+ /* v9.7 hamburger: native panel clones had no click handlers (cloneNode drops
+    listeners) and dedupe() deleted them as header duplicates, so the button
+    opened an empty panel. Rebuild once: panel links trigger the ORIGINAL
+    nav link (which has the native category handler), then close. */
+ var header=document.querySelector("header.nav");if(!header)return;
+ var navIn=header.querySelector(".nav-in"),links=header.querySelector(".nav-links");
+ if(!navIn||!links)return;
+ var panel=document.getElementById("mobileMenu");
+ if(!panel){panel=document.createElement("nav");panel.id="mobileMenu";
+  panel.setAttribute("aria-label","Menu mobile");header.appendChild(panel);}
+ if(panel.dataset.f97!=="1"||!panel.querySelector("a")){
+  panel.dataset.f97="1";panel.innerHTML="";
+  var seen={};
+  links.querySelectorAll("a").forEach(function(orig){
+   var key=(orig.getAttribute("data-tile")||orig.getAttribute("data-audience")||"")+"|"+orig.textContent.trim().toLowerCase();
+   if(seen[key])return;seen[key]=1;
+   var c=orig.cloneNode(true);c.removeAttribute("id");
+   c.classList.add("f9-menu-link");
+   c.style.removeProperty("display");
+   c.addEventListener("click",function(ev){ev.preventDefault();
+    panel.classList.remove("open");
+    var b=document.getElementById("mobileMenuBtn");
+    if(b){b.setAttribute("aria-expanded","false");b.textContent="☰";}
+    orig.click();});
+   panel.appendChild(c);});
+ }
+ var btn=document.getElementById("mobileMenuBtn");
+ if(!btn){btn=document.createElement("button");btn.id="mobileMenuBtn";btn.type="button";
+  btn.setAttribute("aria-label","Menu");btn.setAttribute("aria-expanded","false");
+  btn.textContent="☰";navIn.insertBefore(btn,navIn.firstChild);}
+ if(btn.dataset.f97!=="1"){
+  /* clone-replace strips the native toggle so ours is the only handler */
+  var fresh=btn.cloneNode(true);fresh.dataset.f97="1";
+  fresh.setAttribute("aria-controls","mobileMenu");
+  btn.replaceWith(fresh);btn=fresh;
+  btn.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();
+   var open=panel.classList.toggle("open");
+   btn.setAttribute("aria-expanded",open?"true":"false");
+   btn.textContent=open?"✕":"☰";});
+ }
+ if(!document.documentElement.dataset.f97menu){
+  document.documentElement.dataset.f97menu="1";
+  document.addEventListener("click",function(ev){
+   var p=document.getElementById("mobileMenu");
+   if(!p||!p.classList.contains("open"))return;
+   if(ev.target.closest&&ev.target.closest("#mobileMenu,#mobileMenuBtn"))return;
+   p.classList.remove("open");
+   var b=document.getElementById("mobileMenuBtn");
+   if(b){b.setAttribute("aria-expanded","false");b.textContent="☰";}});
+  document.addEventListener("keydown",function(ev){
+   if(ev.key!=="Escape")return;
+   var p=document.getElementById("mobileMenu");
+   if(p)p.classList.remove("open");
+   var b=document.getElementById("mobileMenuBtn");
+   if(b){b.setAttribute("aria-expanded","false");b.textContent="☰";}});
+ }
+}
+function run(){dedupe();productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();adornCards();pruneEmptyFilters();fix96();mobileMenu97();dedupe();watchGrid();
  if(desiredSort){var ss=document.getElementById("sortSel");
   if(ss&&ss.value!==desiredSort){ss.value=desiredSort;ss.dispatchEvent(new Event("change",{bubbles:true}));}}
  applyPage();scheduleApply(900);document.body.classList.add("f9-ready");}
@@ -476,7 +541,7 @@ var f93Observer=new MutationObserver(function(records){
   if(f93Applying)return;
   f93Applying=true;f93RunTimes.push(Date.now());
   f93Observer.disconnect(); /* guard: our own mutations are not observed */
-  try{dedupe();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();adornCards();pruneEmptyFilters();fix96();sortCards();dedupe();}
+  try{dedupe();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();adornCards();pruneEmptyFilters();fix96();mobileMenu97();sortCards();dedupe();}
   catch(e){if(window.console)console.warn("fix9 observer",e);}
   finally{
    f93Observer.takeRecords(); /* drain anything queued */
@@ -646,4 +711,59 @@ function ensure(){
 ensure();
 new MutationObserver(function(){ensure();}).observe(document.body,{childList:true});
 setInterval(ensure,1500);
+})();
+
+/* ===== v9.8 simple card flow: image = product, COMMANDER = order,
+   close = back to the exact same scroll position =====
+   Why the page jumped down after COMMANDER: the order form is moved
+   into the sheet, so the page gets shorter and the scroll collapses;
+   only the product ✕ restored scroll, other close paths did not.
+   Fix: remember scrollY before opening, restore it on ANY close. */
+(function(){
+"use strict";
+try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}
+var savedY=null,wasOpen=false,restoreTimers=[];
+function modal(){return document.getElementById("productModal");}
+function sheet(){return document.getElementById("orderSheet");}
+function isOpen(){
+ var m=modal(),s=sheet();
+ return !!((m&&m.classList.contains("open"))||(s&&!s.hidden));}
+function restore(){
+ if(savedY===null)return;
+ var y=savedY;
+ restoreTimers.forEach(clearTimeout);restoreTimers=[];
+ [0,60,180,420].forEach(function(t){
+  restoreTimers.push(setTimeout(function(){
+   if(isOpen())return; /* reopened meanwhile: keep new position */
+   if(document.activeElement&&document.activeElement.blur)
+    try{document.activeElement.blur();}catch(e){}
+   document.body.style.overflow="";
+   window.scrollTo(0,y);
+  },t));});
+ restoreTimers.push(setTimeout(function(){savedY=null;},600));}
+function onChange(){
+ var open=isOpen();
+ if(open&&!wasOpen&&savedY===null)savedY=window.pageYOffset;
+ if(!open&&wasOpen){
+  /* closed: clean product hash without scrolling, then go back */
+  if(/^#produit\//.test(location.hash)){
+   try{history.replaceState(null,"",location.pathname+location.search+"#produits");}catch(e){}}
+  restore();}
+ wasOpen=open;}
+/* remember position BEFORE native handlers open modal/sheet.
+   Clicks inside an already-open modal (Commander/WhatsApp there)
+   keep the original catalogue position. */
+document.addEventListener("click",function(e){
+ if(isOpen())return;
+ var t=e.target;
+ if(t.closest&&t.closest("[data-open],[data-nc-open],[data-buy],.f9-app-bag"))
+  savedY=window.pageYOffset;
+},true);
+function watch(){
+ var m=modal(),s=sheet();
+ if(m)new MutationObserver(onChange).observe(m,{attributes:true,attributeFilter:["class"]});
+ if(s)new MutationObserver(onChange).observe(s,{attributes:true,attributeFilter:["hidden"]});
+ wasOpen=isOpen();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);
+else watch();
 })();
