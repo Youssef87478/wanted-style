@@ -776,3 +776,30 @@ border-color:#D4AF37!important;color:#171717!important}
 #dashboard .dash-tab{font-size:13.5px!important;padding:11px 10px!important;gap:9px!important}
 }
 @media(prefers-reduced-motion:reduce){#dashboard *{transition:none!important;animation:none!important}}
+
+
+/* v42 — dashboard harmony fixes (ui_ux_pro_max_safe + frontend_dev_safe)
+   Append to dashboard.css. /admin only. Light system kept (v41):
+   white / #F6F6F6 / #E5E7EB / #171717 / #6B7280 / gold #D4AF37 <10%. */
+
+/* Bottom nav must not cover content, whichever element scrolls */
+#dashboard{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;
+ scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+#dashboard .dash-panel,#dashboard .dash-main{
+ padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+#ws116Nav,#wsBottom{bottom:calc(8px + env(safe-area-inset-bottom))!important}
+
+/* iOS no auto-zoom + 48px controls, same as shop */
+#dashboard input,#dashboard select,#dashboard textarea{font-size:16px!important}
+#dashboard .ws27-search input{height:48px!important}
+#dashboard .ws27-search button{min-height:48px!important}
+
+/* Tables scroll sideways on phone instead of crushing */
+#dashboard table{display:block!important;max-width:100%!important;overflow-x:auto!important;
+ -webkit-overflow-scrolling:touch!important}
+
+/* Visible focus, gold is decoration only (2.1:1) — dark outline for focus */
+#dashboard a:focus-visible,#dashboard button:focus-visible,
+#dashboard input:focus-visible,#dashboard select:focus-visible{
+ outline:2px solid #171717!important;outline-offset:2px!important}
