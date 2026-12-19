@@ -15,7 +15,7 @@ function rename(root){txt(root).forEach(function(t){var v=t.nodeValue;if(!v)retu
  document.title=document.title.replace(/\bCrocs\b/g,"Sabots Style Crocs").replace("Sabots Style Sabots","Sabots");}
 function killEnglishFaq(){document.querySelectorAll("h1,h2,h3").forEach(function(h){
  if(/frequently asked questions/i.test(h.textContent)){var s=h.closest("section")||h.parentElement;if(s)s.remove();}});}
-function lazy(){document.querySelectorAll("img").forEach(function(i,idx){if(idx>2)i.loading="lazy";i.decoding="async";});}
+function lazy(){document.querySelectorAll("img").forEach(function(i,idx){if(idx>2&&i.loading!=="lazy")i.loading="lazy";if(i.decoding!=="async")i.decoding="async";});}
 function cards(){return Array.prototype.slice.call(document.querySelectorAll("#catGrid article.card"));}
 function norm(v){return (v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 var SYN={marron:["marron","brun","cafe"],beige:["beige","creme","camel"],bleu:["bleu","marine"],gris:["gris","kaki","olive"]};
@@ -104,13 +104,12 @@ function footer(){if(document.querySelector(".f9-disclaimer"))return;
  '<p class="f9-disclaimer">Sabots Style Crocs dès 129 DH • Portefeuilles 129 DH. Non affilié à Crocs®. Avis clients affichés uniquement s’ils sont réels.</p>';
  f.appendChild(d);}
 function cleanup(){
- document.querySelectorAll("#wsFilterBar,.v104-bottom-nav,.cat-quick,#produits .chips,#audienceChips,#chipsList,#produits .f-note,#produits .tiles,#produits .trust,#produits .price-pills,.f9-hero-cta,.f9-trust").forEach(function(n){n.style.setProperty("display","none","important");});
- document.querySelectorAll("#catGrid .model-sep").forEach(function(n){n.style.setProperty("display","none","important");});
+ document.querySelectorAll("#wsFilterBar,.v104-bottom-nav,.cat-quick,#produits .chips,#audienceChips,#chipsList,#produits .f-note,#produits .tiles,#produits .trust,#produits .price-pills,.f9-hero-cta,.f9-trust,#catGrid .model-sep").forEach(function(n){if(n.style.getPropertyValue("display")!=="none"||n.style.getPropertyPriority("display")!=="important")n.style.setProperty("display","none","important");});
  var crumbs=document.querySelectorAll("#produits .crumb");crumbs.forEach(function(n,i){if(i>0)n.remove();});
  var grid=document.getElementById("catGrid");
  if(grid)Array.prototype.slice.call(grid.children).forEach(function(n){
   if(!n.classList.contains("card")&&!n.classList.contains("empty")&&!n.classList.contains("model-sep"))n.remove();});
- var t1=document.getElementById("heroTitle1");if(t1&&t1.textContent!=="COLLECTION")t1.textContent="CHAUSSURES";
+ var t1=document.getElementById("heroTitle1");if(t1&&t1.textContent.trim()!=="CHAUSSURES")t1.textContent="CHAUSSURES"; /* v9.3: only write when changed, else observer loop */
  var crumb=document.querySelector("#produits .crumb");
  if(crumb&&!crumb.dataset.f9){crumb.dataset.f9="1";
   crumb.innerHTML='<a href="#top">Accueil</a><span class="sep">›</span><b>Chaussures</b>';}
@@ -332,17 +331,49 @@ function dedupe(){
 }
 function run(){dedupe();productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();adornCards();dedupe();watchGrid();applyPage();document.body.classList.add("f9-ready");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
-var f92Queued=false,f92Applying=false;
-new MutationObserver(function(){
- if(f92Applying||f92Queued)return;f92Queued=true;
- queueMicrotask(function(){f92Queued=false;if(f92Applying)return;f92Applying=true;
+/* v9.3 observer-loop fix: debounce (setTimeout, not queueMicrotask), disconnect while
+   applying so our own DOM writes cannot retrigger us, ignore our own injected UI
+   (countdown ticks every second inside .f9-app), and back off if external rerenders
+   keep firing. Previously queueMicrotask + an unconditional textContent write in
+   cleanup() looped forever and froze the page. */
+var f93Applying=false,f93Timer=null,f93RunTimes=[];
+function f93IgnoredNode(n){
+ if(!n)return true;
+ if(n.nodeType===3)n=n.parentElement;
+ if(!n||n.nodeType!==1)return true;
+ return !!(n.closest&&n.closest(".f9-app,.f9-app-bottomnav,.f9-pager,.f9-disclaimer,.f9-footer-links"));
+}
+function f93Relevant(records){
+ return records.some(function(r){
+  if(f93IgnoredNode(r.target))return false;
+  var nodes=Array.prototype.slice.call(r.addedNodes).concat(Array.prototype.slice.call(r.removedNodes));
+  if(nodes.length&&nodes.every(f93IgnoredNode))return false;
+  return true;});
+}
+var f93Observer=new MutationObserver(function(records){
+ if(f93Applying||!f93Relevant(records))return;
+ clearTimeout(f93Timer); /* debounce: coalesce rerender bursts into one run */
+ var now=Date.now();
+ f93RunTimes=f93RunTimes.filter(function(t){return now-t<5000;});
+ var delay=f93RunTimes.length>10?1500:300; /* circuit-breaker backoff */
+ f93Timer=setTimeout(function(){
+  if(f93Applying)return;
+  f93Applying=true;f93RunTimes.push(Date.now());
+  f93Observer.disconnect(); /* guard: our own mutations are not observed */
   try{dedupe();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();adornCards();dedupe();}
-  finally{f92Applying=false;}});})
- .observe(document.body,{childList:true,subtree:true});
+  catch(e){if(window.console)console.warn("fix9 observer",e);}
+  finally{
+   f93Observer.takeRecords(); /* drain anything queued */
+   f93Applying=false;
+   f93Observer.observe(document.body,{childList:true,subtree:true});
+  }
+ },delay);
+});
+f93Observer.observe(document.body,{childList:true,subtree:true});
 function watchGrid(){var grid=document.getElementById("catGrid");
  if(!grid||gridObs)return;
  gridObs=new MutationObserver(function(){clearTimeout(gridTimer);
-  gridTimer=setTimeout(function(){colorFilter();applyPage();},60);});
+  gridTimer=setTimeout(function(){colorFilter();applyPage();},250); /* v9.3 debounce */});
  gridObs.observe(grid,{childList:true});}
 document.addEventListener("click",function(e){
  if(e.target.closest(".f9-pager,.f9-color,#loadMoreBtn"))return;
