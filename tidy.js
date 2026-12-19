@@ -102,7 +102,7 @@ function enhance(){
   if(wa&&wa.parentNode!==row)row.appendChild(wa);
   if(fav&&fav.parentNode!==row)row.appendChild(fav);
   var sheet=$("orderSheet");var other=Array.prototype.some.call(document.querySelectorAll(".modal.open,dialog[open],#accountModal.open,#cartDrawer.open,#cartDrawer.show,.cart-drawer.open,.cart-drawer.show,.drawer.open,.drawer.show"),function(d){return d!==modal&&visible(d)});
-  var titleEl=$("modalTitle"),sheetEl=titleEl;while(sheetEl&&sheetEl.parentElement&&sheetEl.parentElement!==modal)sheetEl=sheetEl.parentElement;var sr=sheetEl?sheetEl.getBoundingClientRect():null;var sheetOpen=!!(titleEl&&visible(titleEl)&&sr&&sr.height>0&&sr.bottom>40&&sr.top<window.innerHeight-40);bar.style.display=((modal.classList.contains("open")&&sheetOpen&&visible(modal)&&!other&&!(sheet&&visible(sheet)))?"flex":"none";
+  var titleEl=$("modalTitle"),sheetEl=titleEl;while(sheetEl&&sheetEl.parentElement&&sheetEl.parentElement!==modal)sheetEl=sheetEl.parentElement;var sr=sheetEl?sheetEl.getBoundingClientRect():null;var sheetOpen=!!(titleEl&&visible(titleEl)&&sr&&sr.height>0&&sr.bottom>40&&sr.top<window.innerHeight-40);bar.style.setProperty("display",((modal.classList.contains("open")&&sheetOpen)&&visible(modal)&&!other&&!(sheet&&visible(sheet)))?"flex":"none","important");
   /* Commande 3 étapes : champs clairs (darija/français), clavier adapté */
   var name=$("fName"),phone=$("fPhone"),city=$("fCity");
   if(name){name.placeholder="Smiytek — nom complet";name.autocomplete="name"}
