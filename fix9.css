@@ -1778,3 +1778,349 @@ html body .f29-nav button.f35-active{font-weight:900!important;
  padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;max-width:92vw;
  text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .f35-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== v36: professional design system (UI/UX Pro Max safe skill) =====
+   ONE system everywhere (Set A clean big-brand):
+   bg #fff / surface #F6F6F6 / border #E5E5E5 / text #111 / muted #6B7280
+   primary #111 (buttons) / accent brand red #E10600 sparingly (<10%):
+   badge, active underline, focus, heart. No lime/gold/green/pink clutter,
+   no decorative gradients. Type: title 24-28, section 20-24, card 14,
+   body 14, label 12, price 17. Spacing scale 4/8/12/16/24/32/48 only.
+   Buttons: same height 48px (sheet bar 52px), pill, 14px, everywhere.
+   Radius: card 16 / input 12 / button pill. Shadow: one soft level.
+   Design only: products/prices/cart/favoris/order/dashboard untouched. */
+:root{--ws-bg:#fff;--ws-surface:#F6F6F6;--ws-border:#E5E5E5;--ws-text:#111;
+ --ws-muted:#6B7280;--ws-primary:#111;--ws-accent:#E10600;
+ --ws-shadow:0 2px 12px rgba(0,0,0,.06)}
+html body{background:var(--ws-bg)!important;color:var(--ws-text)!important;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html body main{background:var(--ws-bg)!important}
+html body button,html body a,html body input,html body select,html body textarea{
+ -webkit-tap-highlight-color:transparent}
+html body button:focus-visible,html body a:focus-visible,
+html body input:focus-visible,html body select:focus-visible,
+html body textarea:focus-visible{outline:2px solid var(--ws-accent)!important;
+ outline-offset:2px!important}
+
+/* top bar + header: one line, hairline separation */
+html body .f29-topbar{background:#111!important;color:#fff!important;
+ font-size:11px!important;letter-spacing:.08em!important;padding:8px 16px!important}
+html body header.nav{background:#fff!important;
+ border-bottom:1px solid var(--ws-border)!important;box-shadow:none!important}
+html body header.nav .nav-in{max-width:1320px!important;
+ padding:12px 24px!important;box-sizing:border-box!important}
+html body .f29-nav{gap:32px!important}
+html body .f29-nav button{font-size:14px!important;font-weight:600!important;
+ color:#111!important;padding:10px 2px!important;min-height:44px!important}
+html body .f29-nav button:first-child{box-shadow:inset 0 -3px 0 var(--ws-accent)!important}
+html body .f29-nav button:last-child{color:var(--ws-accent)!important}
+html body .f29-nav button.f35-active{font-weight:800!important;
+ text-decoration:none!important;box-shadow:inset 0 -3px 0 #111!important}
+
+/* hero: neutral surface, no gradient blob, hierarchy by weight/spacing */
+html body .f29-home{max-width:1320px!important;padding:16px 24px 0!important}
+html body .f29-hero{background:var(--ws-surface)!important;border-radius:16px!important;
+ min-height:480px!important}
+html body .f29-hero-copy{padding:48px 24px 48px 48px!important}
+html body .f29-hero-copy:before{display:none!important}
+html body .f29-eyebrow{font-size:12px!important;font-weight:700!important;
+ letter-spacing:.14em!important;color:#111!important}
+html body .f29-eyebrow:before{background:var(--ws-accent)!important;
+ width:32px!important;height:3px!important;margin-bottom:16px!important}
+html body .f29-hero h1{font-size:clamp(40px,4.6vw,64px)!important;
+ line-height:1.05!important;letter-spacing:-.03em!important;
+ font-weight:800!important;margin:16px 0!important;color:#111!important}
+html body .f29-hero p{font-size:15px!important;line-height:1.5!important;
+ color:#4B5563!important;margin:0 0 24px!important;max-width:340px!important}
+html body .f29-actions{gap:16px!important}
+html body .f29-btn{background:#111!important;color:#fff!important;
+ border:1.5px solid #111!important;border-radius:999px!important;
+ height:48px!important;padding:0 24px!important;font-size:14px!important;
+ font-weight:700!important;letter-spacing:.02em!important;cursor:pointer!important;
+ transition:background .2s ease,color .2s ease!important}
+html body .f29-btn:hover{background:#fff!important;color:#111!important}
+html body .f29-link{font-size:14px!important;font-weight:700!important;
+ color:#111!important;min-height:48px!important;padding:0 4px!important}
+html body .f29-dots{margin-top:32px!important;font-size:12px!important;
+ letter-spacing:.16em!important;color:var(--ws-muted)!important}
+html body .f29-dots b{color:var(--ws-accent)!important}
+html body .f29-hero-img{background:var(--ws-surface)!important;min-height:480px!important}
+html body .f29-hero-img img{filter:drop-shadow(0 16px 16px rgba(0,0,0,.16))!important}
+html body .f29-price-chip{background:#fff!important;border:1px solid var(--ws-border)!important;
+ border-radius:12px!important;padding:12px 16px!important;
+ box-shadow:var(--ws-shadow)!important;min-height:48px!important}
+html body .f29-price-chip small{color:var(--ws-muted)!important;font-size:12px!important}
+html body .f29-price-chip b{font-size:16px!important;color:#111!important}
+html body .f29-price-chip i{background:var(--ws-accent)!important}
+
+/* category circles: neutral surface, red only on hover ring */
+html body .f29-cats{gap:16px!important;padding:32px 24px 8px!important}
+html body .f29-cat{font-size:14px!important;font-weight:600!important;color:#111!important}
+html body .f29-cat span{background:var(--ws-surface)!important;
+ border:1px solid var(--ws-border)!important;margin-bottom:12px!important;
+ transition:border-color .2s ease!important}
+html body .f29-cat:hover span{background:var(--ws-surface)!important;
+ border-color:#111!important}
+
+/* catalogue section + filters: one aligned row, 48px controls */
+html body #produits{max-width:1320px!important;padding:32px 24px!important;
+ background:#fff!important}
+html body .f29-trend-head{margin:0 0 16px!important}
+html body .f29-trend-head h2,html body .f29-sec h2{font-size:24px!important;
+ font-weight:800!important;letter-spacing:-.02em!important;color:#111!important}
+html body .f29-trend-head button{font-size:14px!important;font-weight:700!important;
+ color:#111!important;min-height:44px!important;padding:0 4px!important}
+html body #produits .toolbar{gap:12px!important;margin:0 0 24px!important}
+html body #produits .toolbar .m-filters{gap:12px!important}
+html body #produits .toolbar .m-filters select,
+html body #produits .toolbar .f9-color select,
+html body #produits .toolbar .sort select{
+ height:48px!important;border:1.5px solid #D1D5DB!important;
+ border-radius:12px!important;background:#fff!important;color:#111!important;
+ font-size:14px!important;font-weight:600!important;padding:0 12px!important;
+ margin-top:8px!important;box-sizing:border-box!important}
+html body #produits .toolbar .f9-color .f-title,
+html body #produits .toolbar .m-filters>label,
+html body #produits .toolbar .sort label{
+ font-size:12px!important;font-weight:600!important;letter-spacing:.06em!important;
+ text-transform:uppercase!important;color:var(--ws-muted)!important}
+html body #produits .toolbar .reset-filters{min-height:48px!important;
+ border-radius:999px!important;border:1.5px solid #111!important;
+ background:#fff!important;color:#111!important;font-size:14px!important;
+ font-weight:700!important;padding:0 16px!important}
+html body.f9-search-open #produits .toolbar .search{height:48px!important;
+ border:1.5px solid #111!important;border-radius:999px!important}
+
+/* product cards: identical structure/height, square image, aligned actions */
+html body #produits #catGrid{gap:24px 16px!important;align-items:stretch!important}
+html body #produits #catGrid article.card{background:#fff!important;
+ border:1px solid var(--ws-border)!important;border-radius:16px!important;
+ box-shadow:var(--ws-shadow)!important;overflow:hidden!important;
+ height:100%!important;transition:border-color .2s ease,box-shadow .2s ease!important}
+@media(hover:hover){html body #produits #catGrid article.card:hover{
+ transform:none!important;border-color:#D1D5DB!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.08)!important}}
+html body #produits #catGrid article.card.f18-highlight{
+ border:1.5px solid #111!important}
+html body #produits #catGrid article.card .ph{background:var(--ws-surface)!important;
+ aspect-ratio:1/1!important}
+html body #produits #catGrid article.card .ph img{background:var(--ws-surface)!important;
+ object-fit:contain!important}
+@media(hover:hover){html body #produits #catGrid article.card:hover .ph img{
+ transform:scale(1.04)!important}}
+html body #produits #catGrid article.card .badge{background:#111!important;
+ color:#fff!important;font-size:11px!important;font-weight:700!important;
+ letter-spacing:.04em!important;padding:4px 8px!important;
+ border-radius:999px!important;top:12px!important;left:12px!important}
+html body #produits #catGrid article.card .badge.tagb{background:var(--ws-accent)!important;
+ color:#fff!important;top:auto!important;bottom:12px!important}
+html body #produits #catGrid .f18-badge{background:var(--ws-accent)!important;
+ color:#fff!important}
+html body #produits #catGrid article.card .card-body{background:#fff!important;
+ padding:12px 16px 16px!important;text-align:left!important}
+html body #produits #catGrid article.card .f28-cat{font-size:11px!important;
+ font-weight:600!important;letter-spacing:.08em!important;
+ color:var(--ws-muted)!important;margin:0 0 4px!important}
+html body #produits #catGrid article.card .card-body h3{font-size:14px!important;
+ font-weight:600!important;line-height:1.4!important;color:#111!important;
+ margin:0 0 8px!important;min-height:2.8em!important}
+html body #produits #catGrid article.card .card-price{gap:8px!important;margin:0!important}
+html body #produits #catGrid article.card .card-price .p{font-size:17px!important;
+ font-weight:800!important;color:#111!important}
+html body #produits #catGrid article.card .card-price s,
+html body #produits #catGrid article.card .card-price .old{
+ font-size:13px!important;color:#9CA3AF!important;font-weight:500!important}
+html body #produits #catGrid article.card .color-dots{gap:8px!important;
+ margin:12px 0 0!important;min-height:16px!important}
+html body #produits #catGrid article.card .color-dot{width:15px!important;
+ height:15px!important;border:1.5px solid #D1D5DB!important;
+ box-shadow:inset 0 0 0 2px #fff!important}
+html body #produits #catGrid article.card .color-dot.sel{
+ outline:2px solid #111!important;outline-offset:2px!important}
+html body #produits #catGrid article.card .v58-sizes{font-size:12px!important;
+ font-weight:500!important;color:var(--ws-muted)!important;margin-top:8px!important;
+ line-height:1.45!important;white-space:normal!important;overflow:visible!important}
+/* card buttons: SAME height/size everywhere — COMMANDER primary, Ajouter secondary */
+html body #produits #catGrid article.card .card-actions{
+ margin-top:auto!important;padding-top:16px!important;display:flex!important;
+ flex-direction:column!important;gap:8px!important}
+html body #produits #catGrid article.card .card-actions .btn-buy,
+html body #produits #catGrid article.card .card-actions .f19-add{
+ width:100%!important;height:48px!important;min-height:48px!important;
+ border-radius:999px!important;font-size:14px!important;font-weight:700!important;
+ letter-spacing:.02em!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;padding:0 16px!important;box-sizing:border-box!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ transition:background .2s ease,color .2s ease!important}
+html body #produits #catGrid article.card .card-actions .btn-buy{
+ background:#111!important;color:#fff!important;border:1.5px solid #111!important}
+html body #produits #catGrid article.card .card-actions .f19-add{
+ background:#fff!important;color:#111!important;border:1.5px solid #111!important}
+@media(hover:hover){
+ html body #produits #catGrid article.card .card-actions .btn-buy:hover{
+  background:#fff!important;border-color:#111!important;color:#111!important}
+ html body #produits #catGrid article.card .card-actions .f19-add:hover{
+  background:#111!important;color:#fff!important}}
+html body #produits #catGrid article.card .card-actions .f19-add.f19-added{
+ background:#111!important;color:#fff!important}
+html body #produits #catGrid article.card .card-actions .btn-buy:disabled,
+html body #produits #catGrid article.card .card-actions .f19-add:disabled{
+ background:var(--ws-surface)!important;color:#9CA3AF!important;
+ border-color:var(--ws-border)!important;cursor:not-allowed!important}
+html body .f9-app-pop-card{border:1px solid var(--ws-border)!important;
+ border-radius:16px!important;box-shadow:var(--ws-shadow)!important;background:#fff!important}
+html body .f9-app-pop-card img{background:var(--ws-surface)!important;border-radius:12px!important}
+
+/* promos / trust / mood / club: neutral surfaces, separation by space */
+html body .f29-after{max-width:1320px!important;padding:16px 24px 48px!important}
+html body .f29-promos{gap:16px!important}
+html body .f29-promo{min-height:280px!important;border-radius:16px!important;
+ background:#111!important;color:#fff!important}
+html body .f29-promo.light{background:var(--ws-surface)!important;color:#111!important;
+ border:1px solid var(--ws-border)!important}
+html body .f29-promo-copy{padding:32px!important}
+html body .f29-promo-copy small{font-size:11px!important;font-weight:700!important;
+ letter-spacing:.12em!important}
+html body .f29-promo-copy h3{font-size:32px!important;line-height:1.1!important;
+ letter-spacing:-.02em!important;margin:12px 0!important;font-weight:800!important}
+html body .f29-promo-copy p{font-size:14px!important;line-height:1.5!important;opacity:.85!important}
+html body .f29-pill{display:inline-flex!important;align-items:center!important;
+ height:48px!important;padding:0 24px!important;border-radius:999px!important;
+ background:#fff!important;color:#111!important;font-size:14px!important;
+ font-weight:700!important;margin-top:16px!important}
+html body .f29-promo.light .f29-pill{background:#111!important;color:#fff!important}
+html body .f29-trust{background:#fff!important;border:1px solid var(--ws-border)!important;
+ border-radius:16px!important;margin:24px 0 48px!important;padding:24px 8px!important}
+html body .f29-trust div{padding:0 24px!important;border-left:1px solid var(--ws-border)!important}
+html body .f29-trust div:first-child{border:0!important}
+html body .f29-trust b{font-size:14px!important;color:#111!important;margin-bottom:4px!important}
+html body .f29-trust span{font-size:13px!important;color:var(--ws-muted)!important;line-height:1.5!important}
+html body .f29-sec-head{margin-bottom:16px!important}
+html body .f29-moods{gap:16px!important}
+html body .f29-mood{min-height:220px!important;border-radius:16px!important;
+ background:var(--ws-surface)!important}
+html body .f29-mood-copy{left:16px!important;bottom:16px!important}
+html body .f29-mood-copy b{font-size:20px!important;font-weight:800!important}
+html body .f29-mood-copy span{font-size:13px!important}
+html body .f29-club{background:var(--ws-surface)!important;border-radius:16px!important;
+ padding:32px!important;margin-top:48px!important;gap:32px!important}
+html body .f29-club small{color:var(--ws-accent)!important;font-size:11px!important;
+ font-weight:700!important;letter-spacing:.12em!important}
+html body .f29-club h2{font-size:32px!important;letter-spacing:-.02em!important;
+ margin:8px 0 12px!important;font-weight:800!important;color:#111!important}
+html body .f29-club p{font-size:14px!important;color:#4B5563!important;line-height:1.5!important}
+html body .f29-club img{background:#fff!important;border-radius:12px!important;height:220px!important}
+
+/* footer: black, readable neutrals, one accent max */
+html body footer{background:#111!important;color:#fff!important}
+html body footer a,html body footer p,html body footer li{
+ color:#D1D5DB!important;font-size:14px!important;line-height:1.6!important}
+html body footer h2,html body footer h3,html body footer h4{color:#fff!important}
+
+/* product sheet: same tokens, smaller harmonious type (v34 kept) */
+html body #productModal.modal.open{background:#fff!important}
+html body #productModal.open #modalCat{color:var(--ws-muted)!important}
+html body #productModal.open #modalTitle{color:#111!important}
+html body #productModal.open #modalDesc{color:#4B5563!important}
+html body #productModal.open #modalPrice{color:#111!important}
+html body #productModal.open .color-chip{border:1.5px solid #D1D5DB!important;
+ background:#fff!important;color:#111!important;border-radius:999px!important;
+ min-height:44px!important;font-size:14px!important;font-weight:600!important}
+html body #productModal.open .color-chip.sel{background:#111!important;
+ border-color:#111!important;color:#fff!important}
+html body #productModal.open .color-chip.sel *{color:#fff!important}
+html body #productModal.open #modalSizeWrap button,
+html body #productModal.open .size-btn{min-width:54px!important;min-height:46px!important;
+ border:1.5px solid #D1D5DB!important;border-radius:12px!important;
+ background:#fff!important;color:#111!important;font-size:14px!important;font-weight:700!important}
+html body #productModal.open #modalSizeWrap button.sel,
+html body #productModal.open .size-btn.sel{background:#111!important;
+ border-color:#111!important;color:#fff!important}
+html body #productModal.open .qty{border:1.5px solid #D1D5DB!important;border-radius:999px!important}
+html body #productModal.open #modalAdd{height:48px!important;min-height:48px!important;
+ border-radius:999px!important;background:#fff!important;color:#111!important;
+ border:1.5px solid #111!important;font-size:14px!important;font-weight:700!important}
+html body #wsBuyBar #modalBuy{min-height:52px!important;height:52px!important;
+ border-radius:999px!important;background:#111!important;color:#fff!important;
+ border:1.5px solid #111!important;font-size:15px!important;font-weight:800!important;
+ letter-spacing:.02em!important}
+html body #wsBuyBar #modalWhatsApp{min-height:52px!important;height:52px!important;
+ border-radius:999px!important;background:#fff!important;color:#111!important;
+ border:1.5px solid #111!important;font-size:13px!important;font-weight:700!important}
+html body #wsBuyBar #modalFav{min-height:52px!important;height:52px!important;
+ border-radius:999px!important;background:#fff!important;
+ border:1.5px solid #D1D5DB!important}
+html body #productModal.open #modalClose{background:#111!important;color:#fff!important}
+
+/* cart + order form: 48px inputs/buttons, hairline separation, readable totals */
+html body #cartDrawer{background:#fff!important}
+html body #cartDrawer .drawer-items{background:#fff!important;padding:8px 16px!important}
+html body #orderForm input,html body #orderForm select,
+html body #cartDrawer input,html body #cartDrawer select{
+ height:48px!important;border:1.5px solid #D1D5DB!important;border-radius:12px!important;
+ background:#fff!important;color:#111!important;font-size:15px!important;
+ padding:0 12px!important;box-sizing:border-box!important}
+html body #orderForm textarea{border:1.5px solid #D1D5DB!important;
+ border-radius:12px!important;background:#fff!important;color:#111!important;
+ font-size:15px!important;padding:12px!important;box-sizing:border-box!important}
+html body #orderForm .summary{background:#111!important;color:#fff!important;
+ border-radius:16px!important}
+html body #orderForm .summary .s-txt,html body #orderForm .summary .s-total{color:#fff!important}
+
+/* bottom nav: white, hairline top, black active, red only for counter/heart */
+html body .f9-app-bottomnav,html body .v104-bottom-nav{
+ background:#fff!important;border-top:1px solid var(--ws-border)!important;
+ box-shadow:0 -2px 12px rgba(0,0,0,.05)!important}
+html body .f9-app-bottomnav button,html body .v104-bottom-nav button,
+html body .f9-app-bottomnav a,html body .v104-bottom-nav a{
+ color:var(--ws-muted)!important;font-size:11px!important;font-weight:600!important;
+ min-height:52px!important}
+html body .f9-app-bottomnav .on,html body .v104-bottom-nav .on,
+html body .f9-app-bottomnav .active,html body .v104-bottom-nav .active{
+ color:#111!important;font-weight:800!important}
+
+/* phone: page padding 16, section gap 32, grid gap 12, type one step down */
+@media(max-width:760px){
+ html body .f29-home{padding:12px 16px 0!important}
+ html body .f29-hero{min-height:0!important;border-radius:16px!important}
+ html body .f29-hero-copy{padding:32px 16px 8px!important}
+ html body .f29-hero h1{font-size:36px!important}
+ html body .f29-hero p{font-size:14px!important;margin-bottom:16px!important}
+ html body .f29-dots{margin-top:24px!important}
+ html body .f29-hero-img{min-height:300px!important}
+ html body .f29-price-chip{right:12px!important;bottom:12px!important;padding:8px 12px!important}
+ html body .f29-cats{gap:12px!important;padding:24px 8px 4px!important}
+ html body .f29-cat{font-size:12px!important}
+ html body .f29-cat span{margin-bottom:8px!important}
+ html body #produits{padding:24px 16px!important}
+ html body .f29-trend-head h2,html body .f29-sec h2{font-size:20px!important}
+ html body #produits #catGrid{gap:16px 12px!important}
+ html body #produits #catGrid article.card .card-body{padding:12px!important}
+ html body #produits #catGrid article.card .card-body h3{font-size:13px!important}
+ html body #produits #catGrid article.card .card-price .p{font-size:16px!important}
+ html body #produits #catGrid article.card .card-actions{padding-top:12px!important}
+ html body #produits #catGrid article.card .card-actions .btn-buy,
+ html body #produits #catGrid article.card .card-actions .f19-add{
+  height:48px!important;min-height:48px!important;font-size:13px!important;padding:0 8px!important}
+ html body .f29-after{padding:8px 16px 32px!important}
+ html body .f29-promo{min-height:240px!important}
+ html body .f29-promo-copy{padding:24px!important}
+ html body .f29-promo-copy h3{font-size:24px!important}
+ html body .f29-trust{margin:16px 0 32px!important;padding:16px 4px!important}
+ html body .f29-trust div{padding:0 12px!important}
+ html body .f29-mood{min-height:180px!important}
+ html body .f29-club{padding:24px 16px!important;margin-top:32px!important;gap:16px!important}
+ html body .f29-club h2{font-size:24px!important}
+ html body header.nav .nav-in{padding:10px 16px!important}
+}
+@media(max-width:360px){
+ html body #produits #catGrid{gap:12px 8px!important}
+ html body #produits #catGrid article.card .card-body{padding:10px 8px 12px!important}
+ html body .f29-hero h1{font-size:32px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body #produits #catGrid article.card,
+ html body #produits #catGrid article.card .ph img,
+ html body .f29-btn,html body .f29-cat span{transition:none!important}
+ html body #produits #catGrid article.card:hover .ph img{transform:none!important}
+}
