@@ -675,3 +675,104 @@ background:rgba(212,175,55,.24)!important;border-color:#D4AF37!important;color:#
 #dashboard.ws27 .dash-tab{font-size:13.5px!important;padding:11px 10px!important;gap:9px!important}
 }
 @media(prefers-reduced-motion:reduce){#dashboard.ws27 *{transition:none!important;animation:none!important}}
+
+/* ============================================================
+   v41 — Dashboard labels FINAL (ui_ux_pro_max_safe)
+   Root cause of v38-v40 failure: older inline layers in
+   admin.html (v101 Saledash, v112) keep winning and paint the
+   sidebar WHITE, while v27-v40 painted labels white for a dark
+   sidebar -> white-on-white, invisible.
+   Final fix: stop fighting. LIGHT sidebar (same system as the
+   shop: white bg, #171717 text, #6B7280 muted, gold #D4AF37
+   accent <10%, separation by whitespace + hairlines).
+   Dark labels are visible whichever layer paints the container.
+   Rules do NOT depend on the .ws27 class. Appended last.
+   ============================================================ */
+#dashboard .dash-tabs,
+#dashboard .dash-tabs .wrap,
+#dashboard .dash-tabs-in,
+#dashboard .ws116-side,
+#dashboard [role="tablist"],
+#dashboard .dash-side,
+#dashboard aside{
+background:#ffffff!important;background-color:#ffffff!important;color:#171717!important}
+#dashboard .dash-brand{background:#fff!important;border-bottom:1px solid #E5E7EB!important}
+#dashboard .dash-brand img,#dashboard .dash-brand img.js-logo{
+background:#fff!important;max-width:176px!important;max-height:56px!important;
+width:auto!important;height:auto!important;object-fit:contain!important;
+border-radius:12px!important;padding:8px 12px!important;box-sizing:border-box!important}
+#dashboard .dash-brand b{color:#171717!important;font-size:15px!important;white-space:normal!important}
+#dashboard .dash-brand span{color:#8a6d1f!important;font-size:12px!important;font-weight:700!important;white-space:normal!important}
+#dashboard .dash-group{color:#6B7280!important;font-size:11px!important;font-weight:800!important;
+letter-spacing:.14em!important;text-transform:uppercase!important;white-space:normal!important;line-height:1.35!important}
+
+/* Tabs: DARK labels on light, never truncated, 48px same size */
+#dashboard .dash-tab,
+#dashboard [data-dtab],
+#dashboard [role="tablist"] button{
+color:#171717!important;background:#ffffff!important;background-color:#ffffff!important;
+border:1px solid transparent!important;border-radius:12px!important;min-height:48px!important;
+min-width:0!important;width:100%!important;padding:12px!important;font-size:14px!important;
+font-weight:600!important;display:flex!important;align-items:center!important;gap:12px!important;
+text-align:left!important;white-space:normal!important;overflow:visible!important;line-height:1.3!important;
+opacity:1!important;visibility:visible!important}
+#dashboard .dash-tab span,
+#dashboard [data-dtab] span,
+#dashboard [role="tablist"] button span{
+color:#171717!important;min-width:0!important;white-space:normal!important;
+overflow-wrap:break-word!important;line-height:1.3!important;opacity:1!important}
+#dashboard .dash-tab .ws39-label{flex:1 1 auto!important}
+#dashboard .dash-tab .ws27-ic,#dashboard .dash-tab .v101-ic{flex:none!important;color:#55555f!important}
+#dashboard .dash-tab:hover{background:#F6F6F6!important;background-color:#F6F6F6!important;color:#171717!important}
+#dashboard .dash-tab.sel,#dashboard .dash-tab.active,#dashboard .dash-tab.on,
+#dashboard [data-dtab].sel,#dashboard [data-dtab].active,#dashboard [data-dtab].on{
+background:rgba(212,175,55,.25)!important;background-color:rgba(212,175,55,.25)!important;
+color:#171717!important;font-weight:800!important;border-color:#D4AF37!important}
+#dashboard .dash-tab.sel span,#dashboard .dash-tab.active span,#dashboard .dash-tab.on span{color:#171717!important}
+#dashboard .dash-tab.sel .ws27-ic,#dashboard .dash-tab.active .ws27-ic{color:#8a6d1f!important}
+#dashboard .dash-tab .tab-badge{background:#D4AF37!important;background-color:#D4AF37!important;
+color:#171717!important;border-radius:999px!important;padding:2px 8px!important;
+font-size:12px!important;font-weight:800!important;flex:none!important;margin-left:auto!important}
+#dashboard .dash-tab-lock{color:#171717!important}
+
+/* Chercher: gold button, DARK text (visible in every failure mode) */
+#dashboard .ws27-search{background:#fff!important;border:1px solid #E5E7EB!important}
+#dashboard .ws27-search input{background:transparent!important;color:#171717!important;min-width:0!important}
+#dashboard .ws27-search input::placeholder{color:#6B7280!important;opacity:1!important}
+#dashboard .ws27-search button,
+#dashboard .ws27-search button[type="submit"]{
+background:#D4AF37!important;background-color:#D4AF37!important;color:#171717!important;
+border:0!important;border-radius:999px!important;min-height:40px!important;
+padding:0 18px!important;font-size:14px!important;font-weight:800!important;cursor:pointer!important}
+#dashboard .ws27-search button:hover{background:#121212!important;color:#ffffff!important}
+#dashboard .ws27-bell{background:#fff!important;color:#171717!important;border:1px solid #E5E7EB!important}
+
+/* Bottom navs: light, dark labels, content padded clear above */
+#dashboard .dash-panel{padding-bottom:170px!important}
+#dashboard .dash-main{padding-bottom:170px!important}
+#ws116Nav,#wsBottom{background:#ffffff!important;background-color:#ffffff!important;
+border:1px solid #E5E7EB!important;box-sizing:border-box!important}
+#ws116Nav{width:min(430px,calc(100dvw - 16px))!important}
+#ws116Nav button,#wsBottom button{color:#171717!important;flex:1 1 0!important;min-width:0!important;
+font-size:11px!important;font-weight:700!important;min-height:52px!important;line-height:1.2!important;opacity:1!important}
+#ws116Nav button span,#wsBottom button span{color:#171717!important;display:block!important;max-width:100%!important;
+white-space:normal!important;overflow-wrap:break-word!important;text-align:center!important}
+#ws116Nav button.active,#wsBottom button.sel,#wsBottom button.active{
+color:#171717!important;background:rgba(212,175,55,.25)!important;background-color:rgba(212,175,55,.25)!important}
+#ws116Nav button.active span,#wsBottom button.sel span{color:#171717!important}
+#ws116Nav button.ws116-plus{flex:none!important;width:52px!important;background:#D4AF37!important;color:#171717!important}
+
+/* Mobile drawer: same light menu, labels visible */
+@media(max-width:1023px){
+#dashboard .dash-tabs,#dashboard .ws116-side,#dashboard [role="tablist"]{
+background:#ffffff!important;background-color:#ffffff!important;overflow-x:hidden!important}
+#dashboard .dash-tab{background:#F6F6F6!important;background-color:#F6F6F6!important;min-height:52px!important;color:#171717!important}
+#dashboard .dash-tab.sel,#dashboard .dash-tab.active,#dashboard .dash-tab.on{
+background:rgba(212,175,55,.28)!important;background-color:rgba(212,175,55,.28)!important;
+border-color:#D4AF37!important;color:#171717!important}
+#dashboard .dash-panel{padding-bottom:170px!important}
+}
+@media(max-width:640px){
+#dashboard .dash-tab{font-size:13.5px!important;padding:11px 10px!important;gap:9px!important}
+}
+@media(prefers-reduced-motion:reduce){#dashboard *{transition:none!important;animation:none!important}}

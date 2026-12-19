@@ -887,3 +887,118 @@
   tick();
   setInterval(tick, 1200);
 })();
+
+
+/* v41 — Dashboard labels FINAL (ui_ux_pro_max_safe).
+   v38-v40 painted white labels for a dark sidebar, but older
+   inline layers keep the container white -> invisible.
+   v41 aligns with the winning layers: LIGHT sidebar, DARK
+   labels, gold accent. Inline !important paints + a style tag
+   injected at the very end of body (last in cascade).
+   Guarded tick, writes only when changed, no observer, no data. */
+(function () {
+  if (window.__ws41labels) return;
+  window.__ws41labels = 1;
+  var CSS = '#dashboard .dash-tabs,#dashboard .dash-tabs-in,#dashboard .ws116-side,' +
+    '#dashboard [role="tablist"]{background:#fff!important;background-color:#fff!important}' +
+    '#dashboard .dash-tab,#dashboard [data-dtab]{color:#171717!important;background:#fff!important;' +
+    'background-color:#fff!important;opacity:1!important;visibility:visible!important}' +
+    '#dashboard .dash-tab span,#dashboard [data-dtab] span{color:#171717!important;opacity:1!important}' +
+    '#dashboard .dash-tab.sel,#dashboard .dash-tab.active,#dashboard .dash-tab.on,' +
+    '#dashboard [data-dtab].sel,#dashboard [data-dtab].active,#dashboard [data-dtab].on{' +
+    'background:rgba(212,175,55,.25)!important;background-color:rgba(212,175,55,.25)!important;' +
+    'color:#171717!important;border-color:#D4AF37!important}' +
+    '#dashboard .dash-group{color:#6B7280!important}' +
+    '#dashboard .dash-brand b{color:#171717!important}' +
+    '#dashboard .ws27-search button{background:#D4AF37!important;background-color:#D4AF37!important;color:#171717!important}' +
+    '#ws116Nav,#wsBottom{background:#fff!important;background-color:#fff!important}' +
+    '#ws116Nav button,#ws116Nav button span,#wsBottom button,#wsBottom button span{color:#171717!important;opacity:1!important}' +
+    '#dashboard .dash-panel,#dashboard .dash-main{padding-bottom:170px!important}';
+  function ensureStyle() {
+    var s = document.getElementById('ws41-style');
+    if (!s) {
+      s = document.createElement('style');
+      s.id = 'ws41-style';
+      s.textContent = CSS;
+    }
+    if (document.body && s.parentNode !== document.body) document.body.appendChild(s);
+    else if (document.body && document.body.lastChild !== s) document.body.appendChild(s);
+  }
+  function paint(el, prop, val) {
+    if (!el || !el.style) return;
+    if (el.style.getPropertyPriority(prop) !== 'important' ||
+        el.style.getPropertyValue(prop) !== val) {
+      el.style.setProperty(prop, val, 'important');
+    }
+  }
+  function tick() {
+    try {
+      ensureStyle();
+      var dash = document.getElementById('dashboard');
+      if (!dash) return;
+      dash.querySelectorAll('.dash-tabs,.dash-tabs .wrap,.dash-tabs-in,' +
+        '.ws116-side,[role="tablist"],.dash-side,aside').forEach(function (c) {
+        paint(c, 'background-color', '#ffffff');
+        paint(c, 'color', '#171717');
+      });
+      dash.querySelectorAll('.dash-group').forEach(function (g) {
+        paint(g, 'color', '#6b7280');
+      });
+      dash.querySelectorAll('.dash-brand b').forEach(function (b) { paint(b, 'color', '#171717'); });
+      dash.querySelectorAll('.dash-brand span').forEach(function (s) { paint(s, 'color', '#8a6d1f'); });
+      dash.querySelectorAll('.dash-tab,[data-dtab],[role="tablist"] button').forEach(function (b) {
+        var sel = b.classList.contains('sel') || b.classList.contains('active') ||
+          b.classList.contains('on');
+        paint(b, 'background-color', sel ? 'rgba(212,175,55,.25)' : '#ffffff');
+        paint(b, 'color', '#171717');
+        paint(b, 'opacity', '1');
+        paint(b, 'visibility', 'visible');
+        b.querySelectorAll('span').forEach(function (s) {
+          if (s.classList.contains('tab-badge')) {
+            paint(s, 'background-color', '#d4af37');
+            paint(s, 'color', '#171717');
+          } else if (s.classList.contains('ws27-ic') || s.classList.contains('v101-ic')) {
+            paint(s, 'color', sel ? '#8a6d1f' : '#55555f');
+          } else {
+            paint(s, 'color', '#171717');
+          }
+          paint(s, 'opacity', '1');
+        });
+      });
+      dash.querySelectorAll('.ws27-search button').forEach(function (b) {
+        paint(b, 'background-color', '#d4af37');
+        paint(b, 'color', '#171717');
+      });
+      dash.querySelectorAll('.ws27-search input').forEach(function (i) {
+        paint(i, 'color', '#171717');
+      });
+      ['ws116Nav', 'wsBottom'].forEach(function (id) {
+        var nav = document.getElementById(id);
+        if (!nav) return;
+        paint(nav, 'background-color', '#ffffff');
+        nav.querySelectorAll('button').forEach(function (b) {
+          var plus = b.classList.contains('ws116-plus');
+          var act = b.classList.contains('active') || b.classList.contains('sel');
+          paint(b, 'color', '#171717');
+          paint(b, 'opacity', '1');
+          if (plus) paint(b, 'background-color', '#d4af37');
+          else if (act) paint(b, 'background-color', 'rgba(212,175,55,.25)');
+          b.querySelectorAll('span').forEach(function (s) {
+            paint(s, 'color', '#171717');
+            paint(s, 'opacity', '1');
+          });
+        });
+      });
+      dash.querySelectorAll('.dash-panel,.dash-main').forEach(function (p) {
+        paint(p, 'padding-bottom', '170px');
+      });
+    } catch (e) { /* dashboard d'origine préservé */ }
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#dashboard .dash-tab,#dashboard [data-dtab],#ws116Nav button,#wsBottom button')) {
+      setTimeout(tick, 60);
+    }
+  }, true);
+  tick();
+  setInterval(tick, 1000);
+})();
