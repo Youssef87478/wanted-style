@@ -893,3 +893,35 @@ html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 @media(prefers-reduced-motion:reduce){
  #dashboard *{transition:none!important;animation:none!important}
 }
+
+
+/* v45 — audit design fixes (dashboard). Append after v43. */
+/* one date, one logout, one bell: hide top duplicates, keep sidebar */
+dialog:has(.adm-side) .ws97-pill{display:none!important}
+#admDash .ws116-bell{display:none!important}
+/* sidebar: single icon per item, aligned labels, red accent like shop */
+dialog:has(.adm-side) .adm-side button svg:nth-of-type(2){display:none!important}
+dialog:has(.adm-side) .adm-side button{display:flex!important;align-items:center!important;
+ gap:12px!important;text-align:left!important}
+dialog:has(.adm-side) .adm-side button.active,
+dialog:has(.adm-side) .adm-side button.on,
+dialog:has(.adm-side) .adm-side button[aria-selected="true"]{
+ background:#F6F6F6!important;color:#111!important;
+ box-shadow:inset 3px 0 0 #E10600!important}
+/* gold -> shop red/black system */
+dialog:has(.adm-side) button[class*=gold],dialog:has(.adm-side) .ws97-search button{
+ background:#111!important;color:#fff!important}
+#admDash .ws116-avatar{background:#E10600!important}
+/* search icon inside the field */
+dialog:has(.adm-side) .ws97-search{position:relative!important;display:flex!important;
+ align-items:center!important;gap:8px!important}
+dialog:has(.adm-side) .ws97-search input{padding-left:16px!important}
+/* flatten nested cards */
+dialog:has(.adm-side) .adm-main{background:#F7F8FA!important}
+#dashboard .dash-card,#dashboard .ws97-card{box-shadow:none!important}
+/* bottom nav is mobile-only: no duplicate nav on desktop */
+@media(min-width:901px){
+ dialog:has(.adm-side) nav[aria-label="Navigation du dashboard"],
+ #ws116Nav,#wsBottom{display:none!important}
+ dialog:has(.adm-side) .adm-main{padding-bottom:40px!important}
+}
