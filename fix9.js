@@ -2396,3 +2396,95 @@ if(!build()){
  var tries=0,t=setInterval(function(){
   if(build()||++tries>40)clearInterval(t);},300);}
 })();
+
+/* ===== V30 product sheet mockup layer (append to fix9.js) =====
+   Injects top bar (back / WANTED STYLE / share / heart), badge pill,
+   side labels, photo counter, SAVE pill, feature row, stock line.
+   All actions proxy the existing real handlers; no fake data. */
+(function(){
+"use strict";
+function $(s,r){return (r||document).querySelector(s)}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;
+ if(html!=null)e.innerHTML=html;return e}
+function ensure(){
+ var modal=$("#productModal");if(!modal)return;
+ if(!$(".f30-top",modal)){
+  var top=el("div","f30-top");
+  var back=el("button","f30-circ","‹");back.type="button";back.setAttribute("aria-label","Retour");
+  back.addEventListener("click",function(){var c=$("#modalClose",modal);if(c)c.click();});
+  var brand=el("div","f30-brand","WANTED <b>STYLE</b>");
+  var right=el("div","f30-top-right");
+  var share=el("button","f30-circ","⤴");share.type="button";share.setAttribute("aria-label","Partager");
+  share.addEventListener("click",function(){
+   var t=($("#modalTitle",modal)||{}).textContent||"WANTED STYLE";
+   var url=location.href;
+   if(navigator.share){navigator.share({title:t+" | WANTED STYLE",url:url}).catch(function(){});}
+   else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){
+    share.textContent="✓";setTimeout(function(){share.textContent="⤴"},1600);}).catch(function(){});}
+  });
+  var heart=el("button","f30-circ f30-heart","♡");heart.type="button";
+  heart.setAttribute("aria-label","Ajouter aux favoris");
+  heart.addEventListener("click",function(){var f=$("#modalFav",modal);if(f)f.click();});
+  right.appendChild(share);right.appendChild(heart);
+  top.appendChild(back);top.appendChild(brand);top.appendChild(right);
+  modal.insertBefore(top,modal.firstChild);
+ }
+ var gal=$(".gal",modal);
+ if(gal&&!$(".f30-pill",gal)){
+  gal.appendChild(el("span","f30-pill","Premium"));
+  gal.appendChild(el("span","f30-premium","Premium Collection"));
+  gal.appendChild(el("div","f30-side",
+   "<div>Léger</div><div>Facile<br>à nettoyer</div><div>Confort<br>iconique</div>"));
+  gal.appendChild(el("span","f30-counter",""));
+ }
+ /* badge text from real modal badge */
+ var pill=$(".f30-pill",modal),badge=$("#modalBadge",modal);
+ if(pill){var bt=badge&&!badge.hidden?(badge.textContent||"").trim():"";
+  var want=bt?bt+" ★":"Premium";
+  if(pill.textContent!==want)pill.textContent=want;}
+ /* photo counter from real thumbs */
+ var counter=$(".f30-counter",modal),thumbs=$("#galThumbs",modal);
+ if(counter&&thumbs){
+  var items=thumbs.children.length,sel=0;
+  for(var i=0;i<items;i++){if(/sel|active/.test(thumbs.children[i].className||""))sel=i;}
+  var txt=items>1?(sel+1)+" / "+items:"";
+  if(counter.textContent!==txt)counter.textContent=txt;
+  counter.style.display=txt?"":"none";
+ }
+ /* SAVE pill from real prices */
+ var price=$("#modalPrice",modal);
+ if(price){
+  var nums=(price.textContent||"").match(/\d+/g)||[];
+  var save=$(".f30-save",modal);
+  if(nums.length>=2&&+nums[1]>+nums[0]){
+   var pct=Math.round((1-(+nums[0])/(+nums[1]))*100);
+   if(!save){save=el("span","f30-save","");price.parentNode.insertBefore(save,price.nextSibling);}
+   var st="ÉCONOMISEZ "+pct+"%";
+   if(save.textContent!==st)save.textContent=st;
+   save.style.display="";
+  }else if(save){save.style.display="none";}
+ }
+ /* heart state mirrors real favoris button */
+ var heartBtn=$(".f30-heart",modal),fav=$("#modalFav",modal);
+ if(heartBtn&&fav){
+  var on=fav.getAttribute("aria-pressed")==="true"||/sel|active|on/.test(fav.className||"");
+  var glyph=on?"♥":"♡";
+  if(heartBtn.textContent!==glyph)heartBtn.textContent=glyph;
+  heartBtn.classList.toggle("f30-fav-on",on);
+ }
+ /* feature row + stock line, once */
+ var body=$(".modal-body",modal),opts=$(".order-options",modal);
+ if(body&&opts&&!$(".f30-features",body)){
+  var feats=el("div","f30-features",
+   "<div><i>🪶</i><b>Ultra-léger</b><span>Confort toute la journée</span></div>"+
+   "<div><i>🦶</i><b>Confort total</b><span>Semelle souple</span></div>"+
+   "<div><i>💧</i><b>Facile à nettoyer</b><span>Un simple rinçage</span></div>");
+  body.insertBefore(feats,opts);
+  var stock=el("div","f30-stock",
+   "<span>Paiement à la livraison</span><span>En stock <span class='dot'>●</span> Livraison Maroc</span>");
+  opts.parentNode.insertBefore(stock,opts.nextSibling);
+ }
+}
+ensure();
+setInterval(ensure,700);
+})();

@@ -1212,3 +1212,128 @@ html body footer a,html body footer p,html body footer li{color:#ddd!important}
  .f29-mood{flex:0 0 82%;min-height:220px}
  .f29-club{grid-template-columns:1fr;padding:28px 22px}.f29-club h2{font-size:31px}.f29-club img{height:190px}
 }
+
+/* ===== V30 product sheet — mockup premium (mobile first) =====
+   Cream stage, white rounded sheet, lime accents, black pill CTA.
+   Brand/products/prices/cart/favoris untouched; overlay only. */
+#productModal{background:#f3efe4!important}
+#productModal .f30-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+ padding:14px 16px 6px;background:linear-gradient(#f3efe4 78%,transparent)}
+#productModal .f30-top .f30-brand{font-weight:900;letter-spacing:.14em;font-size:15px;color:#141414;text-transform:uppercase}
+#productModal .f30-top .f30-brand b{color:#c8102e}
+#productModal .f30-circ{width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#141414;
+ font-size:20px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+ box-shadow:0 4px 14px rgba(20,20,20,.10);touch-action:manipulation}
+#productModal .f30-top-right{display:flex;gap:10px}
+#productModal .f30-circ.f30-fav-on{color:#e0245e}
+#productModal .modal-close{display:none!important}
+#productModal .gal{position:relative;background:radial-gradient(circle at 50% 42%,#fbf8ef 0 46%,#efe9d8 47% 72%,#f3efe4 73%)}
+#productModal .f30-pill{position:absolute;left:18px;top:8px;z-index:6;background:#cdea7a;color:#1d2a05;
+ font-size:11px;font-weight:800;letter-spacing:.12em;padding:7px 14px;border-radius:999px;text-transform:uppercase}
+#productModal .f30-premium{position:absolute;left:20px;top:44px;z-index:6;font-size:10.5px;letter-spacing:.34em;
+ color:#6d675a;text-transform:uppercase}
+#productModal .f30-side{position:absolute;right:16px;top:16%;z-index:6;text-align:center;font-size:10px;
+ letter-spacing:.22em;color:#4c473c;text-transform:uppercase;line-height:1.5}
+#productModal .f30-side div{padding:9px 0;border-bottom:1px solid #d8d0ba}
+#productModal .f30-side div:last-child{border-bottom:0}
+#productModal .gal-main{background:transparent!important}
+#productModal .gal-main img{object-fit:contain!important;filter:drop-shadow(0 22px 22px rgba(60,50,20,.22))}
+#productModal .gal-arrow{width:42px;height:42px;border-radius:50%;background:#fff!important;color:#141414!important;
+ box-shadow:0 4px 14px rgba(20,20,20,.12);border:0!important}
+#productModal .f30-counter{position:absolute;right:16px;bottom:14px;z-index:6;background:rgba(255,255,255,.82);
+ border-radius:999px;padding:4px 12px;font-size:12px;color:#555}
+#productModal .gal-thumbs{justify-content:center;gap:8px;padding:10px}
+#productModal .gal-thumbs>*{border-radius:12px!important;overflow:hidden}
+#productModal .modal-body{background:#fff;border-radius:28px 28px 0 0;margin-top:-14px;position:relative;z-index:5;
+ padding:24px 22px 110px!important;box-shadow:0 -12px 30px rgba(60,50,20,.10)}
+#productModal .over,#productModal #modalCat{font-size:11px!important;letter-spacing:.3em;text-transform:uppercase;color:#7a7466!important}
+#productModal #modalTitle{font-size:34px!important;line-height:1.08!important;font-weight:800!important;color:#141414;letter-spacing:-.01em}
+#productModal .desc,#productModal #modalDesc{color:#555;font-size:15px}
+#productModal .card-price{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#productModal #modalPrice{font-size:30px!important;font-weight:900!important;color:#141414}
+#productModal #modalPrice .old{font-size:16px;color:#9a958a;text-decoration:line-through;font-weight:500}
+#productModal .f30-save{background:#e4f3b8;color:#3d5a08;font-weight:800;font-size:12.5px;
+ padding:6px 12px;border-radius:9px;letter-spacing:.04em}
+#productModal .card-price .free{margin-left:auto;background:#faf8f2;border-radius:12px;padding:9px 13px;
+ font-size:12.5px;color:#333;font-weight:600}
+#productModal .modal-notes{background:#faf8f2!important;border:0!important;border-radius:14px;color:#444}
+#productModal .size-label{font-size:15px!important;font-weight:600!important;color:#222}
+#productModal .colors{gap:12px}
+#productModal .color-chip{border-radius:999px!important;border:1.5px solid #ddd6c4!important;background:#fff!important;
+ padding:11px 18px!important;font-weight:600;min-height:46px}
+#productModal .color-chip.sel{border-color:#141414!important;box-shadow:inset 0 0 0 1.5px #141414}
+#productModal .sizes{gap:10px}
+#productModal .size{min-width:62px;min-height:52px;border-radius:13px!important;border:1.5px solid #ddd6c4!important;
+ background:#fff!important;font-weight:600;font-size:16px}
+#productModal .size.sel,#productModal .size[aria-pressed="true"]{background:#141414!important;color:#fff!important;border-color:#141414!important}
+#productModal #modalSizeWrap{background:transparent!important;border:0!important;padding:0!important}
+#productModal .size-guide summary{text-decoration:underline;font-weight:600}
+#productModal .f30-features{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:22px 0 4px;
+ padding:16px 2px;border-top:1px solid #eee7d6;border-bottom:1px solid #eee7d6;text-align:left}
+#productModal .f30-features div{padding:0 10px;border-left:1px solid #eee7d6;font-size:13px}
+#productModal .f30-features div:first-child{border-left:0;padding-left:2px}
+#productModal .f30-features b{display:block;font-size:13.5px;color:#141414}
+#productModal .f30-features span{color:#8a8578;font-size:12px}
+#productModal .f30-features i{font-style:normal;font-size:19px;display:block;margin-bottom:5px}
+#productModal .qty{border:1.5px solid #ddd6c4;border-radius:999px;overflow:hidden}
+#productModal .qty button{width:48px;height:48px;background:#fff;border:0;font-size:19px}
+#productModal .modal-fav{border-radius:999px!important;border:1.5px solid #e3dcc9!important;background:#fff!important;min-height:50px;font-weight:600}
+#productModal .order-options{gap:10px}
+#productModal #modalBuy{background:#141414!important;color:#fff!important;border-radius:999px!important;
+ min-height:62px;font-size:17px;font-weight:800;box-shadow:0 14px 26px rgba(20,20,20,.22)}
+#productModal #modalBuy small{color:#cfd8b8!important;font-weight:500}
+#productModal #modalWhatsApp,#productModal #modalAccount{background:#fff!important;color:#141414!important;
+ border:1.5px solid #e3dcc9!important;border-radius:999px!important;min-height:54px;font-weight:700}
+#productModal #modalAdd{background:#eef6d2!important;color:#2e4a05!important;border-radius:999px!important;
+ min-height:54px;font-weight:800;border:0!important;width:100%}
+#productModal .f30-stock{display:flex;justify-content:space-between;align-items:center;margin-top:14px;
+ font-size:13.5px;color:#333}
+#productModal .f30-stock .dot{color:#7ab648;font-size:11px}
+@media(max-width:760px){
+ #productModal .f30-side{display:none}
+ #productModal .gal-main{height:44dvh!important;min-height:300px}
+ #productModal #modalTitle{font-size:29px!important}
+ #productModal .modal-body{padding:22px 18px 120px!important}
+}
+@media(min-width:761px){
+ #productModal .modal-grid{background:#f3efe4}
+ #productModal .modal-body{border-radius:28px;margin:14px}
+}
+
+/* ===== V30 PC-only fixes (desktop >=1025px; phone untouched) =====
+   Root cause of the right-shift: v10 desktop sidebar padding
+   (body.f10-on{padding-left:264px}) outranked the v29 reset while the
+   sidebar itself is hidden, leaving an empty band on the left and
+   cutting the right edge (WhatsApp link, cart, footer). */
+@media(min-width:1025px){
+ html body.f10-on,html body.f10-on.f10-collapsed{padding-left:0!important}
+ html,body{overflow-x:clip!important}
+ html body main{width:auto!important;max-width:none!important}
+ html body header.nav .nav-in{box-sizing:border-box!important;width:100%!important}
+ .f29-topbar a{right:28px}
+ /* promo banners: dark banner text was black-on-black, copy stuck left */
+ .f29-promo:not(.light){color:#fff}
+ .f29-promo:not(.light) .f29-promo-copy h3,
+ .f29-promo:not(.light) .f29-promo-copy p,
+ .f29-promo:not(.light) .f29-promo-copy small{color:#fff!important}
+ .f29-promo-copy{padding:44px 0 44px 44px;max-width:50%}
+ .f29-promo img{padding:4% 3% 4% 50%}
+ /* filters: PRIX / POINTURE / COULEUR / TRIER on one row */
+ html body #produits .toolbar{flex-wrap:nowrap!important;align-items:flex-end!important}
+ html body #produits .toolbar .m-filters{flex:1 1 auto!important;width:auto!important;flex-wrap:nowrap!important;min-width:0!important}
+ html body #produits .toolbar .m-filters>label,
+ html body #produits .toolbar .m-filters>.f9-color{flex:1 1 0!important;min-width:0!important}
+ html body #produits .toolbar .sort{flex:0 0 auto!important}
+ /* footer: contained, no right cut, no duplicated legal-links row */
+ html body footer{overflow:hidden!important;box-sizing:border-box!important}
+ html body footer .wrap{max-width:1320px!important;margin:0 auto!important;box-sizing:border-box!important}
+ html body footer .f9-footer-links~.f9-footer-links{display:none!important}
+ /* Shop by Mood: no empty bottom half */
+ .f29-mood{min-height:270px}
+ .f29-mood img{padding:4% 4% 10%}
+ /* white colour dots visible on light cards */
+ html body #produits #catGrid article.card .color-dot{border:1.5px solid #b5b5b5!important}
+ /* v30 sheet on PC: centred card, no shift, side labels clear of photo */
+ #productModal .modal-grid{max-width:1180px;margin:0 auto}
+ #productModal .f30-top{max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box}
+}
