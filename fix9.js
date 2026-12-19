@@ -3148,3 +3148,8 @@ setInterval(tick,700);tick();})();
 
 /* v45 total/footer direct */
 (function(){function run(){try{document.querySelectorAll('div,span,strong,b,p').forEach(function(e){if(e.children.length===0&&e.textContent.trim()==='--DH')e.textContent='— DH';});var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(/Modèles premium/.test(n.nodeValue)&&/Packs/.test(n.nodeValue))n.nodeValue='';}}catch(e){}}setInterval(run,200);run();})();
+
+/* v45 empty total text node */
+(function(){function run(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(n.nodeValue.trim()==='--')n.nodeValue='— ';}}catch(e){}}setInterval(run,200);run();})();
+
+
