@@ -2904,3 +2904,44 @@ setInterval(tick,700);tick();})();
     document.addEventListener("DOMContentLoaded", fix);
   } else { fix(); }
 })();
+
+
+/* v43 — append to fix9.js. Guarded, finite retries, no MutationObserver.
+   Frontend polish only (frontend_dev_safe): below-fold card images
+   lazy/async, empty card-image alt filled from the card title.
+   Never touches products, prices, cart, order or any text content.
+   Hero image stays eager (LCP). */
+(function () {
+  "use strict";
+  var tries = 0;
+  function polish() {
+    tries++;
+    try {
+      document.documentElement.classList.add("ws-v43");
+      var imgs = document.querySelectorAll(
+        "#produits #catGrid article.card .ph img");
+      for (var i = 0; i < imgs.length; i++) {
+        var img = imgs[i];
+        if (i >= 4 && !img.getAttribute("loading")) {
+          img.setAttribute("loading", "lazy");
+        }
+        if (!img.getAttribute("decoding")) {
+          img.setAttribute("decoding", "async");
+        }
+        if (!img.getAttribute("alt")) {
+          var card = img.closest ? img.closest("article.card") : null;
+          var title = card ? card.querySelector("h3") : null;
+          var name = title ? title.textContent.trim() : "";
+          if (name) img.setAttribute("alt", name);
+        }
+      }
+      if (imgs.length || tries >= 20) return;
+    } catch (e) {
+      if (tries >= 20) return;
+    }
+    setTimeout(polish, 500);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", polish);
+  } else { polish(); }
+})();
