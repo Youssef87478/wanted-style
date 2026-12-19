@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-var PAGE=24,page=1,color="all";
+var PAGE=24,page=1,color="all",gridObs=null,gridTimer=null;
 function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);var a=[];while(w.nextNode())a.push(w.currentNode);return a;}
 function rename(root){txt(root).forEach(function(t){var v=t.nodeValue;if(!v)return;
  v=v.replace(/Crocs dès 139 DH/g,"Sabots Style Crocs dès 129 DH").replace(/dès 139 DH/g,"dès 129 DH")
@@ -12,26 +12,61 @@ function rename(root){txt(root).forEach(function(t){var v=t.nodeValue;if(!v)retu
 function killEnglishFaq(){document.querySelectorAll("h1,h2,h3").forEach(function(h){
  if(/frequently asked questions/i.test(h.textContent)){var s=h.closest("section")||h.parentElement;if(s)s.remove();}});}
 function lazy(){document.querySelectorAll("img").forEach(function(i,idx){if(idx>2)i.loading="lazy";i.decoding="async";});}
-function cards(){return Array.prototype.slice.call(document.querySelectorAll("#produits .grid article, .grid article"));}
-function applyPage(){var cs=cards().filter(function(c){return c.style.display!=="none"||c.dataset.f9hidden;});
- var vis=cs.filter(function(c){return color==="all"||(c.textContent||"").toLowerCase().indexOf(color)>-1;});
+function cards(){return Array.prototype.slice.call(document.querySelectorAll("#catGrid article.card"));}
+function norm(v){return (v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+var SYN={marron:["marron","brun","cafe"],beige:["beige","creme","camel"],bleu:["bleu","marine"],gris:["gris","kaki","olive"]};
+function cardColors(c){var a=[c.getAttribute("data-name")||""];
+ c.querySelectorAll("[data-color]").forEach(function(d){a.push(d.getAttribute("data-color"));});
+ return norm(a.join(" "));}
+function matchColor(c){if(color==="all")return true;
+ var hay=cardColors(c),terms=SYN[color]||[color];
+ return terms.some(function(t){return hay.indexOf(t)>-1;});}
+var expanding=false;
+function expand(){var btn=document.getElementById("loadMoreBtn");
+ if(!btn||btn.hidden||expanding)return false;
+ expanding=true;btn.click();expanding=false;return true;}
+function applyPage(){var grid=document.getElementById("catGrid");if(!grid)return;
+ if(expand())return; /* observer re-runs after re-render with +24 */
+ var cs=cards().filter(function(c){return c.style.display!=="none";});
+ var vis=cs.filter(matchColor);
  var pages=Math.max(1,Math.ceil(vis.length/PAGE));if(page>pages)page=pages;
- cs.forEach(function(c){c.dataset.f9hidden="1";c.style.display="none";});
- vis.slice((page-1)*PAGE,page*PAGE).forEach(function(c){c.style.display="";});
+ cards().forEach(function(c){c.classList.add("f9-page-hidden");});
+ vis.slice((page-1)*PAGE,page*PAGE).forEach(function(c){c.classList.remove("f9-page-hidden");});
  var old=document.querySelector(".f9-pager");if(old)old.remove();
- if(pages<2)return;var nav=document.createElement("nav");nav.className="f9-pager";nav.setAttribute("aria-label","Pagination");
- for(var i=1;i<=pages;i++){(function(i){var b=document.createElement("button");b.textContent=i;
-  if(i===page)b.setAttribute("aria-current","page");b.onclick=function(){page=i;applyPage();
-  document.querySelector("#produits").scrollIntoView({behavior:"smooth"});};nav.appendChild(b);})(i);}
- var grid=document.querySelector("#produits .grid,.grid");if(grid)grid.after(nav);}
+ var nav=document.createElement("nav");nav.className="f9-pager";nav.setAttribute("aria-label","Pagination du catalogue");
+ var info=document.createElement("span");info.className="f9-page-info";
+ info.textContent=vis.length?("Page "+page+" / "+pages+" — "+vis.length+" produit"+(vis.length>1?"s":"")):"Aucun produit dans cette couleur";
+ nav.appendChild(info);
+ for(var i=1;i<=pages;i++){(function(i){var b=document.createElement("button");b.type="button";b.textContent=i;
+  b.setAttribute("aria-label","Page "+i);
+  if(i===page){b.setAttribute("aria-current","page");b.disabled=true;}
+  b.onclick=function(){page=i;applyPage();
+   var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});};
+  nav.appendChild(b);})(i);}
+ grid.after(nav);buildColorOptions();}
+var COLORS=["noir","blanc","beige","gris","bleu","rouge","vert","rose","marron","camel","olive","bordeaux","orange","menthe","cafe","brun","kaki","marine","creme"];
+function buildColorOptions(){var sel=document.querySelector(".f9-color select");if(!sel)return;
+ var cs=cards();if(!cs.length)return;
+ var present=COLORS.filter(function(col){var terms=SYN[col]||[col];
+  return cs.some(function(c){var hay=cardColors(c);
+   return terms.some(function(t){return hay.indexOf(t)>-1;});});});
+ var sig=present.join(",");
+ if(sel.dataset.sig===sig)return;sel.dataset.sig=sig;
+ sel.innerHTML='<option value="all">Toutes</option>'+present.map(function(c){
+  return '<option value="'+c+'">'+c[0].toUpperCase()+c.slice(1)+"</option>";}).join("");
+ sel.value=present.indexOf(color)>-1?color:"all";if(sel.value==="all")color="all";}
 function colorFilter(){if(document.querySelector(".f9-color"))return;
- var bar=document.querySelector(".toolbar")||document.querySelector("#produits .wrap");if(!bar)return;
+ var bar=document.querySelector("#produits .toolbar")||document.querySelector(".toolbar");if(!bar)return;
  var d=document.createElement("div");d.className="f9-color";
- d.innerHTML='<label>Couleur <select aria-label="Filtrer par couleur"><option value="all">Toutes</option>'+
- ["noir","blanc","beige","gris","bleu","rouge","vert","rose","marron","camel","olive","bordeaux"].map(function(c){
- return '<option value="'+c+'">'+c[0].toUpperCase()+c.slice(1)+"</option>";}).join("")+"</select></label>";
+ d.innerHTML='<label>Couleur <select aria-label="Filtrer par couleur"><option value="all">Toutes</option></select></label>'+
+ '<button type="button" class="f9-reset">Réinitialiser les filtres</button>';
  d.querySelector("select").onchange=function(e){color=e.target.value;page=1;applyPage();};
- bar.after(d);}
+ d.querySelector(".f9-reset").onclick=function(){color="all";page=1;
+  d.querySelector("select").value="all";
+  var ws=document.getElementById("wsFReset");if(ws)ws.click();
+  var main=document.getElementById("resetFilters");if(main)main.click();
+  setTimeout(applyPage,400);};
+ bar.after(d);buildColorOptions();}
 function footer(){if(document.querySelector(".f9-disclaimer"))return;
  var f=document.querySelector("footer")||document.body;var d=document.createElement("div");
  d.innerHTML='<nav class="f9-footer-links"><a href="#faq">CGV</a><a href="#faq">Retours & échange</a>'+
@@ -44,9 +79,23 @@ function hero(){var h=document.querySelector("main section,section");if(!h||docu
  var d=document.createElement("div");d.innerHTML='<a class="f9-hero-cta" href="https://wa.me/212708787459">Commander sur WhatsApp</a>'+
  '<div class="f9-trust"><span>Livraison offerte à Laâyoune</span><span>Paiement à la livraison</span><span>Échange de pointure via WhatsApp</span></div>';
  h.appendChild(d);}
-function run(){rename(document.body);killEnglishFaq();lazy();colorFilter();footer();hero();applyPage();}
+function run(){rename(document.body);killEnglishFaq();lazy();colorFilter();footer();hero();watchGrid();applyPage();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
 var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){rename(document.body);killEnglishFaq();lazy();},400);})
  .observe(document.body,{childList:true,subtree:true});
-document.addEventListener("click",function(){setTimeout(function(){page=1;applyPage();},350);});
+function watchGrid(){var grid=document.getElementById("catGrid");
+ if(!grid||gridObs)return;
+ gridObs=new MutationObserver(function(){clearTimeout(gridTimer);
+  gridTimer=setTimeout(function(){colorFilter();applyPage();},250);});
+ gridObs.observe(grid,{childList:true});}
+document.addEventListener("click",function(e){
+ if(e.target.closest(".f9-pager,.f9-color,#loadMoreBtn"))return;
+ if(e.target.closest("#produits .toolbar,#produits .chips,#produits aside,#resetFilters")){
+  page=1;setTimeout(applyPage,400);}});
+document.addEventListener("input",function(e){
+ if(e.target.id==="catSearch"){page=1;setTimeout(applyPage,450);}});
+document.addEventListener("change",function(e){
+ if(/^(sortSel|mPriceSel|mSizeSel|wsFCouleur|wsFPointure|wsFRemise)$/.test(e.target.id||"")){
+  page=1;setTimeout(applyPage,400);}});
+watchGrid();setTimeout(watchGrid,800);
 })();

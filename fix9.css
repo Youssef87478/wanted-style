@@ -17,3 +17,10 @@ section{padding-top:56px;padding-bottom:56px}
 .f9-footer-links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:14px}
 .f9-footer-links a{color:#111;font-weight:700}
 img{max-width:100%}
+
+#catGrid .card.f9-page-hidden{display:none!important}
+#loadMoreBtn,#loadMoreNote{display:none!important}
+.f9-page-info{width:100%;text-align:center;color:#555;font-weight:700;font-size:14px}
+.f9-pager button:disabled{cursor:default;opacity:1}
+.f9-reset{padding:10px 16px;border-radius:999px;border:1.5px solid #111;background:#fff;font-weight:800;cursor:pointer}
+.f9-reset:hover{background:#111;color:#fff}
