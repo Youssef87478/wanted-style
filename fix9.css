@@ -846,3 +846,57 @@ html body #produits #catGrid article.card .card-actions .f19-add::before,html bo
  html body #produits #catGrid article.card .card-actions{gap:7px!important}
  html body #produits #catGrid article.card .card-actions .btn-buy,html body #produits #catGrid article.card .card-actions .f19-add{min-height:44px!important;padding:11px 6px!important;font-size:12px!important;letter-spacing:.03em!important;white-space:normal!important}
 }
+
+/* ===== v21: product sheet mobile — one clear scroller, no blocked overlay =====
+   Root causes (screenshot 16:58, sheet cut by a dark blurred block on top
+   and a huge fixed bar at the bottom):
+   1. collection.css #productModal.modal{background:rgba(10,10,10,.62);
+      backdrop-filter:blur(8px)} beat the white fix9 background, and
+      #productModal>div{height:100dvh;overflow-y:auto} on mobile made the
+      grid a SECOND full-height scroller inside the centred modal
+      (max-height:100dvh-16px, translate(-50%,-50%)) — the dark modal
+      frame covered/clipped the top of the sheet and touch scroll got
+      trapped between the two nested scrollers.
+   2. #wsBuyBar was two tall rows (COMMANDER + WhatsApp/Favoris,
+      ~160px) fixed over the sheet content.
+   Fix: on phone the sheet is a plain full-screen white page with ONE
+   scroller (the modal itself), close button fixed top-right, and one
+   compact bottom row. Desktop keeps its centred dialog, just white. */
+html body #productModal.modal{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #productModal .modal-grid{height:auto!important;max-height:none!important;overflow:visible!important}
+@media(max-width:760px){
+ html body:has(#productModal.open){overflow:hidden!important}
+ html body #productModal.modal{left:0!important;right:0!important;top:0!important;bottom:0!important;
+  width:100%!important;max-width:100%!important;height:100vh!important;height:100dvh!important;
+  max-height:100dvh!important;margin:0!important;transform:none!important;animation:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;
+  overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;touch-action:pan-y!important;scrollbar-width:none!important}
+ html body #productModal.modal::-webkit-scrollbar{display:none!important}
+ html body #productModal .modal-grid{grid-template-columns:1fr!important;gap:14px!important;
+  padding:14px 16px calc(96px + env(safe-area-inset-bottom,0px))!important;border-radius:0!important}
+ html body #productModal .modal-body{padding:0!important}
+ html body #productModal #modalClose{position:fixed!important;top:calc(10px + env(safe-area-inset-top,0px))!important;
+  right:12px!important;z-index:10001!important;width:46px!important;height:46px!important;background:#fff!important;
+  border:1px solid #e5e5e5!important;border-radius:50%!important;box-shadow:0 4px 16px rgba(0,0,0,.16)!important}
+ html body #productModal .gal-main{aspect-ratio:1/1!important;max-height:44dvh!important;border-radius:16px!important}
+ html body #productModal .gal-main img{touch-action:pan-y!important;-webkit-user-drag:none!important;user-select:none!important}
+ html body #productModal .size-guide{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+ html body #productModal .order-options{position:static!important}
+ /* one compact bottom row: COMMANDER | WhatsApp | heart */
+ html body #wsBuyBar{flex-direction:row!important;align-items:stretch!important;gap:8px!important;
+  width:100vw!important;max-height:none!important;overflow:visible!important;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important}
+ html body #wsBuyBar #modalBuy{flex:1.45!important;width:auto!important;min-height:54px!important;
+  font-size:16px!important;border-radius:14px!important;padding:8px 6px!important}
+ html body #wsBuyBar #modalBuy small{display:none!important}
+ html body #wsBuyBar .ws-buy-row{flex:1.25!important;display:flex!important;gap:8px!important;min-width:0!important}
+ html body #wsBuyBar #modalWhatsApp{flex:1!important;min-height:54px!important;font-size:14px!important;
+  border-radius:14px!important;padding:8px 4px!important;white-space:normal!important;line-height:1.2!important}
+ html body #wsBuyBar #modalFav{flex:0 0 52px!important;width:52px!important;min-height:54px!important;
+  border-radius:14px!important;padding:0!important;display:grid!important;place-content:center!important}
+ html body #wsBuyBar #modalFav span{display:none!important}
+ html body #wsBuyBar #modalFav svg{width:22px!important;height:22px!important}
+ html body:has(#productModal.open) .f9-app-bottomnav,
+ html body:has(#productModal.open) .v104-bottom-nav{display:none!important}
+}

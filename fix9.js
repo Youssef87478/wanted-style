@@ -1465,3 +1465,18 @@ setInterval(function(){
   w.classList.remove("show","ws-show");
 },300);
 })();
+
+/* ===== v21: product sheet always opens at the top (mobile) =====
+   The modal kept its old scrollTop between products, so it could open
+   mid-sheet (sizes cut at the top, looks blocked). Reset on every
+   closed->open transition and on product change while open. */
+(function(){
+"use strict";
+var wasOpen=false,lastHash="";
+setInterval(function(){
+ var m=document.getElementById("productModal");if(!m)return;
+ var open=m.classList.contains("open");
+ if(open&&(!wasOpen||location.hash!==lastHash)){m.scrollTop=0;var g=m.querySelector(".modal-grid");if(g)g.scrollTop=0;}
+ wasOpen=open;lastHash=location.hash;
+},250);
+})();
