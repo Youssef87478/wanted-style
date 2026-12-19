@@ -2124,3 +2124,109 @@ html body .f9-app-bottomnav .active,html body .v104-bottom-nav .active{
  html body .f29-btn,html body .f29-cat span{transition:none!important}
  html body #produits #catGrid article.card:hover .ph img{transform:none!important}
 }
+
+/* v37 — separation + colour integration refinement (ui_ux_pro_max_safe, Set A)
+   One system: white bg, #F6F6F6 surface, #E5E5E5 border, #111 text,
+   #6B7280 muted, black primary, red #E10600 accent <10%.
+   Separation by whitespace + hairlines only, spacing 4/8/12/16/24/32/48. */
+:root{--ws-bg:#fff;--ws-surface:#F6F6F6;--ws-border:#E5E5E5;--ws-text:#111;
+ --ws-muted:#6B7280;--ws-accent:#E10600;--ws-radius:16px;
+ --ws-shadow:0 2px 12px rgba(0,0,0,.06)}
+html body{background:var(--ws-bg)!important;color:var(--ws-text)!important;
+ overflow-x:clip!important}
+/* sections separated by hairline + 32/48 gap, never a new colour */
+html body .f29-sec,html body #produits,html body .f29-after{
+ border-top:1px solid var(--ws-border)!important}
+html body .f29-sec{padding-top:32px!important;margin-top:32px!important}
+html body .f29-trend-head,html body .f29-sec-head{margin-bottom:16px!important;
+ align-items:baseline!important;gap:16px!important}
+html body .f29-eyebrow{color:var(--ws-muted)!important;font-size:11px!important;
+ letter-spacing:.14em!important;text-transform:uppercase!important}
+html body .f29-eyebrow::before{background:var(--ws-accent)!important}
+/* hero/promo/trust/club: neutral surfaces, red only as tiny accent */
+html body .f29-hero,html body .f29-promo.light,html body .f29-trust,
+html body .f29-club,html body .f29-mood{background:var(--ws-surface)!important;
+ border:1px solid var(--ws-border)!important;box-shadow:none!important}
+html body .f29-promo.dark{background:#111!important;color:#fff!important}
+html body .f29-promo.dark h3,html body .f29-promo.dark p,
+html body .f29-promo.dark small{color:#fff!important}
+html body .f29-price-chip{background:#111!important;color:#fff!important;
+ border-radius:999px!important;padding:8px 12px!important}
+html body .f29-dots button.on,html body .f29-dots .on{background:var(--ws-accent)!important}
+/* header/nav: hairline, active = black text + red underline (JS syncs .on) */
+html body header.nav{background:#fff!important;
+ border-bottom:1px solid var(--ws-border)!important;box-shadow:none!important}
+html body .f29-nav a{color:var(--ws-muted)!important;font-size:14px!important;
+ font-weight:600!important;padding:8px 4px!important;border-bottom:2px solid transparent!important}
+html body .f29-nav a.on,html body .f29-nav a.active{color:#111!important;
+ border-bottom-color:var(--ws-accent)!important}
+/* filter toolbar: one aligned row, TRIER never overflows its frame */
+html body #produits .toolbar,html body #produits .cat-toolbar{
+ display:flex!important;flex-wrap:wrap!important;align-items:end!important;
+ gap:12px!important;width:100%!important;box-sizing:border-box!important;
+ background:#fff!important;border:1px solid var(--ws-border)!important;
+ border-radius:var(--ws-radius)!important;padding:16px!important}
+html body #produits .m-filters{display:flex!important;flex:1 1 420px!important;
+ gap:12px!important;min-width:0!important}
+html body #produits .m-filters label,html body #produits .toolbar label{
+ flex:1 1 0!important;min-width:0!important;display:flex!important;
+ flex-direction:column!important;gap:8px!important;font-size:11px!important;
+ letter-spacing:.1em!important;text-transform:uppercase!important;color:var(--ws-muted)!important}
+html body #produits select,html body #produits input[type=search],
+html body #catSearch{height:48px!important;width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;border:1.5px solid #D1D5DB!important;
+ border-radius:12px!important;background:#fff!important;color:#111!important;
+ font-size:14px!important;padding:0 12px!important;margin:0!important}
+html body #produits .sort-wrap,html body #produits label.sort{
+ flex:0 1 220px!important;min-width:160px!important}
+html body #produits .toolbar button{height:48px!important;flex:0 0 auto!important}
+/* cards: equal, square photo on surface, aligned rows, dots visible */
+html body #produits #catGrid{gap:24px 16px!important;align-items:stretch!important}
+html body #produits #catGrid article.card{background:#fff!important;
+ border:1px solid var(--ws-border)!important;border-radius:var(--ws-radius)!important;
+ box-shadow:var(--ws-shadow)!important;height:100%!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html body #produits #catGrid article.card .ph{background:var(--ws-surface)!important;
+ aspect-ratio:1/1!important}
+html body #produits #catGrid article.card .card-body{padding:16px!important;
+ display:flex!important;flex-direction:column!important;flex:1!important;gap:8px!important}
+html body #produits #catGrid article.card .card-cat{color:var(--ws-muted)!important;
+ font-size:11px!important;letter-spacing:.1em!important;text-transform:uppercase!important}
+html body #produits #catGrid article.card h3{font-size:14px!important;line-height:1.3!important;
+ min-height:2.6em!important;margin:0!important}
+html body #produits #catGrid article.card .card-price .p{font-size:17px!important;
+ font-weight:800!important;color:#111!important}
+html body #produits #catGrid article.card .card-price .old{color:var(--ws-muted)!important;
+ font-size:13px!important;text-decoration:line-through!important}
+html body #produits #catGrid article.card .dots,html body .v58-dots{
+ display:flex!important;gap:6px!important;align-items:center!important;min-height:16px!important}
+html body #produits #catGrid article.card .dot,html body .v58-dot{
+ width:15px!important;height:15px!important;border-radius:50%!important;
+ border:1.5px solid #D1D5DB!important;box-sizing:border-box!important;flex:0 0 auto!important}
+html body #produits #catGrid article.card .v58-sizes{color:var(--ws-muted)!important;
+ font-size:12px!important;white-space:normal!important;overflow:visible!important;
+ text-overflow:clip!important;letter-spacing:.02em!important}
+html body #produits #catGrid article.card .card-actions{margin-top:auto!important;
+ padding-top:12px!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+html body #produits #catGrid article.card .btn-buy{background:#111!important;color:#fff!important;
+ height:48px!important;border-radius:999px!important;font-size:14px!important;font-weight:700!important}
+html body #produits #catGrid article.card .f19-add{background:#fff!important;color:#111!important;
+ border:1.5px solid #111!important;height:48px!important;border-radius:999px!important;
+ font-size:14px!important;font-weight:700!important}
+html body .badge-new,html body .f29-badge{background:var(--ws-accent)!important;color:#fff!important}
+/* sheet/cart/form/footer: same tokens, hairline separation */
+html body #productModal.open{background:#fff!important}
+html body #cartDrawer .drawer-items>div{border-bottom:1px solid var(--ws-border)!important;
+ padding:16px 0!important}
+html body footer{background:#111!important;color:#D1D5DB!important}
+html body footer a{color:#fff!important}
+html body footer .f9-footer-links{display:none!important}
+@media(max-width:760px){
+ html body #produits .toolbar{padding:12px!important;gap:12px!important}
+ html body #produits .m-filters{flex-basis:100%!important}
+ html body #produits .sort-wrap,html body #produits label.sort{flex:1 1 100%!important}
+ html body #produits #catGrid{gap:16px 12px!important}
+ html body #produits #catGrid article.card .card-body{padding:12px!important}
+ html body .f29-sec{padding-top:24px!important;margin-top:24px!important}
+}
+@media(prefers-reduced-motion:reduce){html body *{transition:none!important}}

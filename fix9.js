@@ -2844,3 +2844,33 @@ tick();setInterval(tick,900);
 clearStale(true);[400,1200,2600].forEach(function(ms){
  setTimeout(function(){clearStale(false)},ms)});
 })();
+
+/* v37 — design integration helpers: pointures separators, nav underline sync,
+   white/empty colour dots get a real background. Guarded, idempotent,
+   700ms tick, writes only when changed. No data/cart/order logic touched. */
+(function(){'use strict';if(window.__ws37)return;window.__ws37=1;
+var COL={noir:'#111',blanc:'#fff',gris:'#9CA3AF',beige:'#D6C3A3',creme:'#F3EAD8',
+ 'crème':'#F3EAD8',marron:'#7C4A21',camel:'#C19A6B',olive:'#6B7C3F',vert:'#2E7D32',
+ bleu:'#2563EB',rouge:'#E10600',rose:'#F9A8D4',orange:'#F97316',jaune:'#FACC15',
+ violet:'#7C3AED',turquoise:'#14B8A6',kaki:'#8A8D6B',taupe:'#A89B8C'};
+function fixSizes(){document.querySelectorAll('#catGrid .v58-sizes,#catGrid .card-sizes')
+ .forEach(function(el){var t=el.textContent||'';
+  var m=t.replace(/\s+/g,'').match(/^Pointures?((?:\d{2})+)$/i);
+  if(m){var parts=m[1].match(/\d{2}/g)||[];
+   var want='Pointures '+parts.join(' · ');
+   if(el.textContent!==want)el.textContent=want;}});}
+function fixDots(){document.querySelectorAll('#catGrid .dot,#catGrid .v58-dot')
+ .forEach(function(d){var bg=getComputedStyle(d).backgroundColor;
+  if(bg==='rgba(0, 0, 0, 0)'||bg==='transparent'){
+   var name=((d.title||d.getAttribute('aria-label')||d.dataset.color||'')+'').toLowerCase();
+   for(var k in COL){if(name.indexOf(k)>-1){d.style.background=COL[k];break;}}
+   if(!d.style.background)d.style.background='#fff';}
+  d.style.border='1.5px solid #D1D5DB';});}
+function syncNav(){var cat=new URLSearchParams(location.search).get('categorie')||'';
+ var map={femme:'Femme',homme:'Homme',enfants:'Enfants',
+  portefeuilles:'Portefeuilles',nouveautes:'Nouveautés',promo:'Promo'};
+ document.querySelectorAll('.f29-nav a').forEach(function(a){
+  var label=(a.textContent||'').trim();
+  a.classList.toggle('on',!!(cat&&map[cat]===label));});}
+function tick(){try{fixSizes();fixDots();syncNav();}catch(e){}}
+setInterval(tick,700);tick();})();
