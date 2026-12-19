@@ -1107,3 +1107,115 @@ document.addEventListener("change",function(e){
 });
 sync();setInterval(sync,900);
 })();
+
+/* ===== v16: toast no-size / persist city / total label =====
+   - v73 shows "Ajouté au panier ✓" on ANY "AJOUTER" button click,
+     even when addToCart() refused (no pointure / rupture) and the
+     native toast says "Choisissez votre pointure d'abord".
+     Fix: record cart count before the click; if it did not grow,
+     hide the false wsToast. Same for "Ajouter aux favoris".
+   - City (cartZone/fZone) was lost on reload while cart persisted.
+     Fix: save zone id + typed city text in localStorage, restore
+     on load (select + v111 text input), keep both selects synced.
+   - Total without a city excluded delivery but read "Total à payer
+     à la livraison". Fix: label it "Total (livraison en plus)"
+     until a city is chosen. */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function cartN(){var e=$("cartCount");var m=e?String(e.textContent).match(/\d+/):null;return m?parseInt(m[0],10):0;}
+/* --- 1. false "added" toast --- */
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("button");if(!b)return;
+ var txt=(b.textContent||"").trim().toUpperCase();
+ var isAdd=b.id==="modalAdd"||txt.indexOf("AJOUTER AU PANIER")>-1;
+ var isFav=txt.indexOf("AJOUTER AUX FAVORIS")>-1;
+ if(!isAdd&&!isFav)return;
+ var before=cartN();
+ [0,60,180].forEach(function(ms){setTimeout(function(){
+  if(isAdd&&cartN()>before)return; /* really added: keep toast */
+  var t=$("wsToast");
+  if(t&&/Ajouté au panier/.test(t.textContent)){t.classList.remove("ws-show","show");}
+ },ms);});
+},true);
+/* --- 2. persist + sync city --- */
+var KEY="ws_zone_v16",syncing=false;
+function zoneInput(sel){var p=sel&&sel.previousElementSibling;
+ return p&&p.tagName==="INPUT"?p:null;}
+function cityText(sel){var inp=zoneInput(sel);
+ if(inp&&inp.value.trim())return inp.value.trim();
+ var o=sel&&sel.options[sel.selectedIndex];
+ return o?o.textContent.split("—")[0].trim():"";}
+function saveZone(sel){
+ try{
+  var inp=zoneInput(sel);
+  if(sel.value&&(!inp||inp.value.trim()))
+   localStorage.setItem(KEY,JSON.stringify({id:sel.value,text:cityText(sel)}));
+  else if(!sel.value||(inp&&!inp.value.trim()))
+   localStorage.removeItem(KEY);
+ }catch(e){}
+}
+function applyZone(sel,id,text){
+ if(!sel||!id)return false;
+ var has=false;
+ Array.prototype.forEach.call(sel.options,function(o){if(o.value===id)has=true;});
+ if(!has)return false;
+ var inp=zoneInput(sel);
+ if(sel.value===id&&(!inp||inp.value.trim()===text))return true;
+ syncing=true;
+ try{
+  if(inp&&text&&inp.value!==text)inp.value=text;
+  sel.value=id;
+  sel.dispatchEvent(new Event("change",{bubbles:true}));
+ }finally{syncing=false;}
+ return true;
+}
+["cartZone","fZone"].forEach(function(id){
+ var sel=$(id);if(!sel)return;
+ sel.addEventListener("change",function(){
+  if(syncing)return;
+  saveZone(sel);
+  var other=$(id==="cartZone"?"fZone":"cartZone");
+  if(sel.value)applyZone(other,sel.value,cityText(sel));
+  relabel();
+ });
+});
+function restoreZone(){
+ var saved=null;
+ try{saved=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+ if(!saved||!saved.id)return;
+ applyZone($("cartZone"),saved.id,saved.text||"");
+ applyZone($("fZone"),saved.id,saved.text||"");
+ relabel();
+}
+/* --- 3. total label --- */
+function relabel(){
+ var ar=document.documentElement.dir==="rtl"||
+   /^ar/.test(document.documentElement.lang||"");
+ var cz=$("cartZone"),hasCity=!!(cz&&cz.value&&cityText(cz));
+ var lab=document.querySelector("#cartBreakdown .b-row.total span:first-child");
+ if(lab){
+  var want=hasCity?(ar?"المبلغ عند التوصيل":"Total à payer à la livraison")
+                  :(ar?"المجموع (بدون التوصيل)":"Total (livraison en plus)");
+  if(lab.textContent!==want)lab.textContent=want;
+ }
+ var st=$("summaryTxt"),fz=$("fZone");
+ if(st&&fz&&!fz.value&&/choisissez votre ville(?! \(total)/.test(st.textContent)){
+  var w=document.createTreeWalker(st,NodeFilter.SHOW_TEXT),node;
+  while((node=w.nextNode())){
+   if(node.nodeValue.indexOf("choisissez votre ville")>-1)
+    node.nodeValue=node.nodeValue.replace("choisissez votre ville",
+      "choisissez votre ville (total hors livraison)");
+  }
+ }
+}
+var relabelT=null;
+function queueRelabel(){clearTimeout(relabelT);relabelT=setTimeout(relabel,40);}
+["cartBreakdown","summaryTxt"].forEach(function(id){
+ var e=$(id);if(e)new MutationObserver(queueRelabel)
+  .observe(e,{childList:true,characterData:true,subtree:true});
+});
+restoreZone();relabel();
+[300,1000,2500].forEach(function(ms){setTimeout(restoreZone,ms);});
+setInterval(relabel,1500);
+})();

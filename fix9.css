@@ -801,3 +801,8 @@ html body #cartDrawer .ci-info{min-width:0!important;flex:1!important}
 html body #cartDrawer .ci-row{display:flex!important;align-items:center!important;gap:14px!important;margin-top:10px!important}
 html body #cartDrawer .ci-qty output{min-width:28px!important;text-align:center!important;font-weight:700}
 html body #cartDrawer .drawer-items{gap:0!important}
+
+/* ===== v16: total label wrap + wsToast clear of bottom nav ===== */
+html body #cartBreakdown .b-row.total span:first-child{line-height:1.35!important;padding-right:8px}
+html body #wsToast{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;max-width:min(92vw,420px)!important;pointer-events:none!important;z-index:10000!important}
+@media(min-width:1025px){html body #wsToast{bottom:28px!important}}
