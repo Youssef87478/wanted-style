@@ -2634,3 +2634,14 @@ html body .f29-price-chip{position:absolute!important;left:24px!important;bottom
 html body .f29-hero-img{margin:16px 16px 16px 0!important;border-radius:20px!important;min-height:488px!important}
 html body .f29-price-chip{right:auto!important;width:auto!important;max-width:calc(100% - 48px)!important;white-space:normal!important;text-align:left!important}
 @media(max-width:760px){html body .f29-hero-img{margin:0 12px 12px!important;border-radius:16px!important;min-height:300px!important}html body .f29-price-chip{max-width:calc(100% - 32px)!important}}
+
+/* v48 — hero spacing: 8pt rhythm, tighter mobile, balanced desktop */
+html body .f29-hero{margin:24px auto 20px!important}
+html body .f29-hero-copy{padding:48px 40px 48px 56px!important}
+html body .f29-eyebrow{margin:0 0 16px!important}
+html body .f29-hero h1{margin:0 0 16px!important}
+html body .f29-hero p{margin:0 0 24px!important}
+html body .f29-hero-copy button{margin:0 12px 0 0!important}
+html body .f29-hero-img{margin:16px 16px 16px 8px!important;min-height:456px!important}
+html body .f29-price-chip{left:20px!important;bottom:20px!important}
+@media(max-width:760px){html body .f29-hero{margin:16px 12px 16px!important}html body .f29-hero-copy{padding:24px 20px 16px!important}html body .f29-eyebrow{margin:0 0 12px!important}html body .f29-hero h1{font-size:38px!important;line-height:1.05!important;margin:0 0 12px!important}html body .f29-hero p{margin:0 0 20px!important;line-height:1.6!important}html body .f29-hero-copy button{margin:0 8px 8px 0!important;min-height:48px!important;padding:0 18px!important}html body .f29-hero-img{margin:4px 12px 12px!important;min-height:264px!important}html body .f29-hero-img img{padding:4% 6% 16%!important}html body .f29-price-chip{left:12px!important;bottom:12px!important}}
