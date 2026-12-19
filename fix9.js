@@ -767,3 +767,104 @@ function watch(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);
 else watch();
 })();
+
+/* ===== v10 dashboard design (OPULENT reference, real data only) ===== */
+(function(){
+"use strict";
+function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstElementChild;}
+function cards(){return Array.prototype.slice.call(document.querySelectorAll("#catGrid article.card"));}
+function price(c){var p=c.querySelector(".card-price .p");var m=p?p.textContent.replace(/\s/g,"").match(/\d+/):null;return m?+m[0]:0;}
+function data(c){var img=c.querySelector("img"),h=c.querySelector("h3"),o=c.querySelector("[data-open]"),old=c.querySelector(".card-price .old,.card-price s,.card-price del");
+ return {img:img?img.src:"",name:h?h.textContent.trim():"",price:price(c),old:old?old.textContent.replace(/\s+/g," ").trim():"",open:o?o.getAttribute("data-open"):""};}
+function clickId(id){var e=document.getElementById(id);if(e)e.click();}
+function build(){
+ if(document.querySelector(".f10-dash"))return;
+ var sec=document.getElementById("produits");if(!sec)return;
+ var cs=cards();if(cs.length<3)return;
+ /* sidebar desktop */
+ var side=el('<aside class="f10-side" aria-label="Menu"><div class="f10-side-top"><strong>WANTED<br>STYLE</strong><button type="button" class="f10-collapse" aria-label="Réduire le menu">«</button></div>'+
+ '<div class="f10-side-search"><input type="search" placeholder="Search" aria-label="Rechercher"></div><nav>'+
+ '<button type="button" data-a="home">⌂ Accueil</button><button type="button" data-a="cat" class="on">▦ Catalogue</button>'+
+ '<button type="button" data-a="orders">🛍 Commandes</button><button type="button" data-a="fav">♡ Favoris</button>'+
+ '<button type="button" data-a="account">👤 Compte</button><a href="https://wa.me/212708787459" target="_blank" rel="noopener">💬 WhatsApp</a>'+
+ '<button type="button" data-a="help">? Aide</button></nav>'+
+ '<div class="f10-side-user"><span class="f10-ava">WS</span><span><b>WANTED STYLE</b><small>0708787459</small></span></div></aside>');
+ side.querySelector(".f10-collapse").onclick=function(){document.body.classList.toggle("f10-collapsed");};
+ side.querySelector("input").addEventListener("input",function(e){var i=document.getElementById("catSearch");if(i){i.value=e.target.value;i.dispatchEvent(new Event("input",{bubbles:true}));}});
+ side.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
+  side.querySelectorAll("nav button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");
+  var a=b.dataset.a;
+  if(a==="home")window.scrollTo({top:0,behavior:"smooth"});
+  else if(a==="cat"){clickId("navCatalogue");sec.scrollIntoView({behavior:"smooth"});}
+  else if(a==="orders")clickId("cartFab");
+  else if(a==="fav"){var h=document.querySelector(".f9-heart");if(h)h.click();}
+  else if(a==="account")clickId("accountFab");
+  else if(a==="help"){var f=document.querySelector("footer");if(f)f.scrollIntoView({behavior:"smooth"});}};});
+ document.body.appendChild(side);document.body.classList.add("f10-on");
+ /* dashboard */
+ var dash=el('<section class="f10-dash" aria-label="Tableau de bord">'+
+ '<div class="f10-welcome"><div><h2>Bienvenue chez WANTED STYLE</h2><p>Livraison offerte à Laâyoune • Paiement à la livraison</p></div>'+
+ '<div class="f10-welcome-r"><span class="f10-ava">WS</span><button type="button" class="f10-cart" aria-label="Panier">🛍<b class="f10-cart-n">0</b></button>'+
+ '<button type="button" class="f10-order">Commander</button></div></div>'+
+ '<div class="f10-grid"><div class="f10-stats">'+
+ '<div class="f10-card f10-stat"><span class="f10-ico g">▦</span><div><small>Produits</small><b class="f10-n-products">–</b></div><span class="f10-mini"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i></span></div>'+
+ '<div class="f10-card f10-stat"><span class="f10-ico r">♡</span><div><small>Favoris</small><b class="f10-n-fav">0</b></div><span class="f10-mini"><i style="height:60%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:50%"></i></span></div>'+
+ '<div class="f10-card f10-stat"><span class="f10-ico o">🛍</span><div><small>Panier</small><b class="f10-n-cart">0</b></div><span class="f10-mini"><i style="height:30%"></i><i style="height:55%"></i><i style="height:45%"></i><i style="height:75%"></i></span></div></div>'+
+ '<div class="f10-card f10-chart"><div class="f10-chart-head"><h3>Catalogue</h3><div class="f10-tabs"><button type="button" data-t="models" class="on">Modèles</button><button type="button" data-t="prices">Prix</button></div></div>'+
+ '<div class="f10-chart-nums"><span><small>Produits affichés</small><b class="f10-n-shown">–</b></span><span><small>Prix dès</small><b class="f10-n-min">–</b></span><span><small>Prix max</small><b class="f10-n-max">–</b></span></div>'+
+ '<div class="f10-bars"></div></div></div>'+
+ '<div class="f10-grid2"><div class="f10-pop"><div class="f10-sec-head"><h3>Produits Populaires</h3><select class="f10-sort" aria-label="Trier"><option value="">Trier : Populaire</option><option value="price-asc">Prix croissant</option><option value="price-desc">Prix décroissant</option></select></div><div class="f10-pop-row"></div></div>'+
+ '<div class="f10-card f10-orders"><div class="f10-sec-head"><h3>Commander</h3></div>'+
+ '<a class="f10-orow" href="https://wa.me/212708787459" target="_blank" rel="noopener"><span class="f10-ava">WA</span><span><b>WhatsApp</b><small>0708787459 • Réponse rapide</small></span><span>›</span></a>'+
+ '<a class="f10-orow" href="https://www.instagram.com/wantedstore.ma" target="_blank" rel="noopener"><span class="f10-ava">IG</span><span><b>Instagram</b><small>@wantedstore.ma</small></span><span>›</span></a>'+
+ '<button type="button" class="f10-orow f10-myorders"><span class="f10-ava">🛍</span><span><b>Mes commandes</b><small>Voir mon panier et commander</small></span><span>›</span></button></div></div></section>');
+ dash.querySelector(".f10-order").onclick=function(){sec.scrollIntoView({behavior:"smooth"});var g=document.getElementById("catGrid");if(g)setTimeout(function(){g.scrollIntoView({behavior:"smooth"});},300);};
+ dash.querySelector(".f10-cart").onclick=function(){clickId("cartFab");};
+ dash.querySelector(".f10-myorders").onclick=function(){clickId("cartFab");};
+ dash.querySelector(".f10-sort").onchange=function(e){var s=document.getElementById("sortSel");if(s&&e.target.value){s.value=e.target.value;s.dispatchEvent(new Event("change",{bubbles:true}));}};
+ /* popular: 3 unique real models */
+ var seen={},pop=[];
+ cs.forEach(function(c){if(pop.length>=3)return;var d=data(c);var base=d.name.split("—")[0].trim().toLowerCase();
+  if(!d.open||seen[base])return;seen[base]=1;pop.push(d);});
+ var prow=dash.querySelector(".f10-pop-row");
+ pop.forEach(function(d){
+  var disc=d.old&&parseInt(d.old.replace(/\D/g,""))>d.price?Math.round((1-d.price/parseInt(d.old.replace(/\D/g,"")))*100):0;
+  var m=el('<div class="f10-card f10-pop-card">'+(disc?'<span class="f10-badge">-'+disc+'%</span>':"")+'<button type="button" class="f10-pop-img"><img alt=""></button><b class="n"></b><div class="f10-pop-foot"><span class="p"></span><button type="button" class="f10-blue-bag" aria-label="Choisir la pointure">🛍</button></div></div>');
+  m.querySelector("img").src=d.img;m.querySelector(".n").textContent=d.name;
+  m.querySelector(".p").textContent=d.price+" DH"+(d.old?"  "+d.old:"");
+  function open(){var b=document.querySelector('#catGrid [data-open="'+d.open+'"]');if(b)b.click();}
+  m.querySelector(".f10-pop-img").onclick=open;m.querySelector(".f10-blue-bag").onclick=open;
+  prow.appendChild(m);});
+ /* chart real counts */
+ function bars(mode){
+  var groups={};
+  if(mode==="prices"){cs.forEach(function(c){var p=price(c);var k=p<130?"<130":p<160?"130–159":p<200?"160–199":"200+";groups[k]=(groups[k]||0)+1;});}
+  else cs.forEach(function(c){var n=(c.querySelector("h3")||{}).textContent||"";var k=/mind/i.test(n)?"Mind":/platform/i.test(n)?"Platform":/classic/i.test(n)?"Classic":/kids|enfant/i.test(n)?"Kids":/portefeuille/i.test(n)?"Portefeuilles":"Autres";groups[k]=(groups[k]||0)+1;});
+  var keys=Object.keys(groups),max=Math.max.apply(null,keys.map(function(k){return groups[k];}).concat([1]));
+  var box=dash.querySelector(".f10-bars");box.innerHTML="";
+  keys.forEach(function(k,i){var b=el('<div class="f10-bar"><span class="f10-bar-v"></span><i></i><small></small></div>');
+   b.querySelector("i").style.height=Math.max(12,Math.round(groups[k]/max*100))+"%";
+   if(groups[k]===max)b.classList.add("on");
+   b.querySelector(".f10-bar-v").textContent=groups[k];b.querySelector("small").textContent=k;box.appendChild(b);});}
+ bars("models");
+ dash.querySelectorAll(".f10-tabs button").forEach(function(b){b.onclick=function(){
+  dash.querySelectorAll(".f10-tabs button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");bars(b.dataset.t);};});
+ /* real numbers, refreshed */
+ function nums(){
+  var cc=document.getElementById("catCount");var m=cc?cc.textContent.match(/\d+/):null;
+  var shown=m?m[0]:cs.length;
+  var prices=cs.map(price).filter(function(p){return p>0;});
+  var fav=document.querySelectorAll("#catGrid .fav-btn.sel").length;
+  var badge=document.querySelector("#cartFab .cart-count,#cartFab b,#cartFab span");
+  var cartN=badge?(badge.textContent.match(/\d+/)||["0"])[0]:"0";
+  function set(sel,v){var e=dash.querySelector(sel);if(e&&e.textContent!==String(v))e.textContent=v;}
+  set(".f10-n-products",shown);set(".f10-n-shown",shown);set(".f10-n-fav",fav);
+  set(".f10-n-cart",cartN);set(".f10-cart-n",cartN);
+  if(prices.length){set(".f10-n-min",Math.min.apply(null,prices)+" DH");set(".f10-n-max",Math.max.apply(null,prices)+" DH");}}
+ nums();setInterval(nums,2000);
+ var app=sec.querySelector(".f9-app"),shop=sec.querySelector(".shop");
+ if(app)app.after(dash);else if(shop)shop.before(dash);
+ var oldPop=document.querySelector(".f9-app-popular");if(oldPop)oldPop.style.display="none";
+}
+var tries=0,iv=setInterval(function(){build();if(document.querySelector(".f10-dash")||++tries>25)clearInterval(iv);},600);
+})();
