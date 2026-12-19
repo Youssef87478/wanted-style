@@ -347,3 +347,89 @@ html body .f9-pager{display:flex!important;flex-direction:column!important;align
 html body .f9-more{order:-1}
 html body #produits .toolbar{gap:16px!important;align-items:center!important}
 @media(max-width:760px){html body header.nav .nav-icons{gap:12px!important}html body #cartItems{padding:12px!important;gap:10px!important}}
+
+/* ---- v8.3 sort / duplicates / mobile sticky / colour truncation ---- */
+/* colour chips: full label visible, wrap, never truncated */
+html body #productModal .colors{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+html body #productModal .colors button,html body #productModal .color-chip{
+ width:auto!important;min-width:52px!important;max-width:100%!important;height:auto!important;min-height:44px!important;
+ padding:10px 14px!important;overflow:visible!important;white-space:normal!important;
+ text-overflow:clip!important;line-height:1.25!important;word-break:break-word!important}
+html body #productModal .color-chip i{display:inline-block!important;vertical-align:-2px!important;margin-right:6px!important}
+/* colour filter select + filter pills: no truncation */
+html body .f9-color select{width:100%!important;min-width:0!important;max-width:100%!important;text-overflow:clip!important}
+html body #produits .f-group{min-width:0!important;max-width:100%!important}
+html body #produits .f-title{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html body #produits .card-body h3,html body .f9-color-count{overflow:visible!important;text-overflow:clip!important;white-space:normal!important}
+/* sorted grid: CSS order (set by fix9.js) is honoured, separators gone */
+html body #catGrid .model-sep{display:none!important}
+/* mobile sticky overlap: one bottom bar only (wsBuyBar), actions static */
+@media(max-width:760px){
+ html body #productModal .f8-actions{position:static!important;bottom:auto!important;z-index:auto!important;background:transparent!important;padding:0!important}
+ html body #productModal .modal-grid{padding-bottom:170px!important} /* clear fixed wsBuyBar */
+ html body #wsBuyBar{z-index:9990!important;max-height:38vh!important;overflow-y:auto!important}
+ html body:has(#productModal.open) .ws-ai-fab,
+ html body:has(#productModal.open) #wsTopBtn,
+ html body:has(#cartDrawer.open) .ws-ai-fab,
+ html body:has(#cartDrawer.open) #wsTopBtn{display:none!important}
+ html body .ws-ai-fab{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;z-index:54!important}
+ html body #wsTopBtn{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important;z-index:54!important}
+ html body header.nav{z-index:60!important}
+ html body #produits{scroll-margin-top:84px!important}
+ html body #produits .shop>aside.filters{position:static!important;top:auto!important;z-index:auto!important}
+}
+/* ===== v9 mobile app design ===== */
+:root{--f9-mint:#DDEEEA;--f9-green:#B7D94A}
+body{background:#fff!important}
+.f9-app{max-width:1200px;margin:0 auto;padding:10px 16px 0}
+.f9-app-search{display:flex;align-items:center;gap:8px;border:1px solid #e5e5e0;border-radius:14px;padding:10px 14px;background:#fff}
+.f9-app-search svg{width:18px;height:18px;fill:none;stroke:#888;stroke-width:2;flex:none}
+.f9-app-search input{border:0;outline:0;flex:1;font-size:15px;background:transparent;min-width:0}
+.f9-app-filter{border:0;background:none;font-size:18px;cursor:pointer}
+.f9-app-hero{position:relative;margin-top:14px;background:var(--f9-mint);border-radius:24px;overflow:hidden;min-height:190px}
+.f9-app-slide{display:none;grid-template-columns:1fr 1fr;align-items:center;padding:22px}
+.f9-app-slide.on{display:grid}
+.f9-app-hero-txt h2{font-size:clamp(20px,4vw,34px);font-weight:900;line-height:1.1;margin:0 0 8px;text-transform:uppercase}
+.f9-app-hero-txt p{color:#555;font-size:13px;margin:0 0 14px}
+.f9-app-hero-txt button{background:#111;color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:800;cursor:pointer}
+.f9-app-slide img{width:100%;height:180px;object-fit:contain;mix-blend-mode:multiply}
+.f9-app-arrow{position:absolute;top:14px;right:14px;background:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-weight:900}
+.f9-app-dots{display:flex;gap:6px;justify-content:center;padding:10px}
+.f9-app-dots button{width:8px;height:8px;border-radius:99px;border:0;background:#ccc;cursor:pointer;padding:0}
+.f9-app-dots button.on{background:#111;width:20px}
+.f9-app-sec-head{display:flex;align-items:center;gap:12px;margin:18px 0 12px}
+.f9-app-sec-head h3{font-size:19px;font-weight:900;margin:0}
+.f9-app-all{margin-left:auto;border:0;background:none;color:#888;font-size:13px;cursor:pointer}
+.f9-app-cats{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.f9-app-cat{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;cursor:pointer;flex:none;color:#111}
+.f9-app-cat-ico{width:56px;height:56px;border-radius:50%;background:#f4f4f0;display:grid;place-items:center;font-size:24px}
+.f9-app-cat.sel .f9-app-cat-ico{background:#eef3d8;outline:2px solid var(--f9-green)}
+.f9-app-timer{background:#eef3d8;color:#5a7014;font-weight:900;border-radius:999px;padding:5px 12px;font-size:13px;letter-spacing:.05em}
+.f9-app-pop-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.f9-app-pop-card{flex:none;width:150px;border:1px solid #eee;border-radius:20px;background:#fff;padding:10px;text-align:left;cursor:pointer}
+.f9-app-pop-card img{width:100%;height:110px;object-fit:contain;background:#f6f6f6;border-radius:14px}
+.f9-app-pop-card .n{display:block;font-weight:800;font-size:12px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f9-app-pop-card .p{display:block;font-weight:900;font-size:13px;margin-top:3px}
+/* app cards */
+#catGrid article.card{position:relative;border:1px solid #f0f0ec!important;border-radius:20px!important;box-shadow:0 4px 18px rgba(0,0,0,.05)!important;overflow:hidden;background:#fff}
+#catGrid article.card img{background:#f6f6f6}
+.f9-app-bag{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;border:0;background:#111;color:#fff;font-size:16px;cursor:pointer;z-index:3}
+#catGrid .badge{background:#111!important;color:#fff!important;border-radius:999px!important}
+/* bottom nav */
+.f9-app-bottomnav{display:none}
+@media(max-width:820px){
+ #produits .shop{grid-template-columns:1fr!important}
+ #produits aside.filters{display:none!important}
+ #produits aside.filters.f9-app-filters-open{display:block!important}
+ #catGrid{grid-template-columns:repeat(2,1fr)!important;gap:12px!important}
+ body{padding-bottom:78px}
+ .f9-app-bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.12);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+ .f9-app-bottomnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#555;cursor:pointer}
+ .f9-app-bottomnav button span{font-size:19px}
+ .f9-app-bottomnav button.on{color:#7aa51c;font-weight:900}
+ .ws-ai-fab{bottom:92px!important}
+}
+@media(min-width:821px){
+ #catGrid{grid-template-columns:repeat(4,1fr)!important;gap:16px!important}
+ .f9-app-bottomnav{display:none!important}
+}
