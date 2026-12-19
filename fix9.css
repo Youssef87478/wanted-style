@@ -900,3 +900,7 @@ html body #productModal .modal-grid{height:auto!important;max-height:none!import
  html body:has(#productModal.open) .f9-app-bottomnav,
  html body:has(#productModal.open) .v104-bottom-nav{display:none!important}
 }
+
+/* v22: guest favorites heart clearly on (card + product sheet) */
+html body #modalFav.sel svg{fill:#e11d2e!important;stroke:#e11d2e!important}
+html body #catGrid article.card .fav-btn:active{transform:scale(.9)}

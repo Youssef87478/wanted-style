@@ -989,19 +989,44 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e)
 function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
 var favIds=load();
 function pid(c){var b=c.querySelector("[data-fav]");return c.getAttribute("data-pid")||(b?b.getAttribute("data-fav"):"")||"";}
+function session(){try{var c=JSON.parse(localStorage.getItem("ws_client_session_v1")||"null");
+ var u=c&&(c.client||c.profile||c);return u&&(u.id||u.email||u.phone)?u:null;}catch(e){return null;}}
+function paintHeart(h,on){if(!h)return;
+ if(h.classList.contains("sel")!==on)h.classList.toggle("sel",on);
+ if(h.getAttribute("aria-pressed")!==(on?"true":"false"))h.setAttribute("aria-pressed",on?"true":"false");}
+function toast22(msg){var t=document.getElementById("toast");if(!t)return;
+ t.textContent=msg;t.classList.add("show");
+ clearTimeout(t.__f22);t.__f22=setTimeout(function(){t.classList.remove("show");},2600);}
 function mark(){
- /* sync from native red hearts (account favorites) */
- var changed=false;
+ /* v22: native toggleFavorite() refuses guests ("Connectez-vous…" +
+    opens register), so the heart looked dead. Guests: local list is
+    the truth, paint hearts from it (native rerenders render them
+    un-selected). Logged in: native account hearts are the truth,
+    sync additions AND removals for rendered cards. */
+ var changed=false,logged=!!session();
  document.querySelectorAll("#catGrid article.card").forEach(function(c){
   var id=pid(c);if(!id)return;
-  var sel=!!c.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]');
-  if(sel&&favIds.indexOf(id)<0){favIds.push(id);changed=true;}
+  var h=c.querySelector(".fav-btn");
+  if(logged){
+   var sel=!!c.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]');
+   var i=favIds.indexOf(id);
+   if(sel&&i<0){favIds.push(id);changed=true;}
+   if(!sel&&i>-1){favIds.splice(i,1);changed=true;}
+  }else paintHeart(h,favIds.indexOf(id)>-1);
  });
  if(changed)save(favIds);
  document.querySelectorAll("#catGrid article.card").forEach(function(c){
   var on=favIds.indexOf(pid(c))>-1;
   if(on!==c.classList.contains("f14-is-fav"))c.classList.toggle("f14-is-fav",on);
  });
+ /* modal heart reflects local list for guests */
+ if(!logged){var mh=document.getElementById("modalFav");
+  var m=(location.hash||"").match(/#produit\/([^/?#]+)/);
+  if(mh&&m){var mon=favIds.indexOf(decodeURIComponent(m[1]))>-1;
+   paintHeart(mh,mon);
+   var mt=document.getElementById("modalFavTxt");
+   if(mt){var want=mon?"Dans vos favoris — toucher pour retirer":"Ajouter aux favoris";
+    if(mt.textContent!==want)mt.textContent=want;}}}
  var on=window.__f9FavOn&&window.__f9FavOn();
  if(document.body.classList.contains("f14-fav-only")!==!!on)
   document.body.classList.toggle("f14-fav-only",!!on);
@@ -1018,6 +1043,27 @@ document.addEventListener("click",function(e){
  var t=e.target;if(!t.closest)return;
  /* heart: remember id locally too (after native toggle settles) */
  var heart=t.closest("#catGrid .fav-btn");
+ if(heart&&!session()){ /* guest: toggle locally, never open register */
+  e.preventDefault();e.stopPropagation();
+  var card0=heart.closest("article.card"),id0=card0?pid(card0):heart.getAttribute("data-fav");
+  if(!id0)return;
+  var i0=favIds.indexOf(id0),nowOn=i0<0;
+  if(nowOn)favIds.push(id0);else favIds.splice(i0,1);
+  save(favIds);paintHeart(heart,nowOn);mark();
+  toast22(nowOn?"Ajouté à vos favoris":"Retiré de vos favoris");
+  if(window.__f9FavOn&&window.__f9FavOn()&&window.__f9SetFav)
+   setTimeout(function(){window.__f9SetFav(true);},60); /* refresh count/pager */
+  return;}
+ var modalHeart=t.closest("#modalFav");
+ if(modalHeart&&!session()){
+  e.preventDefault();e.stopPropagation();
+  var mm=(location.hash||"").match(/#produit\/([^/?#]+)/);
+  if(!mm)return;
+  var mid=decodeURIComponent(mm[1]),mi=favIds.indexOf(mid),mOn=mi<0;
+  if(mOn)favIds.push(mid);else favIds.splice(mi,1);
+  save(favIds);mark();
+  toast22(mOn?"Ajouté à vos favoris":"Retiré de vos favoris");
+  return;}
  if(heart){var card=heart.closest("article.card"),id=card?pid(card):heart.getAttribute("data-fav");
   setTimeout(function(){
    var sel=card&&card.isConnected?!!card.querySelector('.fav-btn.sel,.fav-btn[aria-pressed="true"]')
@@ -1479,4 +1525,67 @@ setInterval(function(){
  if(open&&(!wasOpen||location.hash!==lastHash)){m.scrollTop=0;var g=m.querySelector(".modal-grid");if(g)g.scrollTop=0;}
  wasOpen=open;lastHash=location.hash;
 },250);
+})();
+
+
+/* ===== v22: category title instant + search really resets =====
+   Title lag: fix96() only ran in the 300ms-debounced body observer
+   (childList only), so breadcrumb/title trailed the category click.
+   Now: set title/breadcrumb immediately on the click itself, and watch
+   #catCount characterData for the native scope update.
+   Search reset: reset buttons never cleared the search inputs, so the
+   old term kept filtering after "Réinitialiser". Clear every search
+   field (native + app + sidebar) on reset, category, Home and
+   Tout voir, and notify the native search handler once. */
+(function(){
+"use strict";
+function slug(v){return (v||"").toLowerCase().normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function setTitle(label){
+ if(!label)return;
+ label=label.replace(/\s+/g," ").trim();
+ if(/^(tout|tous|toutes( les cat[ée]gories)?)$/i.test(label))label="Chaussures";
+ var crumb=document.querySelector("#produits .crumb .f9-crumb-cat");
+ if(crumb&&crumb.textContent!==label)crumb.textContent=label;
+ var title=label==="Chaussures"?"COLLECTION":label.toUpperCase();
+ var t1=document.getElementById("heroTitle1");
+ if(t1&&t1.textContent.trim()!==title)t1.textContent=title;
+ var h1=document.querySelector("main .coll-head h1");
+ if(h1){var sl=label==="Chaussures"?"":slug(label);
+  if((h1.dataset.f9Cat||"")!==sl)h1.dataset.f9Cat=sl;}
+}
+function titleFromCount(){
+ var cc=document.getElementById("catCount");if(!cc)return;
+ var m=cc.textContent.split("—")[1];if(!m)return;
+ m=m.trim();if(m)setTitle(m);
+}
+var watched=null;
+function watchCount(){
+ var cc=document.getElementById("catCount");
+ if(!cc||cc===watched)return;watched=cc;
+ new MutationObserver(titleFromCount)
+  .observe(cc,{childList:true,characterData:true,subtree:true});
+ titleFromCount();
+}
+watchCount();setInterval(watchCount,1000);
+function clearSearch(){
+ var main=document.getElementById("catSearch"),had=main&&main.value;
+ document.querySelectorAll('#catSearch,.f9-app-search input,.f10-side-search input,#produits input[type="search"],header.nav input[type="search"]')
+  .forEach(function(i){if(i.value)i.value="";});
+ if(main&&had)main.dispatchEvent(new Event("input",{bubbles:true}));
+}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ var cat=t.closest("#v70Cats button[data-v70cat]");
+ if(cat){clearSearch();setTitle(cat.textContent);return;}
+ var nav=t.closest("header.nav [data-audience],header.nav [data-tile],#mobileMenu a,.f9-mobile-cats [data-f9-aud]");
+ if(nav){clearSearch();
+  var lbl=nav.textContent.trim();
+  if(lbl&&!/^(store|catalogue)$/i.test(lbl))setTitle(lbl);
+  else if(/^(store|catalogue)$/i.test(lbl))setTitle("Chaussures");
+  return;}
+ if(t.closest("#resetFilters,.f9-reset,#wsFReset")){clearSearch();setTitle("Chaussures");return;}
+ if(t.closest('.f9-app-bottomnav button[data-act="home"],.f10-side [data-a="home"],header.nav .logo,#navCatalogue,.f9-app-all')){
+  clearSearch();setTitle("Chaussures");}
+},true);
 })();
