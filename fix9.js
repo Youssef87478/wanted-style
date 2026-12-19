@@ -1832,12 +1832,17 @@ function doAdd24(card,size,btn){
  return ok;}
 function openPicker24(card,btn,sizes){
  var old=card.querySelector(".f19-sizes");
- if(old){old.remove();return;} /* tap again = close */
+ if(old){old.remove();var ob=card.querySelector(".f25-picker-bg");if(ob)ob.remove();return;}
  var pick=document.createElement("div");
- pick.className="f19-sizes f24-sizes";
+ pick.className="f19-sizes f24-sizes f25-picker";
  pick.setAttribute("role","group");
  pick.setAttribute("aria-label","Choisissez votre pointure");
- pick.innerHTML='<span class="f19-sizes-label">Choisissez votre pointure :</span>';
+ var nm=(card.querySelector("h3")||{}).textContent||"Produit";
+ pick.innerHTML='<button type="button" class="f25-picker-x" aria-label="Fermer">✕</button>'+
+  '<span class="f19-sizes-label"></span>';
+ pick.querySelector(".f19-sizes-label").textContent=nm.trim()+" — choisissez votre pointure :";
+ var bd=document.createElement("div");bd.className="f25-picker-bg";
+ bd.setAttribute("aria-hidden","true");card.appendChild(bd);
  sizes.forEach(function(sz){
   var chip=document.createElement("button");
   chip.type="button";chip.className="f19-size f24-size";
@@ -1855,7 +1860,7 @@ document.addEventListener("click",function(e){
  var t=e.target;if(!t.closest)return;
  var chip=t.closest("#catGrid .f19-size");
  if(chip){
-  e.preventDefault();e.stopPropagation();
+  e.preventDefault();e.stopImmediatePropagation();
   var cardC=chip.closest("article.card");if(!cardC)return;
   var size=chip.getAttribute("data-f24-size")||chip.textContent.trim();
   chip.parentNode.querySelectorAll(".f19-size").forEach(function(x){
@@ -1863,11 +1868,11 @@ document.addEventListener("click",function(e){
   var btnC=cardC.querySelector(".f19-add");
   if(doAdd24(cardC,size,btnC)){
    var pick=chip.closest(".f19-sizes");
-   setTimeout(function(){if(pick&&pick.parentNode)pick.remove();},350);}
+   setTimeout(function(){if(pick&&pick.parentNode)pick.remove();var bb=cardC.querySelector(".f25-picker-bg");if(bb)bb.remove();},350);}
   return;}
  var btn=t.closest("#catGrid .f19-add");
  if(!btn)return;
- e.preventDefault();e.stopPropagation();
+ e.preventDefault();e.stopImmediatePropagation();
  if(btn.disabled)return;
  var card=btn.closest("article.card");if(!card)return;
  var p=prodOf(card),sizes=sizesOf24(card,p.prod);
@@ -1965,4 +1970,240 @@ function crumb24(){
 function run24(){favRescue();crumb24();}
 run24();setInterval(run24,600);
 window.addEventListener("hashchange",function(){setTimeout(crumb24,120);});
+})();
+
+/* ===== v25: Ajouter root cause + Air first + hearts + Favoris pager
+   + side menu separation (Adidas-clean: each thing in its place) =====
+   1. Ajouter dead, real root causes stacked:
+      a) TWO handlers owned the same button: per-button onclick from
+         v19/v23 (toggle: open picker / remove picker) AND the v24
+         delegated capture handler. Depending on which button instance
+         a rerender left in the DOM, a tap could open then instantly
+         close the picker, or hit a button whose onclick belonged to a
+         replaced card — visible button, no visible effect.
+         Fix: v24 delegated handler is the ONLY owner (stopImmediate-
+         Propagation there); every legacy onclick on .f19-add/.f19-size
+         is cleared here on every pass, so no second toggle can fire.
+      b) The picker rendered INSIDE the card, under sticky category
+         bar / bottom nav, clipped by card overflow — even when it
+         opened, the client often never saw it. Fix: picker is now a
+         fixed bottom sheet (CSS v25) with backdrop, product name,
+         big pointure chips and a ✕ — always visible on the phone.
+   2. Air Orange first: tidy.js regroups the grid by model (Mind Sport
+      rank 0, Air rank 50) after every rerender, so DOM pinning alone
+      ping-pongs and loses. Visual order -9999 (CSS) + class reapplied
+      here wins without fighting tidy; DOM move is throttled. Explicit
+      sort/search/other category/favoris still respected.
+   3. Hearts: repainted from the local+account union, red fill CSS for
+      every heart variant (card, sheet, buy bar), counter = union.
+   4. AFFICHER PLUS in Favoris: the pager was rebuilt only after the
+      native catalogue finished expanding, so a stale AFFICHER PLUS
+      stayed visible over 2 favorites. Here it is hidden whenever the
+      favorite count fits one page, and the info reads "X / X favoris".
+   5. Side menu (hamburger panel + desktop sidebar): rebuilt in clear
+      separated sections — CATALOGUE / MON COMPTE / AIDE — each row
+      goes DIRECTLY to its place: categories click the real one-line
+      category filter (same handler as the bar, scrolls to catalogue),
+      Favoris opens favorites, Panier/Compte open their drawers.
+      Old clone links (no handler / wrong destination) are gone. */
+(function(){
+"use strict";
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function favIds25(){
+ var out=[];
+ try{(JSON.parse(localStorage.getItem("ws_fav_ids_v14")||"[]")||[])
+  .forEach(function(id){if(id&&out.indexOf(id)<0)out.push(id);});}catch(e){}
+ try{var c=JSON.parse(localStorage.getItem("ws_client_session_v1")||"null");
+  var u=c&&(c.profile||c.client||c);
+  if(u&&Array.isArray(u.favorites))u.favorites.forEach(function(id){
+   if(id&&out.indexOf(id)<0)out.push(id);});}catch(e){}
+ return out;}
+/* --- 1. legacy onclicks off: one owner for Ajouter --- */
+function clearLegacy(){
+ $$("#catGrid .f19-add,#catGrid .f19-size").forEach(function(b){
+  if(b.onclick)b.onclick=null;});}
+/* picker close: ✕, backdrop, Escape */
+function closePickers(){
+ $$("#catGrid .f19-sizes").forEach(function(p){p.remove();});
+ $$("#catGrid .f25-picker-bg").forEach(function(p){p.remove();});}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ if(t.closest(".f25-picker-x,.f25-picker-bg")){
+  e.preventDefault();e.stopImmediatePropagation();closePickers();}
+},true);
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape")closePickers();});
+/* --- 2. Air Orange first (visual, no tidy fight) --- */
+var lastAirMove=0;
+function airFirst(){
+ var grid=document.getElementById("catGrid");if(!grid)return;
+ var card=grid.querySelector('article.card[data-pid="air-orange-noir"]');
+ if(!card)return;
+ var sort=document.getElementById("sortSel");
+ var sorting=sort&&sort.value&&sort.value!=="featured";
+ var searching=$$('#catSearch,input[type="search"]').some(function(i){
+  return i.value&&i.value.trim();});
+ var sel=$("#v70Cats button.sel");
+ var cat=sel?sel.getAttribute("data-v70cat"):"tout";
+ var inScope=!cat||/^(tout|homme|sport)$/i.test(cat);
+ var fav=document.body.classList.contains("f14-fav-only");
+ if(sorting||searching||!inScope||fav){
+  card.classList.remove("f25-air-first");
+  if(card.style.getPropertyValue("order")==="-9999")
+   card.style.removeProperty("order");
+  return;}
+ if(!card.classList.contains("f18-highlight"))
+  card.classList.add("f18-highlight");
+ if(!card.classList.contains("f25-air-first"))
+  card.classList.add("f25-air-first");
+ if(card.style.getPropertyValue("order")!=="-9999"||
+    card.style.getPropertyPriority("order")!=="important")
+  card.style.setProperty("order","-9999","important");
+ if(card.classList.contains("f9-page-hidden"))
+  card.classList.remove("f9-page-hidden");
+ if(card.style.display==="none")card.style.removeProperty("display");
+ var ph=card.querySelector(".ph");
+ if(ph&&!ph.querySelector(".f18-badge")){
+  var b=document.createElement("span");b.className="f18-badge";
+  b.textContent="★ NOUVEAU";ph.appendChild(b);}
+ /* DOM first too, throttled so tidy regroup cannot loop with us */
+ var now=Date.now();
+ if(grid.firstElementChild!==card&&now-lastAirMove>2500){
+  lastAirMove=now;grid.insertBefore(card,grid.firstElementChild);}}
+/* --- 3+4. hearts repaint + Favoris pager --- */
+function heartsAndPager(){
+ var ids=favIds25();
+ $$("#catGrid article.card").forEach(function(c){
+  var id=c.getAttribute("data-pid")||"";
+  var on=ids.indexOf(id)>-1;
+  if(on!==c.classList.contains("f14-is-fav"))
+   c.classList.toggle("f14-is-fav",on);
+  var h=c.querySelector(".fav-btn");
+  if(h){
+   if(h.classList.contains("sel")!==on)h.classList.toggle("sel",on);
+   var ap=on?"true":"false";
+   if(h.getAttribute("aria-pressed")!==ap)h.setAttribute("aria-pressed",ap);}});
+ $$(".f10-n-fav").forEach(function(el){
+  if(el.textContent!==String(ids.length))el.textContent=ids.length;});
+ if(!document.body.classList.contains("f14-fav-only")){
+  var nm=document.getElementById("loadMoreBtn");
+  if(nm&&nm.dataset.f25Hid){delete nm.dataset.f25Hid;nm.hidden=false;}
+  return;}
+ /* favorite cards always visible in Favoris view */
+ var present=0;
+ $$("#catGrid article.card.f14-is-fav").forEach(function(c){
+  present++;
+  if(c.classList.contains("f9-page-hidden"))
+   c.classList.remove("f9-page-hidden");
+  if(c.style.display==="none")c.style.removeProperty("display");});
+ var more=$(".f9-pager .f9-more"),info=$(".f9-pager .f9-page-info");
+ var nativeMore=document.getElementById("loadMoreBtn");
+ if(ids.length<=24){
+  if(more)more.style.setProperty("display","none","important");
+  if(nativeMore&&!nativeMore.hidden){
+   nativeMore.dataset.f25Hid="1";nativeMore.hidden=true;}
+  if(info){
+   var want=ids.length?ids.length+" / "+ids.length+" favori"+
+     (ids.length>1?"s":""):"Aucun favori pour le moment";
+   if(info.textContent!==want)info.textContent=want;}}
+ else if(more)more.style.removeProperty("display");}
+/* --- 5. side menu: separated sections, direct destinations --- */
+var CATS25=[["tout","Tout le catalogue"],["homme","Homme"],
+ ["femme","Femme"],["enfants","Enfants"],
+ ["portefeuilles","Portefeuilles"],["nouveau","Nouveautés"],
+ ["packs","Packs"]];
+function goCat(key){
+ if(window.__f9SetFav)window.__f9SetFav(false);
+ var b=document.querySelector('#v70Cats button[data-v70cat="'+key+'"]');
+ if(b){b.click();return;}
+ var sec=document.getElementById("produits");
+ if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});}
+function closeMenu(){
+ var p=document.getElementById("mobileMenu");
+ if(p)p.classList.remove("open");
+ var btn=document.getElementById("mobileMenuBtn");
+ if(btn){btn.setAttribute("aria-expanded","false");btn.textContent="☰";}}
+function menuRow(label,act,key,href){
+ var r=document.createElement(href?"a":"button");
+ r.className="f25-menu-row";r.setAttribute("data-f25-act",act);
+ if(key)r.setAttribute("data-f25-cat",key);
+ if(href){r.href=href;r.target="_blank";r.rel="noopener";}
+ else r.type="button";
+ r.innerHTML='<span></span><span class="f25-menu-chev" aria-hidden="true">›</span>';
+ r.querySelector("span").textContent=label;
+ return r;}
+function buildMenu(){
+ var header=$("header.nav");if(!header)return;
+ var panel=document.getElementById("mobileMenu");
+ if(!panel){panel=document.createElement("nav");panel.id="mobileMenu";
+  panel.setAttribute("aria-label","Menu");header.appendChild(panel);}
+ if(panel.dataset.f25==="1"&&panel.querySelector(".f25-menu-sec")){
+  syncMenuActive(panel);return;}
+ panel.dataset.f25="1";panel.dataset.f97="1"; /* mobileMenu97: hands off */
+ panel.innerHTML="";
+ function section(title,rows){
+  var sec=document.createElement("div");sec.className="f25-menu-sec";
+  var h=document.createElement("div");h.className="f25-menu-title";
+  h.textContent=title;sec.appendChild(h);
+  rows.forEach(function(r){sec.appendChild(r);});
+  panel.appendChild(sec);}
+ section("Catalogue",CATS25.map(function(c){
+  return menuRow(c[1],"cat",c[0]);}));
+ section("Mon compte",[
+  menuRow("Favoris","fav"),menuRow("Panier / Commandes","cart"),
+  menuRow("Compte","account")]);
+ section("Aide",[
+  menuRow("WhatsApp — 0708787459","wa",null,
+   "https://wa.me/212708787459"),
+  menuRow("Instagram — @wantedstore.ma","ig",null,
+   "https://www.instagram.com/wantedstore.ma/")]);
+ syncMenuActive(panel);}
+function syncMenuActive(panel){
+ var sel=$("#v70Cats button.sel");
+ var key=sel?sel.getAttribute("data-v70cat"):"tout";
+ $$(".f25-menu-row[data-f25-cat]",panel).forEach(function(r){
+  var on=r.getAttribute("data-f25-cat")===key&&
+   !document.body.classList.contains("f14-fav-only");
+  if(on!==r.classList.contains("on"))r.classList.toggle("on",on);});}
+/* desktop sidebar: same separated categories, direct clicks */
+function buildSideCats(){
+ var side=$(".f10-side");if(!side)return;
+ if(side.querySelector(".f25-side-cats"))return;
+ var nav=side.querySelector("nav");if(!nav)return;
+ var box=document.createElement("div");box.className="f25-side-cats";
+ var h=document.createElement("div");h.className="f25-menu-title";
+ h.textContent="Catalogue";box.appendChild(h);
+ CATS25.forEach(function(c){
+  var b=document.createElement("button");b.type="button";
+  b.setAttribute("data-f25-act","cat");
+  b.setAttribute("data-f25-cat",c[0]);b.textContent=c[1];
+  box.appendChild(b);});
+ nav.after(box);}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ var row=t.closest("[data-f25-act]");if(!row)return;
+ var act=row.getAttribute("data-f25-act");
+ if(act==="wa"||act==="ig"){closeMenu();return;} /* real links */
+ e.preventDefault();e.stopImmediatePropagation();
+ closeMenu();
+ if(act==="cat")goCat(row.getAttribute("data-f25-cat"));
+ else if(act==="fav"){
+  if(window.__f9SetFav)window.__f9SetFav(true);
+  var sec=document.getElementById("produits");
+  if(sec)setTimeout(function(){
+   sec.scrollIntoView({behavior:"smooth",block:"start"});},60);}
+ else if(act==="cart"){var cf=document.getElementById("cartFab");
+  if(cf)cf.click();}
+ else if(act==="account"){var af=document.getElementById("accountFab");
+  if(af)af.click();}
+},true);
+function run25(){
+ clearLegacy();airFirst();heartsAndPager();
+ buildMenu();buildSideCats();}
+run25();setInterval(run25,450);
+var g25=document.getElementById("catGrid");
+if(g25)new MutationObserver(function(){
+ clearTimeout(g25.__f25t);g25.__f25t=setTimeout(run25,120);})
+ .observe(g25,{childList:true});
 })();

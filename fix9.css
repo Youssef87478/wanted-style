@@ -937,3 +937,74 @@ html body #catGrid article.card .f24-size{
  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
 html body.f14-fav-only #catGrid article.card.f14-is-fav{display:flex!important}
 html body .f14-fav-empty{width:100%!important}
+
+/* ===== v25: Ajouter bottom sheet + Air first + hearts + side menu ===== */
+/* pointure picker: fixed bottom sheet, never clipped/covered in card */
+html body #catGrid .f25-picker-bg{position:fixed!important;inset:0!important;
+ background:rgba(10,10,10,.45)!important;z-index:9980!important}
+html body #produits #catGrid article.card .f19-sizes.f25-picker{
+ position:fixed!important;left:12px!important;right:12px!important;
+ bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
+ z-index:9990!important;background:#fff!important;border:0!important;
+ border-radius:20px!important;padding:20px 16px 16px!important;
+ box-shadow:0 24px 60px rgba(0,0,0,.35)!important;
+ display:flex!important;flex-wrap:wrap!important;gap:8px!important;
+ align-items:center!important;justify-content:center!important;
+ max-width:520px!important;margin:0 auto!important}
+html body #catGrid .f25-picker .f19-sizes-label{flex:1 0 100%!important;
+ text-align:center!important;font-size:15px!important;font-weight:900!important;
+ color:#111!important;padding:0 34px 6px!important}
+html body #catGrid .f25-picker .f24-size{min-width:56px!important;
+ min-height:52px!important;font-size:16px!important;border-radius:14px!important}
+html body #catGrid .f25-picker-x{position:absolute!important;top:10px!important;
+ right:10px!important;width:38px!important;height:38px!important;
+ border-radius:50%!important;border:1px solid #eee!important;
+ background:#fff!important;color:#111!important;font-size:16px!important;
+ cursor:pointer!important;pointer-events:auto!important;z-index:2!important}
+/* Air Orange visually first in default view */
+html body #catGrid article.card.f25-air-first{order:-9999!important}
+html body #produits #catGrid{grid-auto-flow:dense!important}
+/* hearts red in every variant when on */
+html body #catGrid article.card .fav-btn.sel svg,
+html body #modalFav.sel svg,html body #wsBuyBar .sel svg{
+ fill:#e11d2e!important;stroke:#e11d2e!important}
+html body #catGrid article.card .fav-btn{pointer-events:auto!important}
+/* side menu: separated sections, clear rows, above sticky bars */
+html body #mobileMenu{max-height:calc(100dvh - 70px)!important;
+ overflow-y:auto!important;z-index:990!important;
+ padding:6px 18px 18px!important;background:#fff!important}
+html body .f25-menu-sec{padding:14px 0 6px!important;
+ border-bottom:1px solid #eee!important}
+html body .f25-menu-sec:last-child{border-bottom:0!important}
+html body .f25-menu-title{font-size:11px!important;font-weight:900!important;
+ letter-spacing:.14em!important;text-transform:uppercase!important;
+ color:#888!important;padding:0 2px 8px!important}
+html body #mobileMenu .f25-menu-row{display:flex!important;
+ align-items:center!important;justify-content:space-between!important;
+ width:100%!important;box-sizing:border-box!important;
+ padding:14px 6px!important;border:0!important;background:none!important;
+ border-bottom:1px solid #f3f3f3!important;color:#111!important;
+ font:inherit!important;font-size:16px!important;font-weight:800!important;
+ text-align:left!important;text-decoration:none!important;cursor:pointer!important;
+ min-height:50px!important;pointer-events:auto!important}
+html body #mobileMenu .f25-menu-row:last-child{border-bottom:0!important}
+html body #mobileMenu .f25-menu-row.on{color:#e10600!important}
+html body .f25-menu-chev{color:#bbb!important;font-size:20px!important;
+ font-weight:400!important}
+/* desktop sidebar categories, separated from account nav */
+html body .f10-side .f25-side-cats{display:grid!important;gap:2px!important;
+ margin-top:18px!important;padding-top:16px!important;
+ border-top:1px solid rgba(255,255,255,.16)!important}
+html body .f10-side .f25-side-cats .f25-menu-title{color:#9a9ab5!important}
+html body .f10-side .f25-side-cats button{display:block!important;
+ width:100%!important;text-align:left!important;background:transparent!important;
+ border:0!important;color:#c9c9dd!important;padding:11px 14px!important;
+ border-radius:12px!important;font-weight:800!important;font-size:15px!important;
+ cursor:pointer!important;box-sizing:border-box!important}
+html body .f10-side .f25-side-cats button:hover{background:#2a2a72!important;
+ color:#fff!important}
+html body.f10-collapsed .f10-side .f25-side-cats{display:none!important}
+/* filter sidebar separation: each group in its place */
+html body #produits aside.filters .f-group{border-top:1px solid #eee!important;
+ padding:18px 0 10px!important}
+html body #produits aside.filters .f-group:first-child{border-top:0!important}
