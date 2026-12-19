@@ -1146,3 +1146,53 @@
   }
   setInterval(run, 1000); run();
 })();
+
+/* v46c — finition simple & claire : Bonjour, actif noir, badges rouges,
+   icônes Promo/Livraison, pas d’or. */
+(function () {
+  "use strict";
+  function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function txt(el) { return (el && el.textContent || "").trim(); }
+  function paint(el, prop, val) {
+    if (el) el.style.setProperty(prop, val, "important");
+  }
+  var ICON = {
+    Promo: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>',
+    Livraison: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6h12v10H2z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg>'
+  };
+  function run() {
+    try {
+      var root = document.querySelector("#dashboard");
+      if (!root) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) {
+        if (n.nodeValue.indexOf("Hi, Youssef") >= 0)
+          n.nodeValue = n.nodeValue.replace("Hi, Youssef", "Bonjour, Youssef");
+      }
+      qa(".dash-tabs button,.adm-side button,[role=tablist] button", root)
+        .forEach(function (b) {
+          var label = txt(b).replace(/\d+$/, "").trim();
+          if (ICON[label] && !b.querySelector("svg")) {
+            var s = document.createElement("span");
+            s.innerHTML = ICON[label];
+            b.insertBefore(s, b.firstChild);
+          }
+          var sel = b.classList.contains("sel") || b.classList.contains("active") ||
+            b.classList.contains("on");
+          if (sel) {
+            paint(b, "background-color", "#111");
+            paint(b, "color", "#fff");
+            qa("span", b).forEach(function (s) { paint(s, "color", "#fff"); });
+          }
+          qa(".tab-badge,[class*=badge]", b).forEach(function (s) {
+            paint(s, "background-color", "#E10600");
+            paint(s, "color", "#fff");
+          });
+        });
+      qa(".dash-brand span", root).forEach(function (s) {
+        paint(s, "color", "#5B6472");
+      });
+    } catch (e) {}
+  }
+  setInterval(run, 1000); run();
+})();
