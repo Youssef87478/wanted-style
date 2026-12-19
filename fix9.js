@@ -3142,3 +3142,6 @@ setInterval(tick,700);tick();})();
 
 /* v45 follow-up — DH spacing, empty total, footer duplicate */
 (function(){function run(){try{document.querySelectorAll('small,span,strong,b').forEach(function(e){if(e.children.length===0&&e.textContent.trim()==='DH')e.classList.add('ws45-dh');if(e.children.length===0&&e.textContent.trim()==='--')e.textContent='—';});document.querySelectorAll('footer *').forEach(function(e){if(e.children.length===0&&/Premium/.test(e.textContent)&&/179/.test(e.textContent))e.style.setProperty('display','none','important');});}catch(err){}}setInterval(run,1000);run();})();
+
+/* v45 text keeper — total and footer duplicate are text nodes */
+(function(){function run(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var p=n.parentNode;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName))continue;var v=n.nodeValue;if(/WANTED STYLE Premium/.test(v)&&/179/.test(v)){n.nodeValue='';continue;}var nv=v.replace(/--\s*DH/g,'— DH').replace(/(\d)DH/g,'$1 DH');if(nv!==v)n.nodeValue=nv;}}catch(e){}}setInterval(run,300);run();})();
