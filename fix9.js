@@ -43,6 +43,9 @@ function applyPage(){var grid=document.getElementById("catGrid");if(!grid)return
   b.onclick=function(){page=i;applyPage();
    var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});};
   nav.appendChild(b);})(i);}
+ if(page<pages){var more=document.createElement("button");more.type="button";more.className="f9-more";
+  more.textContent="Show more";more.onclick=function(){page=page+1;applyPage();};
+  nav.insertBefore(more,nav.children[1]||null);}
  grid.after(nav);buildColorOptions();}
 var COLORS=["noir","blanc","beige","gris","bleu","rouge","vert","rose","marron","camel","olive","bordeaux","orange","menthe","cafe","brun","kaki","marine","creme"];
 function buildColorOptions(){var sel=document.querySelector(".f9-color select");if(!sel)return;
@@ -56,17 +59,17 @@ function buildColorOptions(){var sel=document.querySelector(".f9-color select");
   return '<option value="'+c+'">'+c[0].toUpperCase()+c.slice(1)+"</option>";}).join("");
  sel.value=present.indexOf(color)>-1?color:"all";if(sel.value==="all")color="all";}
 function colorFilter(){if(document.querySelector(".f9-color"))return;
- var bar=document.querySelector("#produits .toolbar")||document.querySelector(".toolbar");if(!bar)return;
- var d=document.createElement("div");d.className="f9-color";
- d.innerHTML='<label>Couleur <select aria-label="Filtrer par couleur"><option value="all">Toutes</option></select></label>'+
- '<button type="button" class="f9-reset">Réinitialiser les filtres</button>';
+ var bar=document.querySelector("#produits .filters");if(!bar)return;
+ var d=document.createElement("div");d.className="f-group f9-color";
+ d.innerHTML='<div class="f-title">Couleur <i>⌄</i></div><label><select aria-label="Filtrer par couleur"><option value="all">Toutes</option></select></label>'+
+ '<button type="button" class="f9-reset">Réinitialiser</button>';
  d.querySelector("select").onchange=function(e){color=e.target.value;page=1;applyPage();};
  d.querySelector(".f9-reset").onclick=function(){color="all";page=1;
   d.querySelector("select").value="all";
   var ws=document.getElementById("wsFReset");if(ws)ws.click();
   var main=document.getElementById("resetFilters");if(main)main.click();
   setTimeout(applyPage,400);};
- bar.after(d);buildColorOptions();}
+ bar.appendChild(d);buildColorOptions();}
 function footer(){if(document.querySelector(".f9-disclaimer"))return;
  var f=document.querySelector("footer")||document.body;var d=document.createElement("div");
  d.innerHTML='<nav class="f9-footer-links"><a href="#faq">CGV</a><a href="#faq">Retours & échange</a>'+
@@ -75,13 +78,31 @@ function footer(){if(document.querySelector(".f9-disclaimer"))return;
  '<a href="https://www.tiktok.com/@wanted.style.ma">TikTok</a></nav>'+
  '<p class="f9-disclaimer">Sabots Style Crocs dès 129 DH • Portefeuilles 129 DH. Non affilié à Crocs®. Avis clients affichés uniquement s’ils sont réels.</p>';
  f.appendChild(d);}
-function hero(){var h=document.querySelector("main section,section");if(!h||document.querySelector(".f9-hero-cta"))return;
- var d=document.createElement("div");d.innerHTML='<a class="f9-hero-cta" href="https://wa.me/212708787459">Commander sur WhatsApp</a>'+
- '<div class="f9-trust"><span>Livraison offerte à Laâyoune</span><span>Paiement à la livraison</span><span>Échange de pointure via WhatsApp</span></div>';
- h.appendChild(d);}
-function run(){rename(document.body);killEnglishFaq();lazy();colorFilter();footer();hero();watchGrid();applyPage();}
+function cleanup(){
+ document.querySelectorAll("#wsFilterBar,.v104-bottom-nav,.cat-quick,#produits .chips,#produits .f-note,#produits .tiles,#produits .trust,#produits .price-pills,.f9-hero-cta,.f9-trust").forEach(function(n){n.remove();});
+ var grid=document.getElementById("catGrid");
+ if(grid)Array.prototype.slice.call(grid.children).forEach(function(n){
+  if(!n.classList.contains("card")&&!n.classList.contains("empty"))n.remove();});
+ var t1=document.getElementById("heroTitle1");if(t1&&t1.textContent!=="COLLECTION")t1.textContent="COLLECTION";
+ var crumb=document.querySelector("#produits .crumb");
+ if(crumb&&!crumb.dataset.f9){crumb.dataset.f9="1";
+  crumb.innerHTML='<a href="#top">Accueil</a><span class="sep">›</span><b>Collection</b>';}
+ document.querySelectorAll("#produits .f-group .f-title").forEach(function(t){
+  if(t.dataset.f9)return;t.dataset.f9="1";
+  t.addEventListener("click",function(){var g=t.parentElement;
+   if(window.innerWidth<=760)g.classList.toggle("f9-open");
+   else g.classList.toggle("f9-closed");});});
+ var icons=document.querySelector("header.nav .nav-icons");
+ if(icons&&!icons.querySelector(".f9-heart")){
+  var a=document.createElement("a");a.className="icon-btn f9-heart";a.href="#produits";
+  a.setAttribute("aria-label","Favoris");
+  a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.6-3.5 6.9-8.5 10.9Z"/></svg>';
+  var cart=document.getElementById("cartFab");
+  if(cart)icons.insertBefore(a,cart);else icons.appendChild(a);}
+}
+function run(){rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();watchGrid();applyPage();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
-var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){rename(document.body);killEnglishFaq();lazy();},400);})
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){rename(document.body);killEnglishFaq();lazy();cleanup();},400);})
  .observe(document.body,{childList:true,subtree:true});
 function watchGrid(){var grid=document.getElementById("catGrid");
  if(!grid||gridObs)return;
