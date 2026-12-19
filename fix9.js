@@ -2527,3 +2527,26 @@ document.addEventListener("keydown",function(e){
  if(modal&&modal.classList.contains("open")&&x)x.click();
 });
 })();
+
+/* v32 sheet blank fix */
+/* ===== v32: sheet opens at the top, never mid-cream (append to fix9.js) =====
+   Companion to v32-sheet-fix.css. The modal keeps its old scrollTop
+   between products, so it can reopen scrolled into an empty area.
+   Reset scroll once per open; guarded, no observer, no loop. */
+(function(){
+"use strict";
+var wasOpen=false;
+function tick(){
+ var modal=document.querySelector("#productModal");
+ if(!modal)return;
+ var open=modal.classList.contains("open");
+ if(open&&!wasOpen){
+  modal.scrollTop=0;
+  var grid=modal.querySelector(".modal-grid");
+  if(grid)grid.scrollTop=0;
+ }
+ wasOpen=open;
+}
+tick();
+setInterval(tick,300);
+})();

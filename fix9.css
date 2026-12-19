@@ -1387,3 +1387,55 @@ html body #produits #catGrid article.card .card-actions .f19-add{
  padding:0 8px!important;margin:0!important;box-sizing:border-box!important;
  font-size:12px!important;line-height:1.15!important;text-align:center!important;
  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* v32 sheet blank fix */
+/* ===== v32: product sheet blank-cream fix =====
+   User screenshots 18:04 / 18:07: sheet opens as an empty cream
+   screen — only the WANTED STYLE top bar (stuck mid-screen), the X
+   and the COMMANDER bar are visible; gallery, title, price, sizes
+   are gone.
+   Root cause: the native .modal is a centred flex container
+   (align/justify center). v21 turned it into a full-screen scroller
+   but never reset display, and v30 inserted .f30-top as a new flex
+   child of #productModal next to .modal-grid. Two flex items in a
+   row: the top bar takes the width, vertically centred, and the
+   real sheet (.modal-grid) is pushed/shrunk out of view.
+   Fix: when open, the modal is a plain block scroller again —
+   top bar first (sticky), sheet grid below it, full width.
+   Closed state untouched (.open only), so nothing shows when shut. */
+html body #productModal.modal.open{
+ display:block!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch!important;
+ overscroll-behavior:contain!important;touch-action:pan-y!important;
+ background:#f3efe4!important}
+html body #productModal.open .f30-top{
+ position:sticky!important;top:0!important;z-index:40!important;
+ width:100%!important;max-width:1180px!important;margin:0 auto!important;
+ box-sizing:border-box!important;flex:none!important}
+html body #productModal.open .modal-grid{
+ display:grid!important;width:100%!important;box-sizing:border-box!important;
+ visibility:visible!important;opacity:1!important;transform:none!important;
+ flex:none!important}
+html body #productModal.open .gal,
+html body #productModal.open .modal-body{
+ visibility:visible!important;opacity:1!important;transform:none!important;
+ min-width:0!important}
+@media(max-width:760px){
+ html body #productModal.modal.open{
+  left:0!important;right:0!important;top:0!important;bottom:0!important;
+  width:100%!important;max-width:100%!important;
+  height:100vh!important;height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;transform:none!important;border-radius:0!important}
+ html body #productModal.open .modal-grid{
+  grid-template-columns:minmax(0,1fr)!important;gap:14px!important;
+  padding:6px 16px calc(96px + env(safe-area-inset-bottom,0px))!important}
+ html body #productModal.open .gal-main{
+  height:44dvh!important;min-height:300px!important;max-height:44dvh!important}
+ html body #productModal.open .gal-main img{
+  width:100%!important;height:100%!important;object-fit:contain!important;
+  display:block!important;visibility:visible!important;opacity:1!important}
+}
+@media(min-width:761px){
+ html body #productModal.open .modal-grid{max-width:1180px!important;margin:0 auto!important}
+}
