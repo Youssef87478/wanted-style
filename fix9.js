@@ -143,7 +143,7 @@ function colorFilter(){if(document.querySelector(".f9-color"))return;
  d.innerHTML='<div class="f-title">Couleur <i>⌄</i></div><label><select aria-label="Filtrer par couleur"><option value="all">Toutes</option></select></label>'+
  '<button type="button" class="f9-reset">Réinitialiser</button>';
  d.querySelector("select").onchange=function(e){color=e.target.value;page=1;shown=PAGE;resetExpand();applyPage();};
- d.querySelector(".f9-reset").onclick=function(){color="all";favOnly=false;page=1;shown=PAGE;
+ d.querySelector(".f9-reset").onclick=function(){color="all";page=1;shown=PAGE;setFav(false);
   d.querySelector("select").value="all";
   var ws=document.getElementById("wsFReset");if(ws)ws.click();
   var main=document.getElementById("resetFilters");if(main)main.click();
@@ -157,6 +157,21 @@ function footer(){if(document.querySelector(".f9-disclaimer"))return;
  '<a href="https://www.tiktok.com/@wanted.style.ma">TikTok</a></nav>'+
  '<p class="f9-disclaimer">Sabots Style Crocs dès 119 DH • Portefeuilles 129 DH. Non affilié à Crocs®. Avis clients affichés uniquement s’ils sont réels.</p>';
  f.appendChild(d);}
+function setFav(on){on=!!on;
+ /* v12: explicit destination state, never toggle-by-proxy. Bottom nav /
+    sidebar "Favoris" always means ON, Home/category/reset always OFF,
+    only the header heart toggles. This fixes the inverted favoris. */
+ var changed=favOnly!==on;favOnly=on;
+ var h=document.querySelector(".f9-heart");
+ if(h){h.classList.toggle("sel",on);h.setAttribute("aria-pressed",on?"true":"false");}
+ document.querySelectorAll('.f9-app-bottomnav button[data-act="fav"],.f10-side nav button[data-a="fav"]').forEach(function(b){b.classList.toggle("on",on);});
+ if(!on){var fb=document.querySelector('.f9-app-bottomnav button[data-act="fav"].on');
+  if(fb){fb.classList.remove("on");
+   var hb=document.querySelector('.f9-app-bottomnav button[data-act="home"]');
+   if(hb)hb.classList.add("on");}}
+ if(changed){page=1;shown=PAGE;resetExpand();applyPage();}}
+window.__f9SetFav=setFav;
+window.__f9FavOn=function(){return favOnly;};
 function cleanup(){
  document.querySelectorAll("#wsFilterBar,.v104-bottom-nav,.cat-quick,#produits .chips,#audienceChips,#chipsList,#produits .f-note,#produits .tiles,#produits .trust,#produits .price-pills,.f9-hero-cta,.f9-trust,#catGrid .model-sep").forEach(function(n){if(n.style.getPropertyValue("display")!=="none"||n.style.getPropertyPriority("display")!=="important")n.style.setProperty("display","none","important");});
  var crumbs=document.querySelectorAll("#produits .crumb");crumbs.forEach(function(n,i){if(i>0)n.remove();});
@@ -174,9 +189,8 @@ function cleanup(){
  var icons=document.querySelector("header.nav .nav-icons");
  if(icons&&!icons.querySelector(".f9-heart")){
   var a=document.createElement("a");a.className="icon-btn f9-heart";a.href="#produits";
-  a.setAttribute("aria-label","Favoris");a.setAttribute("aria-pressed","false");a.addEventListener("click",function(e){e.preventDefault();favOnly=!favOnly;a.setAttribute("aria-pressed",favOnly?"true":"false");a.classList.toggle("sel",favOnly);
-  document.querySelectorAll('.f9-app-bottomnav button[data-act="fav"],.f10-side nav button[data-a="fav"]').forEach(function(b){b.classList.toggle("on",favOnly);});
-  shown=PAGE;applyPage();var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});});
+  a.setAttribute("aria-label","Favoris");a.setAttribute("aria-pressed","false");a.addEventListener("click",function(e){e.preventDefault();setFav(!favOnly);
+  var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});});
   a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.6-3.5 6.9-8.5 10.9Z"/></svg>';
   var cart=document.getElementById("cartFab");
   if(cart)icons.insertBefore(a,cart);else icons.appendChild(a);}
@@ -562,11 +576,8 @@ document.addEventListener("click",function(e){
  if(e.target.closest("#resetFilters,.f9-reset,#wsFReset")){setDesiredSort("");sortSig="";
   /* v10.1 favoris reset: native reset must also leave favorites-only
      mode and clear colour, heart, bottom-nav and sidebar states */
-  favOnly=false;color="all";page=1;shown=PAGE;resetExpand();
-  var fh=document.querySelector(".f9-heart");
-  if(fh){fh.classList.remove("sel");fh.setAttribute("aria-pressed","false");}
+  color="all";page=1;shown=PAGE;resetExpand();setFav(false);
   var cs=document.querySelector(".f9-color select");if(cs)cs.value="all";
-  document.querySelectorAll('.f9-app-bottomnav button[data-act="fav"],.f10-side nav button[data-a="fav"]').forEach(function(b){b.classList.remove("on");});
   setTimeout(applyPage,400);}
  if(e.target.closest(".f9-pager,.f9-color,#loadMoreBtn"))return;
  if(e.target.closest("#produits .toolbar,#produits .chips,#produits aside,#resetFilters")){
@@ -684,7 +695,7 @@ function buildApp(){
    var a=b.dataset.act;
    if(a==="home")window.scrollTo({top:0,behavior:"smooth"});
    else if(a==="cats"){var c=document.getElementById("f9AppCats");if(c)c.scrollIntoView({behavior:"smooth"});}
-   else if(a==="fav"){var h=document.querySelector(".f9-heart");if(h)h.click();}
+   else if(a==="fav"){if(window.__f9SetFav)window.__f9SetFav(true);else{var h=document.querySelector(".f9-heart");if(h)h.click();}var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});}
    else if(a==="orders"){var cf=document.getElementById("cartFab");if(cf)cf.click();}
    else if(a==="account"){var af=document.getElementById("accountFab");if(af)af.click();}};});
   document.body.appendChild(nav);}
@@ -714,7 +725,7 @@ function ensure(){
   var a=b.dataset.act;
   if(a==="home")window.scrollTo({top:0,behavior:"smooth"});
   else if(a==="cats"){var c=document.getElementById("f9AppCats")||document.getElementById("produits");if(c)c.scrollIntoView({behavior:"smooth"});}
-  else if(a==="fav"){var h=document.querySelector(".f9-heart");if(h)h.click();}
+  else if(a==="fav"){if(window.__f9SetFav)window.__f9SetFav(true);else{var h=document.querySelector(".f9-heart");if(h)h.click();}var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});}
   else if(a==="orders"){var cf=document.getElementById("cartFab");if(cf)cf.click();}
   else if(a==="account"){var af=document.getElementById("accountFab");if(af)af.click();}};});
  document.body.appendChild(nav);}
@@ -807,7 +818,7 @@ function build(){
   if(a==="home")window.scrollTo({top:0,behavior:"smooth"});
   else if(a==="cat"){clickId("navCatalogue");sec.scrollIntoView({behavior:"smooth"});}
   else if(a==="orders")clickId("cartFab");
-  else if(a==="fav"){var h=document.querySelector(".f9-heart");if(h)h.click();}
+  else if(a==="fav"){if(window.__f9SetFav)window.__f9SetFav(true);else{var h=document.querySelector(".f9-heart");if(h)h.click();}var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});}
   else if(a==="account")clickId("accountFab");
   else if(a==="help"){var f=document.querySelector("footer");if(f)f.scrollIntoView({behavior:"smooth"});}};});
  document.body.appendChild(side);document.body.classList.add("f10-on");
@@ -879,27 +890,84 @@ function build(){
 var tries=0,iv=setInterval(function(){build();if(document.querySelector(".f10-dash")||++tries>25)clearInterval(iv);},600);
 })();
 
-/* ===== v11 simple clean: Homme/Femme/Enfants only + favoris exit ===== */
+/* ===== v12 one-line categories, no duplicate filters, favoris explicit =====
+   Categories: Tout / Homme / Femme / Enfants / Portefeuilles, ONE line,
+   horizontal scroll on phone (never wraps into 3 rows of pills).
+   Filters: ONE system per screen — phone/tablet: toolbar selects
+   Prix + Pointure + Couleur + Trier (sidebar hidden); desktop: sidebar
+   Taille + Couleur + Prix (toolbar selects hidden). Couleur select is
+   moved between the two, never duplicated.
+   Favoris: explicit ON from Favoris buttons, OFF from Home/category/
+   reset (see setFav in main IIFE) — no more inverted toggle. */
 (function(){
 "use strict";
-var KEEP=["homme","femme","enfants"],KEEP_TXT=["Homme","Femme","Enfants"];
+var KEEP=["tout","homme","femme","enfants","portefeuilles"];
 function hide(n){if(n.style.getPropertyValue("display")!=="none")n.style.setProperty("display","none","important");}
 function simplify(){
- document.querySelectorAll("#v70Cats button[data-v70cat]").forEach(function(b){
-  if(KEEP.indexOf(b.getAttribute("data-v70cat"))<0)hide(b);});
- document.querySelectorAll(".f9-app-cat").forEach(function(b){
-  if(KEEP_TXT.indexOf(b.textContent.replace(/[^\p{L}]/gu,"").trim())<0)hide(b);});
+ var bar=document.getElementById("v70Cats");
+ if(bar){
+  bar.querySelectorAll("button[data-v70cat]").forEach(function(b){
+   if(KEEP.indexOf(b.getAttribute("data-v70cat"))<0)hide(b);
+   else if(b.style.getPropertyValue("display")==="none")b.style.removeProperty("display");});
+  /* DOM order = Tout Homme Femme Enfants Portefeuilles (guarded) */
+  var want=KEEP.map(function(k){return bar.querySelector('button[data-v70cat="'+k+'"]');}).filter(Boolean);
+  var cur=Array.prototype.slice.call(bar.querySelectorAll("button[data-v70cat]"))
+   .filter(function(b){return KEEP.indexOf(b.getAttribute("data-v70cat"))>-1;});
+  if(want.length&&want.some(function(b,i){return cur[i]!==b;}))
+   want.forEach(function(b){bar.appendChild(b);});
+ }
+ /* duplicate category blocks: circles + HOMME/FEMME ACHETER cards */
+ document.querySelectorAll("#f9AppCats,.f9-mobile-cats").forEach(hide);
+ /* short filter titles only */
+ document.querySelectorAll("#produits aside.filters .f-title").forEach(function(t){
+  if(/ACHETER PAR PRIX/.test(t.textContent)&&t.dataset.v12!=="1"){
+   t.dataset.v12="1";t.innerHTML="PRIX <i>⌄</i>";}});
+ placeColor();
 }
-function favOn(){var h=document.querySelector(".f9-heart");
- return !!(h&&(h.classList.contains("sel")||h.getAttribute("aria-pressed")==="true"));}
-function exitFav(){if(!favOn())return false;
- var h=document.querySelector(".f9-heart");if(h)h.click();return true;}
+function placeColor(){
+ var wrap=document.querySelector(".f9-color");if(!wrap)return;
+ var mobile=window.innerWidth<=1024;
+ var mf=document.querySelector("#produits .toolbar .m-filters");
+ var aside=document.querySelector("#produits .shop>aside.filters");
+ if(mobile&&mf&&wrap.parentElement!==mf){
+  wrap.classList.add("v12-color-in-toolbar");
+  var lab=wrap.querySelector(".f-title");
+  if(lab)lab.innerHTML="Couleur";
+  mf.appendChild(wrap);
+ }else if(!mobile&&aside&&wrap.parentElement!==aside){
+  wrap.classList.remove("v12-color-in-toolbar");
+  var lab2=wrap.querySelector(".f-title");
+  if(lab2)lab2.innerHTML="COULEUR <i>⌄</i>";
+  aside.appendChild(wrap);
+ }
+}
+function exitFav(){if(window.__f9SetFav)window.__f9SetFav(false);}
 document.addEventListener("click",function(e){
- var t=e.target;
- /* leaving Favoris via Home / logo / catalogue / category must restore full catalogue */
- if(t.closest('.f9-app-bottomnav button[data-act="home"],.f10-side [data-a="home"],header.nav .logo,#navCatalogue,.f9-app-all,#v70Cats button,.f9-app-cat')){
-  if(exitFav()&&t.closest('.f9-app-bottomnav button[data-act="home"],header.nav .logo'))
+ var t=e.target;if(!t.closest)return;
+ /* leaving Favoris via Home / logo / catalogue / category / Tout voir */
+ if(t.closest('.f9-app-bottomnav button[data-act="home"],.f9-app-bottomnav button[data-act="cats"],.f10-side [data-a="home"],.f10-side [data-a="cat"],header.nav .logo,#navCatalogue,.f9-app-all,#v70Cats button')){
+  var wasFav=window.__f9FavOn&&window.__f9FavOn();
+  exitFav();
+  if(wasFav&&t.closest('.f9-app-bottomnav button[data-act="home"],header.nav .logo'))
    setTimeout(function(){window.scrollTo({top:0,behavior:"smooth"});},60);}
+ /* bottom-nav Catégories scrolls to the one-line category bar
+    (the old circles section is hidden as a duplicate) */
+ var cats=t.closest('.f9-app-bottomnav button[data-act="cats"]');
+ if(cats){
+  e.stopPropagation();
+  var nav=cats.closest(".f9-app-bottomnav");
+  if(nav)nav.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===cats);});
+  var bar=document.getElementById("v70Cats")||document.getElementById("produits");
+  if(bar)bar.scrollIntoView({behavior:"smooth",block:"start"});}
+ /* header search icon focuses the ONE visible search, no duplicate bar */
+ var sIcon=t.closest('header.nav .nav-icons a[aria-label*="Rechercher"]');
+ if(sIcon){
+  e.preventDefault();e.stopPropagation();
+  var inp=(window.innerWidth>1024&&document.querySelector(".f10-side-search input"))
+   ||document.querySelector(".f9-app-search input");
+  if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});
+   setTimeout(function(){inp.focus();},350);}}
 },true);
+window.addEventListener("resize",placeColor);
 simplify();setInterval(simplify,1000);
 })();
