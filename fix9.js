@@ -1389,7 +1389,7 @@ function adorn19(){
   if(!actions||actions.querySelector(".f19-add"))return;
   var buy=actions.querySelector("[data-buy]");
   var b=document.createElement("button");
-  b.type="button";b.className="btn f19-add";
+  b.type="button";b.className="f19-add";
   b.textContent="🛍 Ajouter au panier";
   if(buy&&buy.disabled){b.disabled=true;b.textContent="Rupture";}
   b.setAttribute("aria-label","Ajouter au panier");
@@ -1418,4 +1418,50 @@ adorn19();setInterval(adorn19,700);
 var g19=document.getElementById("catGrid");
 if(g19)new MutationObserver(function(){clearTimeout(g19.__f19t);
  g19.__f19t=setTimeout(adorn19,120);}).observe(g19,{childList:true});
+})();
+
+/* ===== v20: button order/class repair + single toast =====
+   - Existing .f19-add buttons carried class "btn" -> absolute circle
+     overlap on mobile (see CSS v20). Strip it, keep DOM order
+     COMMANDER first, Ajouter second, on every rerender.
+   - Double toast: native #toast already says "<produit> — pointure
+     42 ajouté au panier" (or the pointure warning); v73 wsToast adds
+     a second generic "Ajouté au panier ✓" at the same spot. Suppress
+     the generic one always; keep other wsToast messages. Also drop
+     duplicate #wsToast elements (same id created twice). */
+(function(){
+"use strict";
+function repair(){
+ document.querySelectorAll("#catGrid article.card .card-actions").forEach(function(a){
+  var buy=a.querySelector("[data-buy]"),add=a.querySelector(".f19-add");
+  if(add)add.classList.remove("btn");
+  if(buy&&add&&buy.nextElementSibling!==add)a.insertBefore(add,buy.nextSibling);
+ });
+ var all=document.querySelectorAll('[id="wsToast"]');
+ for(var i=1;i<all.length;i++)all[i].remove();
+}
+repair();setInterval(repair,700);
+var g=document.getElementById("catGrid");
+if(g)new MutationObserver(function(){clearTimeout(g.__f20t);
+ g.__f20t=setTimeout(repair,80);}).observe(g,{childList:true,subtree:true});
+var wrapped20=null;
+function wrap20(){
+ if(typeof window.wsToast!=="function"||window.wsToast===wrapped20)return;
+ var orig=window.wsToast;
+ wrapped20=function(msg){
+  if(/Ajouté au panier/.test(String(msg||"")))return; /* native toast already shown */
+  var t=document.getElementById("toast");
+  if(t)t.classList.remove("show"); /* never two toasts at once */
+  return orig.apply(this,arguments);
+ };
+ window.wsToast=wrapped20;
+}
+wrap20();setInterval(wrap20,1000);
+/* belt: if both somehow visible, hide the generic one */
+setInterval(function(){
+ var t=document.getElementById("toast"),w=document.getElementById("wsToast");
+ if(t&&w&&t.classList.contains("show")&&
+    (w.classList.contains("show")||w.classList.contains("ws-show")))
+  w.classList.remove("show","ws-show");
+},300);
 })();

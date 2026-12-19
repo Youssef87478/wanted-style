@@ -832,3 +832,17 @@ html body #catGrid .f19-sizes{display:flex!important;flex-wrap:wrap!important;ga
 html body #catGrid .f19-sizes-label{flex:1 0 100%!important;font-size:12px!important;font-weight:800!important;color:#111!important}
 html body #catGrid .f19-size{min-width:42px!important;min-height:42px!important;padding:8px 10px!important;border:1.5px solid #111!important;border-radius:10px!important;background:#fff!important;color:#111!important;font-weight:800!important;font-size:14px!important;cursor:pointer!important}
 html body #catGrid .f19-size.sel{background:#111!important;color:#fff!important}
+
+/* ===== v20: mobile buttons never overlap + one toast only =====
+   Root cause: .f19-add also had class "btn", so collection.css mobile
+   rule #produits .card .btn{position:absolute;right:0;bottom:0;42px circle}
+   lifted Ajouter au panier ON TOP of COMMANDER on phones.
+   Force both buttons back into normal flow, stacked, full width. */
+html body #produits #catGrid article.card .card-actions{display:flex!important;flex-direction:column!important;gap:8px!important;position:static!important;width:100%!important;box-sizing:border-box!important}
+html body #produits #catGrid article.card .card-actions .btn-buy{order:1!important;position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:44px!important;margin:0!important;flex:none!important}
+html body #produits #catGrid article.card .card-actions .f19-add{order:2!important;position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:44px!important;margin:0!important;flex:none!important;font-size:12px!important;display:block!important}
+html body #produits #catGrid article.card .card-actions .f19-add::before,html body #produits #catGrid article.card .card-actions .f19-add::after{content:none!important;display:none!important}
+@media(max-width:768px){
+ html body #produits #catGrid article.card .card-actions{gap:7px!important}
+ html body #produits #catGrid article.card .card-actions .btn-buy,html body #produits #catGrid article.card .card-actions .f19-add{min-height:44px!important;padding:11px 6px!important;font-size:12px!important;letter-spacing:.03em!important;white-space:normal!important}
+}
