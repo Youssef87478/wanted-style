@@ -2662,3 +2662,18 @@ html body .f29-cat{border-color:#e5e5e5!important;background:#ffffff!important}
 html body #produits article{border-color:#e5e5e5!important;background:#ffffff!important}
 html body #produits .toolbar,html body #produits .m-filters{border-color:#e5e5e5!important;background:#ffffff!important}
 html body a{color:#111111}
+
+/* v54 skills — color separation + size scale. Roles: ink=text/action, grey=secondary, line=borders, paper=section bg, red=promo/badge only, green=WhatsApp/success only. Sizes: 12 label, 14 meta, 15 card title, 16 body, 18 price, 28-36 section, 40-64 hero; controls 48, hero CTA 52; spacing 8/12/16/24/32. */
+html body{font-size:16px!important;line-height:1.55!important}
+html body h2{font-size:clamp(28px,3.4vw,36px)!important;line-height:1.15!important;letter-spacing:-.02em!important}
+html body #produits article h3{font-size:15px!important;line-height:1.35!important;color:#111111!important}
+html body #produits article .p,html body #produits article [class*=price]{font-size:18px!important;color:#111111!important;font-variant-numeric:tabular-nums!important}
+html body #produits article button{min-height:48px!important;font-size:14px!important}
+html body .f29-hero-copy button{min-height:52px!important;font-size:15px!important}
+html body .f29-cat{font-size:14px!important;color:#111111!important}
+html body .f29-eyebrow{font-size:12px!important;color:#5b6472!important}
+html body [class*=badge],html body [class*=promo]{background:#e10600!important;color:#ffffff!important}
+html body a[href*="wa.me"],html body button[class*=whatsapp]{background:#127a4a!important;color:#ffffff!important}
+html body input,html body select,html body textarea{min-height:48px!important;font-size:16px!important;border-color:#d1d5db!important;color:#111111!important;background:#ffffff!important}
+html body section{scroll-margin-top:96px!important}
+@media(max-width:760px){html body h2{font-size:28px!important}html body #produits article h3{font-size:14px!important}html body #produits article button{min-height:48px!important}}
