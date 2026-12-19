@@ -3145,3 +3145,6 @@ setInterval(tick,700);tick();})();
 
 /* v45 text keeper — total and footer duplicate are text nodes */
 (function(){function run(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var p=n.parentNode;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName))continue;var v=n.nodeValue;if(/WANTED STYLE Premium/.test(v)&&/179/.test(v)){n.nodeValue='';continue;}var nv=v.replace(/--\s*DH/g,'— DH').replace(/(\d)DH/g,'$1 DH');if(nv!==v)n.nodeValue=nv;}}catch(e){}}setInterval(run,300);run();})();
+
+/* v45 total/footer direct */
+(function(){function run(){try{document.querySelectorAll('div,span,strong,b,p').forEach(function(e){if(e.children.length===0&&e.textContent.trim()==='--DH')e.textContent='— DH';});var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(/Modèles premium/.test(n.nodeValue)&&/Packs/.test(n.nodeValue))n.nodeValue='';}}catch(e){}}setInterval(run,200);run();})();
