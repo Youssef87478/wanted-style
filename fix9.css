@@ -774,3 +774,30 @@ html body .f9-app-bottomnav{border-top:1px solid #e5e5e5!important;box-shadow:no
 html body #catGrid article.card{box-shadow:none!important;border:1px solid #ececec!important}
 html body .f10-side{background:#111!important;border-radius:20px!important}
 html body .f10-side nav button.on{background:#fff!important;color:#111!important}
+
+/* ===== v15 cart: empty state, toast position, spacing ===== */
+/* empty cart: no checkout buttons / form / promo (was shown by !important) */
+html body #cartDrawer.f15-cart-empty .order-choice,
+html body #cartDrawer.f15-cart-empty .drawer-extra,
+html body #cartDrawer.f15-cart-empty .cart-guest,
+html body #cartDrawer.f15-cart-empty .drawer-foot .note,
+html body #cartDrawer.f15-cart-empty #cartBreakdown{display:none!important}
+html body #cartDrawer .empty{border:0!important;background:transparent!important;box-shadow:none!important}
+/* toast: above bottom nav / cart buttons, never covers checkout */
+html body .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;max-width:min(92vw,420px)!important;padding:12px 18px!important;line-height:1.4!important;pointer-events:none!important;z-index:10000!important}
+@media(min-width:1025px){html body .toast{bottom:28px!important}}
+/* spacing: breakdown rows, promo message, form stack */
+html body #cartDrawer .breakdown{display:flex!important;flex-direction:column!important;gap:8px!important;margin:14px 0!important;font-variant-numeric:tabular-nums}
+html body #cartDrawer .b-row{display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:16px!important}
+html body #cartDrawer .b-row span:last-child{white-space:nowrap!important;font-weight:700}
+html body #cartDrawer .b-row.total{border-top:1px solid #e5e5e5!important;padding-top:12px!important;margin-top:4px!important;font-size:16px!important}
+html body #cartDrawer .drawer-extra{display:flex!important;flex-direction:column!important;gap:10px!important}
+html body #cartDrawer .promo-msg{display:block!important;min-height:18px!important;font-size:13px!important;line-height:1.4!important}
+html body #cartDrawer .promo-msg.ok{color:#111!important;font-weight:700!important}
+html body #cartDrawer .promo-msg.bad{color:#b00020!important;font-weight:600!important}
+html body #cartDrawer .cart-guest{display:flex!important;flex-direction:column!important;gap:10px!important;margin:14px 0!important}
+html body #cartDrawer .drawer-foot .note{margin:10px 0 14px!important}
+html body #cartDrawer .ci-info{min-width:0!important;flex:1!important}
+html body #cartDrawer .ci-row{display:flex!important;align-items:center!important;gap:14px!important;margin-top:10px!important}
+html body #cartDrawer .ci-qty output{min-width:28px!important;text-align:center!important;font-weight:700}
+html body #cartDrawer .drawer-items{gap:0!important}

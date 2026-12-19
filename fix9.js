@@ -1039,3 +1039,71 @@ document.addEventListener("click",function(e){
 },true);
 mark();setInterval(mark,700);
 })();
+
+/* ===== v15 cart: stale total / promo / toast / spacing / counter =====
+   Root causes:
+   - Server promo validation (v103) dispatches "change" on the promo
+     input, but native cart/order only listen to "input" -> discount
+     and total stayed stale ("Vérification du code…" forever).
+     Fix: on promo "change" with a cached result, re-render via the
+     zone select's native "change" handler (renderCart / refresh),
+     never dispatch "input" (that would refetch in a loop).
+   - Promo fetch sent the order-form subtotal, not the cart subtotal.
+     v103 reads window.__wsLastSubtotal inside its 450ms debounce,
+     so setting it from the cart breakdown on input is in time.
+   - Dashboard cart counter refreshed only every 2s (lag/stale).
+     Fix: MutationObserver on native #cartCount + click schedules.
+   - Empty cart still showed checkout/form: fix9 ".order-choice
+     {display:flex!important}" beat native inline display:none.
+     Fix: .f15-cart-empty class synced from native counter. */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function cartN(){var e=$("cartCount");var m=e?String(e.textContent).match(/\d+/):null;return m?m[0]:"0";}
+function setText(el,v){if(el&&el.textContent!==String(v))el.textContent=v;}
+function sync(){
+ var n=cartN();
+ document.querySelectorAll(".f10-n-cart,.f10-cart-n").forEach(function(e){setText(e,n);});
+ var head=$("cartHeadCount");if(head)setText(head,n!=="0"?"("+n+")":"");
+ var d=$("cartDrawer");
+ if(d){var empty=n==="0";if(d.classList.contains("f15-cart-empty")!==empty)d.classList.toggle("f15-cart-empty",empty);}
+ /* spacing: "179DH" -> "179 DH" inside cart + toast, guarded */
+ ["cartBreakdown","cartItems","toast"].forEach(function(id){
+  var box=$(id);if(!box)return;
+  var w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),node;
+  while((node=w.nextNode())){
+   if(/\dDH\b/.test(node.nodeValue))node.nodeValue=node.nodeValue.replace(/(\d)DH\b/g,"$1 DH");
+  }
+ });
+}
+var syncT=null;
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(sync,40);}
+/* counter: instant sync when native counter/items change */
+["cartCount","cartHeadCount","cartItems","cartBreakdown"].forEach(function(id){
+ var e=$(id);if(e)new MutationObserver(queueSync).observe(e,{childList:true,characterData:true,subtree:true});
+});
+document.addEventListener("click",function(e){
+ if(e.target.closest&&e.target.closest("#cartDrawer [data-inc],#cartDrawer [data-dec],#cartDrawer [data-remove],[data-buy],.f9-add,#cartFab"))
+  [0,90,320].forEach(function(ms){setTimeout(sync,ms);});
+},true);
+/* promo: correct subtotal for server validation */
+document.addEventListener("input",function(e){
+ if(!e.target||e.target.id!=="cartPromo")return;
+ var row=document.querySelector("#cartBreakdown .b-row span:last-child");
+ var m=row?String(row.textContent).replace(/[^\d]/g,""):"";
+ if(m)window.__wsLastSubtotal=parseInt(m,10);
+},true);
+/* promo: apply cached server result -> fresh total, no input loop */
+var rerendering=false;
+document.addEventListener("change",function(e){
+ var el=e.target;if(!el||["cartPromo","fPromo"].indexOf(el.id)<0)return;
+ var code=String(el.value||"").trim().toUpperCase();if(!code||rerendering)return;
+ var cache=window.__wsPromoCache||{};
+ if(!Object.prototype.hasOwnProperty.call(cache,code))return;
+ var zone=$(el.id==="cartPromo"?"cartZone":"fZone");if(!zone)return;
+ rerendering=true;
+ try{zone.dispatchEvent(new Event("change",{bubbles:true}));}finally{rerendering=false;}
+ [0,90].forEach(function(ms){setTimeout(sync,ms);});
+});
+sync();setInterval(sync,900);
+})();
