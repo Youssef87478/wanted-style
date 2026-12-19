@@ -174,7 +174,9 @@ function cleanup(){
  var icons=document.querySelector("header.nav .nav-icons");
  if(icons&&!icons.querySelector(".f9-heart")){
   var a=document.createElement("a");a.className="icon-btn f9-heart";a.href="#produits";
-  a.setAttribute("aria-label","Favoris");a.setAttribute("aria-pressed","false");a.addEventListener("click",function(e){e.preventDefault();favOnly=!favOnly;a.setAttribute("aria-pressed",favOnly?"true":"false");a.classList.toggle("sel",favOnly);shown=PAGE;applyPage();var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});});
+  a.setAttribute("aria-label","Favoris");a.setAttribute("aria-pressed","false");a.addEventListener("click",function(e){e.preventDefault();favOnly=!favOnly;a.setAttribute("aria-pressed",favOnly?"true":"false");a.classList.toggle("sel",favOnly);
+  document.querySelectorAll('.f9-app-bottomnav button[data-act="fav"],.f10-side nav button[data-a="fav"]').forEach(function(b){b.classList.toggle("on",favOnly);});
+  shown=PAGE;applyPage();var sec=document.getElementById("produits");if(sec)sec.scrollIntoView({behavior:"smooth"});});
   a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.6-3.5 6.9-8.5 10.9Z"/></svg>';
   var cart=document.getElementById("cartFab");
   if(cart)icons.insertBefore(a,cart);else icons.appendChild(a);}
@@ -557,7 +559,15 @@ function watchGrid(){var grid=document.getElementById("catGrid");
   gridTimer=setTimeout(function(){colorFilter();applyPage();},250); /* v9.3 debounce */});
  gridObs.observe(grid,{childList:true});}
 document.addEventListener("click",function(e){
- if(e.target.closest("#resetFilters,.f9-reset")){setDesiredSort("");sortSig="";}
+ if(e.target.closest("#resetFilters,.f9-reset,#wsFReset")){setDesiredSort("");sortSig="";
+  /* v10.1 favoris reset: native reset must also leave favorites-only
+     mode and clear colour, heart, bottom-nav and sidebar states */
+  favOnly=false;color="all";page=1;shown=PAGE;resetExpand();
+  var fh=document.querySelector(".f9-heart");
+  if(fh){fh.classList.remove("sel");fh.setAttribute("aria-pressed","false");}
+  var cs=document.querySelector(".f9-color select");if(cs)cs.value="all";
+  document.querySelectorAll('.f9-app-bottomnav button[data-act="fav"],.f10-side nav button[data-a="fav"]').forEach(function(b){b.classList.remove("on");});
+  setTimeout(applyPage,400);}
  if(e.target.closest(".f9-pager,.f9-color,#loadMoreBtn"))return;
  if(e.target.closest("#produits .toolbar,#produits .chips,#produits aside,#resetFilters")){
   page=1;shown=PAGE;resetExpand();setTimeout(applyPage,400);}});

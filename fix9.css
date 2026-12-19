@@ -611,5 +611,35 @@ html body .f10-orow>span:last-child{margin-left:auto;font-size:22px;color:#999}
 @media(max-width:1024px){
  html body .f10-order{flex:1}
  html body .f10-welcome-r{width:100%}
- html body .f10-app-bottomnav button.on{color:#3b4bff!important}
+ html body .f9-app-bottomnav button.on{color:#3b4bff!important}
+}
+
+/* ===== v10.1 contrast / sticky overlap / favoris reset ===== */
+/* contrast: muted text was #77778c/#999/#888 (below 4.5:1 on white) */
+:root{--f9-grey:#595959}
+html body .f10-welcome p,html body .f10-stat small,html body .f10-chart-nums small,
+html body .f10-bar small,html body .f10-orow small{color:#4a4a63!important}
+html body .f10-orow>span:last-child{color:#4a4a63!important}
+html body .f10-tabs button{color:#3d3d55!important}
+html body .f10-tabs button.on{color:#fff!important}
+html body .f10-side-user small{color:#c9c9dd!important}
+html body .f10-side-search input{border-color:rgba(255,255,255,.4)!important}
+html body .f10-side-search input::placeholder{color:#cfcfe6!important;opacity:1!important}
+html body .f9-app-all{color:#444!important}
+html body .f9-app-bottomnav button{color:#3d3d3d!important}
+html body .f9-app-bottomnav button.on{color:#2438d8!important} /* was green #7aa51c, ~2.9:1 */
+html body .f10-ava{color:#2438d8!important}
+html body a:focus-visible,html body button:focus-visible,html body input:focus-visible,
+html body select:focus-visible{outline:3px solid #2438d8!important;outline-offset:2px!important}
+/* sticky/fixed overlap: native overlay/modal/drawer/order-sheet are
+   z 80/90/90/300, under the fixed v10 sidebar (960) and mobile bottom
+   nav (950), so they covered the product sheet, cart and order form */
+html body .overlay{z-index:970!important}
+html body .modal,html body .drawer{z-index:980!important}
+html body .order-sheet{z-index:990!important}
+html body .toast{z-index:10000!important}
+/* anchors must not slide under the sticky header */
+html body #produits,html body section[id]{scroll-margin-top:78px!important}
+@media(max-width:760px){
+ html body #produits,html body section[id]{scroll-margin-top:70px!important}
 }
