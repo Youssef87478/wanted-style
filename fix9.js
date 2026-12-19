@@ -627,7 +627,7 @@ function buildApp(){
  slideTimer=setInterval(function(){showSlide(slideIdx+1);},5000);
  app.appendChild(hero);app.appendChild(dots);
  /* categories, real filters */
- var cats=[["👟","Sabots","tile","clogs"],["🏃","Mind Sport","tile","sport"],["👨","Homme","audience","homme"],["👩","Femme","audience","femme"],["🧒","Enfants","audience","enfants"],["👛","Portefeuilles","tile","wallets"],["✦","Nouveautés","tile","nouvelle-collection"]];
+ var cats=[["👨","Homme","audience","homme"],["👩","Femme","audience","femme"],["🧒","Enfants","audience","enfants"]]; /* v11: only these three */
  var catSec=el('<div class="f9-app-sec" id="f9AppCats"><div class="f9-app-sec-head"><h3>Catégories</h3><button type="button" class="f9-app-all">Tout voir</button></div><div class="f9-app-cats"></div></div>');
  var row=catSec.querySelector(".f9-app-cats");
  cats.forEach(function(c){var b=el('<button type="button" class="f9-app-cat"><span class="f9-app-cat-ico">'+c[0]+'</span><span>'+c[1]+'</span></button>');
@@ -877,4 +877,29 @@ function build(){
  var oldPop=document.querySelector(".f9-app-popular");if(oldPop)oldPop.style.display="none";
 }
 var tries=0,iv=setInterval(function(){build();if(document.querySelector(".f10-dash")||++tries>25)clearInterval(iv);},600);
+})();
+
+/* ===== v11 simple clean: Homme/Femme/Enfants only + favoris exit ===== */
+(function(){
+"use strict";
+var KEEP=["homme","femme","enfants"],KEEP_TXT=["Homme","Femme","Enfants"];
+function hide(n){if(n.style.getPropertyValue("display")!=="none")n.style.setProperty("display","none","important");}
+function simplify(){
+ document.querySelectorAll("#v70Cats button[data-v70cat]").forEach(function(b){
+  if(KEEP.indexOf(b.getAttribute("data-v70cat"))<0)hide(b);});
+ document.querySelectorAll(".f9-app-cat").forEach(function(b){
+  if(KEEP_TXT.indexOf(b.textContent.replace(/[^\p{L}]/gu,"").trim())<0)hide(b);});
+}
+function favOn(){var h=document.querySelector(".f9-heart");
+ return !!(h&&(h.classList.contains("sel")||h.getAttribute("aria-pressed")==="true"));}
+function exitFav(){if(!favOn())return false;
+ var h=document.querySelector(".f9-heart");if(h)h.click();return true;}
+document.addEventListener("click",function(e){
+ var t=e.target;
+ /* leaving Favoris via Home / logo / catalogue / category must restore full catalogue */
+ if(t.closest('.f9-app-bottomnav button[data-act="home"],.f10-side [data-a="home"],header.nav .logo,#navCatalogue,.f9-app-all,#v70Cats button,.f9-app-cat')){
+  if(exitFav()&&t.closest('.f9-app-bottomnav button[data-act="home"],header.nav .logo'))
+   setTimeout(function(){window.scrollTo({top:0,behavior:"smooth"});},60);}
+},true);
+simplify();setInterval(simplify,1000);
 })();

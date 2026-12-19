@@ -643,3 +643,14 @@ html body #produits,html body section[id]{scroll-margin-top:78px!important}
 @media(max-width:760px){
  html body #produits,html body section[id]{scroll-margin-top:70px!important}
 }
+
+/* ===== v11 simple clean: no sticky category bar, Homme/Femme/Enfants only ===== */
+html body #v70Cats{position:static!important;top:auto!important;z-index:auto!important;justify-content:center!important;flex-wrap:wrap!important;overflow:visible!important;background:transparent!important;border:0!important;padding:14px 4px 4px!important;margin:0 auto!important;max-width:640px!important}
+html body #v70Cats button{border:1px solid #d8d8d8!important;background:#fff!important;color:#111!important;min-height:44px!important;padding:10px 22px!important;font-weight:700!important;box-shadow:none!important}
+html body #v70Cats button.sel{background:#111!important;color:#fff!important;border-color:#111!important}
+html body #v70Cats button:not([data-v70cat="homme"]):not([data-v70cat="femme"]):not([data-v70cat="enfants"]){display:none!important}
+html body .f9-app-cats{justify-content:center!important;overflow:visible!important;flex-wrap:wrap!important}
+/* colour chip selected: label was white on white (collection.css .sel only set border) */
+html body #productModal .color-chip,html body #modalColors .color-chip{background:#fff!important;color:#111!important;border:1px solid #d8d8d8!important}
+html body #productModal .color-chip.sel,html body #modalColors .color-chip.sel{background:#111!important;color:#fff!important;border-color:#111!important;box-shadow:none!important}
+html body #productModal .color-chip.sel *,html body #modalColors .color-chip.sel *{color:#fff!important}
