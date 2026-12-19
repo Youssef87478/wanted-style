@@ -2526,3 +2526,8 @@ html body #produits .toolbar .sort select#sortSel{
  border:1.5px solid #D1D5DB!important;border-radius:12px!important;
  background:#fff!important;color:#111!important;padding:0 12px!important;
  font-size:14px!important;font-weight:600!important}
+
+/* v44 follow-up 2 — equal-height filter cells (label + 48px select) */
+html body #produits .toolbar .m-filters>label,
+html body #produits .toolbar .m-filters .f9-color,
+html body #produits .toolbar .sort{height:72px!important;box-sizing:border-box!important}
