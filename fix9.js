@@ -78,7 +78,7 @@ function footer(){if(document.querySelector(".f9-disclaimer"))return;
  '<a href="https://www.tiktok.com/@wanted.style.ma">TikTok</a></nav>'+
  '<p class="f9-disclaimer">Sabots Style Crocs dès 129 DH • Portefeuilles 129 DH. Non affilié à Crocs®. Avis clients affichés uniquement s’ils sont réels.</p>';
  f.appendChild(d);}
-function cleanup(){
+function cleanup(){document.querySelectorAll("#produits .f-group").forEach(function(g){g.classList.remove("f9-closed");});
  document.querySelectorAll("#wsFilterBar,.v104-bottom-nav,.cat-quick,#produits .chips,#produits .f-note,#produits .tiles,#produits .trust,#produits .price-pills,.f9-hero-cta,.f9-trust").forEach(function(n){n.remove();});
  var grid=document.getElementById("catGrid");
  if(grid)Array.prototype.slice.call(grid.children).forEach(function(n){

@@ -178,3 +178,28 @@ body .f9-disclaimer{text-align:center!important;color:var(--f9-grey)!important;f
  body #productModal .sizes{grid-template-columns:repeat(4,1fr)!important}
  body #productModal #modalTitle{font-size:24px!important}
 }
+
+/* ---- v4 layout-crush fix ---- */
+body #produits,body #produits .wrap,body #produits .shop,body #produits .shop>div{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+body #produits .wrap{width:100%!important}
+body #produits .shop{width:100%!important;grid-template-columns:230px minmax(0,1fr)!important}
+body #produits .shop>div{width:100%!important;overflow:visible!important}
+body #produits .filters{width:230px!important;min-width:0!important;overflow:visible!important}
+body #produits .f-group,body .f9-color{display:block!important;visibility:visible!important;opacity:1!important}
+body #produits .products{width:100%!important;min-width:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body #produits .card{min-width:0!important;width:auto!important;overflow:visible!important}
+body #produits .card-body,body #produits .card-actions{min-width:0!important;width:100%!important;box-sizing:border-box!important}
+body #produits .card-actions{flex-direction:row!important;gap:8px!important}
+body #produits .btn-buy{min-width:0!important;width:100%!important;max-width:100%!important;padding:11px 6px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2!important}
+body #produits .toolbar{width:100%!important;min-width:0!important}
+body #produits .toolbar .search{min-width:0!important}
+@media(max-width:1024px){body #produits .shop{grid-template-columns:230px minmax(0,1fr)!important}body #produits .products{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){
+ body #produits .shop{grid-template-columns:minmax(0,1fr)!important}
+ body #produits .filters{width:100%!important;display:flex!important;overflow-x:auto!important}
+ body #produits .f-group,body .f9-color{display:block!important;flex:0 0 auto!important}
+ body #produits .m-filters{display:flex!important;width:100%!important;min-width:0!important}
+ body #produits .m-filters label{min-width:0!important}
+ body #produits .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 12px!important}
+ body #produits .btn-buy{font-size:10px!important;padding:10px 4px!important;letter-spacing:.06em!important}
+}
