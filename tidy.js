@@ -69,3 +69,59 @@ function start(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
+
+
+/* ===== FICHE PRODUIT UX : barre fixe COMMANDER > WhatsApp + Favoris =====
+   Déplace les boutons existants (mêmes handlers, mêmes commandes). */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function visible(el){if(!el)return false;var s=getComputedStyle(el);if(s.display==="none"||s.visibility==="hidden")return false;var r=el.getBoundingClientRect();return r.width>0&&r.height>0}
+function enhance(){
+  var modal=$("productModal");if(!modal)return;
+  var buy=$("modalBuy"),wa=$("modalWhatsApp"),fav=$("modalFav");
+  if(buy&&!buy.dataset.wsUx){buy.dataset.wsUx="1";buy.innerHTML="COMMANDER<small>Paiement à la livraison · sans compte</small>";buy.setAttribute("aria-label","Commander ce produit")}
+  if(wa&&!wa.dataset.wsUx){wa.dataset.wsUx="1";wa.setAttribute("aria-label","Commander sur WhatsApp")}
+  var price=$("modalPrice");
+  if(price&&!modal.querySelector(".ws-sheet-trust")){
+    var t=document.createElement("div");t.className="ws-sheet-trust";
+    t.innerHTML="<span>🚚 Livraison offerte à Laâyoune</span><span>💵 Paiement à la livraison</span>";
+    price.insertAdjacentElement("afterend",t);
+  }
+  modal.querySelectorAll("div,p").forEach(function(el){
+    if(el.children.length===0&&/Échange pointure/.test(el.textContent)&&el.textContent.length<220)el.style.display="none";
+  });
+  var bar=$("wsBuyBar");
+  if(!bar){
+    bar=document.createElement("div");bar.id="wsBuyBar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Commander ce produit");
+    var row=document.createElement("div");row.className="ws-buy-row";bar.appendChild(row);
+    modal.appendChild(bar);
+  }
+  var row=bar.querySelector(".ws-buy-row");
+  if(buy&&buy.parentNode!==bar)bar.insertBefore(buy,row);
+  if(wa&&wa.parentNode!==row)row.appendChild(wa);
+  if(fav&&fav.parentNode!==row)row.appendChild(fav);
+  var sheet=$("orderSheet");
+  bar.style.display=((modal.classList.contains("open")||document.documentElement.classList.contains("ws-landing"))&&visible(modal)&&!(sheet&&visible(sheet)))?"flex":"none";
+  /* Commande 3 étapes : champs clairs (darija/français), clavier adapté */
+  var name=$("fName"),phone=$("fPhone"),city=$("fCity");
+  if(name){name.placeholder="Smiytek — nom complet";name.autocomplete="name"}
+  if(phone){phone.placeholder="06 XX XX XX XX";phone.setAttribute("inputmode","tel");phone.autocomplete="tel"}
+  if(city){city.placeholder="Mdina — ville (ex : Laâyoune)";city.autocomplete="address-level2"}
+  /* Stock en info-bulle/aria sur les pointures de la commande (texte inchangé) */
+  var stock={};
+  modal.querySelectorAll("#modalSizes .size").forEach(function(b){var m=b.textContent.trim().match(/^(\d+)\s*·\s*(.+)$/);if(m)stock[m[1]]=m[2]});
+  document.querySelectorAll(".ws107-pills button").forEach(function(b){
+    var s=b.textContent.trim();
+    if(stock[s]){b.title="Pointure "+s+" — "+stock[s];b.setAttribute("aria-label","Pointure "+s+", "+stock[s])}
+  });
+  /* Erreur claire : amener la première erreur à l'écran une seule fois */
+  document.querySelectorAll(".ws107-err").forEach(function(e){
+    if(e.classList.contains("show")&&e.textContent.trim()){
+      if(!e.dataset.wsSeen){e.dataset.wsSeen="1";e.setAttribute("role","alert");try{e.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}}
+    }else{delete e.dataset.wsSeen}
+  });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);else enhance();
+setInterval(enhance,600);
+})();
