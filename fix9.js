@@ -29,8 +29,10 @@ function matchColor(c){if(favOnly&&!c.classList.contains("f14-is-fav")&&!c.query
  var hay=cardColors(c),terms=SYN[color]||[color];
  return terms.some(function(t){return hay.indexOf(t)>-1;});}
 var expanding=false,expandExhausted=false,expandLastCount=-1,desiredSort="";
-try{desiredSort=sessionStorage.getItem("f9Sort")||"";}catch(e){}
-function setDesiredSort(v){desiredSort=v||"";try{if(desiredSort)sessionStorage.setItem("f9Sort",desiredSort);else sessionStorage.removeItem("f9Sort");}catch(e){}}
+/* v35: sort is session-page state only — never restored after reload
+   (test bug: old sort persisted and confused the next visit). */
+try{sessionStorage.removeItem("f9Sort");}catch(e){}
+function setDesiredSort(v){desiredSort=v||"";try{sessionStorage.removeItem("f9Sort");}catch(e){}}
 function sortCompare(mode){return function(a,b){
  if(mode==="price-asc")return cardPrice(a)-cardPrice(b);
  if(mode==="price-desc")return cardPrice(b)-cardPrice(a);
@@ -72,23 +74,32 @@ function applyPage(){var grid=document.getElementById("catGrid");if(!grid)return
  var vis=cs.filter(matchColor);
  if(mode&&mode!=="featured")vis=vis.slice().sort(sortCompare(mode)); /* paging slices the sorted set, not DOM/tidy order */
  var filtering=(color!=="all"||favOnly);
- var total=filtering?vis.length:Math.max(vis.length,nativeTotal());
+ /* v35: sorting must be GLOBAL. Previously only the rendered subset
+    (24, then 48 after AFFICHER PLUS) was sorted, so 139/149 DH cards
+    appeared before cheaper 129 DH cards still unrendered. Expand the
+    whole native catalogue before paging whenever a sort is active. */
+ var sorting=!!(mode&&mode!=="featured");
+ var total=(filtering||sorting)?vis.length:Math.max(vis.length,nativeTotal());
  /* Expand native catalogue only as far as needed: all of it for colour/fav
-    filtering (fix9-side), otherwise just enough for the shown window.
-    Re-apply on a timer after the native rerender so the pager is rebuilt
-    (and AFFICHER PLUS hides) even if observers are coalesced. */
+    filtering or sorting (fix9-side), otherwise just enough for the shown
+    window. Re-apply on a timer after the native rerender so the pager is
+    rebuilt (and AFFICHER PLUS hides) even if observers are coalesced. */
  var btn=document.getElementById("loadMoreBtn");
- var need=filtering?Infinity:Math.min(shown,total||shown);
+ var need=(filtering||sorting)?Infinity:Math.min(shown,total||shown);
  if(btn&&!btn.hidden&&cards().length<need){
-  if(expand()){scheduleApply(450);return;}
+  var grew=false,guard=0;
+  while(guard++<12&&btn&&!btn.hidden&&cards().length<need){
+   if(!expand())break;grew=true;
+   btn=document.getElementById("loadMoreBtn");}
+  if(grew){scheduleApply(450);return;}
  }
- if(filtering&&btn&&!btn.hidden&&!expandExhausted){scheduleApply(450);return;}
+ if((filtering||sorting)&&btn&&!btn.hidden&&!expandExhausted){scheduleApply(450);return;}
  sortCards(); /* rerender may have replaced cards since first pass */
  cs=favOnly?cards():cards().filter(function(c){return c.style.display!=="none";});
  vis=cs.filter(matchColor);
  if(favOnly)vis.forEach(function(c){if(c.style.display==="none")c.style.removeProperty("display");});
  if(mode&&mode!=="featured")vis=vis.slice().sort(sortCompare(mode));
- total=filtering?vis.length:Math.max(vis.length,nativeTotal());
+ total=(filtering||sorting)?vis.length:Math.max(vis.length,nativeTotal());
  var pages=Math.max(1,Math.ceil(total/PAGE));if(page>pages)page=pages;
  cards().forEach(function(c){c.classList.add("f9-page-hidden");});
  vis.slice(0,shown).forEach(function(c){c.classList.remove("f9-page-hidden");});
@@ -2586,4 +2597,250 @@ function tick(){
 }
 tick();
 setInterval(tick,300);
+})();
+
+/* ===== v35: full-test bug fixes =====
+   Header search/favoris, category URL/title/active state, invalid
+   product link message, colour dots, Porte-cartes label, form
+   language (FR clean / AR), hero title space, and no stale
+   persistence (city + validation errors cleared on load).
+   Products/prices/cart/order/dashboard untouched. */
+(function(){
+"use strict";
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function rtl(){return document.documentElement.dir==="rtl"||/^ar/.test(document.documentElement.lang||"")}
+var toastEl=null,toastT=null;
+function toast(msg){
+ if(!toastEl){toastEl=document.createElement("div");toastEl.className="f35-toast";
+  toastEl.setAttribute("role","status");document.body.appendChild(toastEl);}
+ toastEl.textContent=msg;toastEl.classList.add("show");
+ clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("show")},2800);}
+
+/* --- 1. header search + favoris really work --- */
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ var s=t.closest('header.nav .nav-icons a[aria-label*="Rechercher"]');
+ if(s){
+  e.preventDefault();e.stopPropagation();
+  var open=document.body.classList.toggle("f9-search-open");
+  var sec=document.getElementById("produits");
+  if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+  if(open)setTimeout(function(){
+   var inp=document.getElementById("catSearch");
+   if(inp)inp.focus({preventScroll:true});},420);
+  return;
+ }
+ var h=t.closest("header.nav .f9-heart");
+ if(h){
+  e.preventDefault();e.stopPropagation();
+  var on=!(window.__f9FavOn&&window.__f9FavOn());
+  if(window.__f9SetFav)window.__f9SetFav(on);
+  var sec2=document.getElementById("produits");
+  if(sec2)sec2.scrollIntoView({behavior:"smooth",block:"start"});
+  toast(on?(rtl()?"المفضلة":"Vos favoris"):(rtl()?"كل المنتجات":"Tous les produits"));
+ }
+},true);
+
+/* --- 4. category state: URL + tab title + active nav never stale --- */
+var CATS={
+ "tout":{label:"Tout",title:"Sabots Style Crocs & Portefeuilles à Laâyoune | WANTED STYLE"},
+ "nouvelle-collection":{label:"Nouveautés",title:"Nouveautés | WANTED STYLE Laâyoune"},
+ "femme":{label:"Femme",title:"Sabots Style Crocs Femme à Laâyoune | WANTED STYLE"},
+ "homme":{label:"Homme",title:"Sabots Style Crocs Homme à Laâyoune | WANTED STYLE"},
+ "enfants":{label:"Enfants",title:"Pantoufles Enfants à Laâyoune | WANTED STYLE"},
+ "portefeuilles":{label:"Portefeuilles",title:"Portefeuilles à Laâyoune | WANTED STYLE"},
+ "bundles":{label:"Packs",title:"Packs Promo | WANTED STYLE Laâyoune"}};
+var curCat="tout";
+function syncCat(key,updateUrl){
+ if(!CATS[key])key="tout";curCat=key;
+ var modal=document.getElementById("productModal");
+ if(!(modal&&modal.classList.contains("open")))document.title=CATS[key].title;
+ var can=document.querySelector('link[rel="canonical"]');
+ if(can)can.setAttribute("href","https://wanted-style.pages.dev/"+
+  (key==="tout"?"":"?categorie="+key));
+ if(updateUrl&&!/^#produit\//.test(location.hash)){
+  try{history.replaceState(null,"",
+   location.pathname+(key==="tout"?"":"?categorie="+key)+"#produits");}catch(err){}}
+ var AR_LABEL={"Nouveautés":"جديدنا","Femme":"نساء","Homme":"رجال",
+  "Enfants":"أطفال","Portefeuilles":"محافظ","Promo":"عروض"};
+ $$(".f29-nav button").forEach(function(b){
+  var bt=b.textContent.trim();
+  var on=bt===CATS[key].label||bt===AR_LABEL[CATS[key].label]||
+   (key==="tout"&&(bt==="Promo"||bt==="عروض"));
+  b.classList.toggle("f35-active",!!on);
+  if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});
+}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ var b=t.closest("#v70Cats button[data-v70cat]");
+ if(b){var k=b.getAttribute("data-v70cat");setTimeout(function(){syncCat(k,true)},60);return;}
+ var n=t.closest(".f29-nav button,.f29-cat,.f29-trend-head button");
+ if(n){
+  var txt=n.textContent.replace(/→/g,"").trim();
+  var map={"Nouveautés":"nouvelle-collection","Femme":"femme","Homme":"homme",
+   "Enfants":"enfants","Portefeuilles":"portefeuilles","Packs":"bundles",
+   "Promo":"tout","Tout voir":"tout","جديدنا":"nouvelle-collection",
+   "نساء":"femme","رجال":"homme","أطفال":"enfants","محافظ":"portefeuilles",
+   "عروض":"tout","عرض الكل":"tout"};
+  if(map[txt])setTimeout(function(){syncCat(map[txt],true)},60);
+  return;
+ }
+ if(t.closest("#modalClose,.f30-top button")){
+  setTimeout(function(){syncCat(curCat,false)},250);}
+});
+/* initial state from URL */
+(function(){
+ var q="";try{q=new URLSearchParams(location.search).get("categorie")||"";}catch(e){}
+ syncCat(CATS[q]?q:"tout",false);
+ if(q&&!CATS[q])syncCat("tout",true);
+})();
+
+/* --- 4b. invalid product link: clear message, never silent home --- */
+function knownSlug(id){
+ if(document.querySelector('[data-open="'+id+'"]'))return true;
+ var sel=document.getElementById("fProduct");
+ if(sel)return Array.prototype.some.call(sel.options,function(o){return o.value===id});
+ return false;
+}
+function checkHash(){
+ var m=(location.hash||"").match(/^#produit\/([\w-]+)$/);if(!m)return;
+ var id=m[1];
+ setTimeout(function(){
+  if(location.hash!=="#produit/"+id)return;
+  var modal=document.getElementById("productModal");
+  if(modal&&modal.classList.contains("open"))return;
+  if(knownSlug(id)){
+   /* valid but not rendered yet: expand catalogue, then open */
+   var tries=0;(function go(){
+    var card=document.querySelector('[data-open="'+id+'"]');
+    if(card){card.click();return;}
+    var more=document.getElementById("loadMoreBtn");
+    if(more&&!more.hidden&&tries++<12){more.click();setTimeout(go,350);}
+   })();
+   return;
+  }
+  toast(rtl()?"هذا المنتج غير موجود — اختر من الكتالوج":
+   "Produit introuvable — choisissez dans le catalogue");
+  try{history.replaceState(null,"",location.pathname+location.search+"#produits");}catch(e){}
+  syncCat(curCat,false);
+  var sec=document.getElementById("produits");
+  if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+ },2600);
+}
+window.addEventListener("hashchange",checkHash);
+checkHash();
+
+/* --- 5. colour dots + Porte-cartes category label --- */
+var DOT={noir:"#111",blanc:"#fff",beige:"#d9c7a7",creme:"#f1e6d2",camel:"#c19a6b",
+ marron:"#7a4a2b",brun:"#5b3a29",cafe:"#6f4e37",gris:"#9a9a9a",bleu:"#2563eb",
+ marine:"#1e3a5f",rouge:"#c81e1e",vert:"#2e7d32",olive:"#808000",kaki:"#8a8d6b",
+ rose:"#f2a7bb",orange:"#f97316",bordeaux:"#6d1220",menthe:"#9fe3c0",violet:"#7c3aed",
+ jaune:"#facc15",turquoise:"#2dd4bf"};
+function norm(v){return (v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function fixCards(){
+ $$("#catGrid article.card").forEach(function(c){
+  var name=norm(c.getAttribute("data-name")||"");
+  var cat=c.querySelector(".f28-cat");
+  if(cat){
+   var want=/porte-?cartes|porte-?carte|card ?holder|portefeuille|wallet/.test(name)
+     ?"Portefeuilles"
+     :/kids|enfant/.test(name)?"Enfants"
+     :/pack|bundle/.test(name)?"Packs":"Sabots Style Crocs";
+   if(cat.textContent!==want)cat.textContent=want;
+  }
+  $$(".color-dot",c).forEach(function(d){
+   var key=norm(d.getAttribute("data-color")||d.getAttribute("title")||
+    d.getAttribute("aria-label")||"").replace(/^couleur\s+/,"").trim().split(/[\s\/]+/)[0];
+   var bg=(d.style&&d.style.background)||"";
+   if(DOT[key]&&(!bg||/transparent|rgba\(0, 0, 0, 0\)/.test(bg)))
+    d.style.background=DOT[key];
+   if(key&&!d.getAttribute("title"))
+    d.setAttribute("title",key.charAt(0).toUpperCase()+key.slice(1));
+  });
+ });
+}
+
+/* --- 6+8. form language clean + hero space + Arabic injected UI --- */
+var FORM_FR={"Khtar pointure":"Choisissez la pointure",
+ "Smiytek w téléphone":"Vos coordonnées",
+ "Chouf total w confirmer":"Vérifiez le total et confirmez",
+ "Khtar pointure lwel 👆":"Choisissez d'abord la pointure",
+ "Kteb smiytek":"Écrivez votre nom",
+ "Numéro ghalet — kteb 06 wla 07 + 8 chiffres":"Numéro invalide — 06 ou 07 + 8 chiffres",
+ "Khtar lmdina dyalek":"Choisissez votre ville",
+ "Paiement à la livraison — bla compte":"Paiement à la livraison — sans compte",
+ "Pointure + nom + téléphone, safy":"Pointure + nom + téléphone, c'est tout"};
+var FORM_AR={"Choisissez la pointure":"اختر المقاس","Vos coordonnées":"معلوماتك",
+ "Vérifiez le total et confirmez":"تحقق من المجموع وأكّد",
+ "Choisissez d'abord la pointure":"اختر المقاس أولاً",
+ "Écrivez votre nom":"اكتب اسمك",
+ "Numéro invalide — 06 ou 07 + 8 chiffres":"رقم غير صحيح — 06 أو 07 + 8 أرقام",
+ "Choisissez votre ville":"اختر مدينتك",
+ "Paiement à la livraison — sans compte":"الدفع عند الاستلام — بدون حساب"};
+var UI_AR={"AFFICHER PLUS":"عرض المزيد","Tendances du moment":"الأكثر رواجاً الآن",
+ "Tout voir →":"عرض الكل ←","Nouveautés":"جديدنا","Femme":"نساء","Homme":"رجال",
+ "Enfants":"أطفال","Portefeuilles":"محافظ","Promo":"عروض","Prix":"الثمن",
+ "Pointure":"المقاس","Couleur":"اللون","Trier par":"ترتيب حسب",
+ "Réinitialiser":"إعادة تعيين","Commander →":"اطلب الآن ←",
+ "Voir les tendances":"شاهد الأكثر رواجاً","Livraison gratuite à Laâyoune":"التوصيل مجاني في العيون",
+ "Paiement à la livraison":"الدفع عند الاستلام"};
+function swapText(map){
+ $$(".ws107-step>h4,.ws107-err,#formSubText,.f9-more,.f29-trend-head h2,"+
+    ".f29-trend-head button,.f29-nav button,.f29-topbar span,.f29-actions button,"+
+    "#produits .toolbar label,#produits .toolbar .f-title,#resetFilters").forEach(function(el){
+  Array.prototype.forEach.call(el.childNodes,function(n){
+   if(n.nodeType!==3)return;
+   var v=n.nodeValue.trim();
+   if(map[v])n.nodeValue=n.nodeValue.replace(v,map[v]);
+  });
+  var whole=el.textContent.trim();
+  if(map[whole]&&el.children.length===0)el.textContent=map[whole];
+ });
+}
+function fixLang(){
+ var hero=$(".f29-hero h1");
+ if(hero&&hero.innerHTML.indexOf("confort,<br>")>-1)
+  hero.innerHTML=hero.innerHTML.replace("confort,<br>","confort, <br>");
+ if(rtl()){
+  swapText(FORM_FR);swapText(FORM_AR);swapText(UI_AR);
+  if(hero&&!/[\u0600-\u06FF]/.test(hero.textContent))
+   hero.innerHTML="الراحة،<br>على ذوقك.";
+ }else{
+  var rev={};Object.keys(UI_AR).forEach(function(k){rev[UI_AR[k]]=k});
+  var revF={};Object.keys(FORM_AR).forEach(function(k){revF[FORM_AR[k]]=k});
+  swapText(rev);swapText(revF);swapText(FORM_FR);
+  if(hero&&/[\u0600-\u06FF]/.test(hero.textContent))
+   hero.innerHTML="Le confort, <br>à votre style.";
+  var sub=document.getElementById("formSubText");
+  if(sub&&/Sahla/.test(sub.textContent))
+   sub.innerHTML="<b>Simple : 3 étapes.</b> Sans compte, sans carte. Paiement à la livraison.";
+ }
+}
+
+/* --- 7. no stale persistence: city + validation errors on load --- */
+function clearStale(zoneToo){
+ try{localStorage.removeItem("ws_zone_v16");}catch(e){}
+ if(zoneToo)["cartZone","fZone"].forEach(function(id){
+  var sel=document.getElementById(id);
+  if(sel&&sel.value){sel.value="";
+   sel.dispatchEvent(new Event("change",{bubbles:true}));}
+  var inp=sel&&sel.previousElementSibling;
+  if(inp&&inp.tagName==="INPUT"&&inp.value)inp.value="";
+ });
+ $$(".ws107-err.show").forEach(function(s){s.classList.remove("show");s.textContent=""});
+ $$("#orderForm .err,#cartDrawer .err").forEach(function(el){
+  el.classList.remove("err");el.removeAttribute("aria-invalid");});
+}
+/* city chosen this session syncs cart/form but is not kept for next visit */
+document.addEventListener("change",function(e){
+ if(e.target&&(e.target.id==="cartZone"||e.target.id==="fZone")){
+  try{localStorage.removeItem("ws_zone_v16");}catch(err){}
+ }
+},true);
+
+function tick(){fixCards();fixLang();}
+tick();setInterval(tick,900);
+clearStale(true);[400,1200,2600].forEach(function(ms){
+ setTimeout(function(){clearStale(false)},ms)});
 })();

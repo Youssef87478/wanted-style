@@ -1691,3 +1691,90 @@ html body #productModal.open #modalClose{
  html body #productModal.open #modalPrice{font-size:27px!important}
  html body #productModal.open #modalDesc{font-size:14px!important}
 }
+
+/* ===== v35: full-test bug fixes (design/state only) =====
+   1 header search/favoris dead  2 filter bar deformed  3 sort global
+   (JS)  4 stale category URL/title (JS)  5 white dots / truncated
+   pointures / Porte-cartes label  6 summary contrast + Arabic (JS)
+   7 persistence (JS)  8 CGV clipped / hero space / form language. */
+/* 1. header icons: always visible, tappable, above nav layers */
+html body header.nav .nav-icons{position:relative!important;z-index:60!important;pointer-events:auto!important}
+html body header.nav .nav-icons .icon-btn,
+html body header.nav .nav-icons .f9-heart{
+ display:grid!important;place-content:center!important;visibility:visible!important;
+ opacity:1!important;pointer-events:auto!important;cursor:pointer!important;
+ min-width:44px!important;min-height:44px!important}
+html body header.nav .f9-heart svg{width:22px!important;height:22px!important;
+ fill:none!important;stroke:#111!important;stroke-width:1.8!important}
+html body header.nav .f9-heart.sel svg{fill:#e10600!important;stroke:#e10600!important}
+/* search really opens (v12/v13 rules hid it even when open) */
+html body.f9-search-open #produits .toolbar .search{
+ display:flex!important;flex:1 1 240px!important;min-width:0!important;
+ align-items:center!important;gap:8px!important;height:46px!important;
+ border:1.5px solid #111!important;border-radius:999px!important;
+ padding:0 16px!important;background:#fff!important}
+html body.f9-search-open #produits .toolbar .search input{
+ flex:1!important;min-width:0!important;border:0!important;outline:0!important;
+ background:transparent!important;font-size:15px!important;color:#111!important}
+html body.f9-search-open .f9-app-search{display:flex!important}
+/* 2. filter bar: one clean row, nothing shifted or overflowing */
+html body #produits .toolbar{display:flex!important;flex-wrap:wrap!important;
+ gap:10px!important;align-items:flex-end!important;width:100%!important;
+ box-sizing:border-box!important;overflow:visible!important}
+html body #produits .toolbar .m-filters{display:flex!important;flex-wrap:nowrap!important;
+ gap:8px!important;flex:1 1 430px!important;width:auto!important;min-width:0!important}
+html body #produits .toolbar .m-filters>label,
+html body #produits .toolbar .m-filters>.f9-color{
+ flex:1 1 0!important;min-width:0!important;max-width:none!important;
+ box-sizing:border-box!important}
+html body #produits .toolbar .m-filters select,
+html body #produits .toolbar .f9-color select{
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ box-sizing:border-box!important;height:44px!important;margin-top:5px!important}
+html body #produits .toolbar .f9-color .f-title,
+html body #produits .toolbar .m-filters>label{
+ font-size:11px!important;font-weight:700!important;letter-spacing:.06em!important;
+ text-transform:uppercase!important;color:#595959!important;white-space:nowrap!important}
+html body #produits .toolbar .sort{display:flex!important;align-items:center!important;
+ gap:8px!important;flex:0 1 230px!important;min-width:0!important;margin-left:0!important}
+html body #produits .toolbar .sort label{white-space:nowrap!important}
+html body #produits .toolbar .sort select{flex:1!important;min-width:0!important;
+ width:100%!important;height:44px!important;box-sizing:border-box!important}
+html body #produits .toolbar .reset-filters{flex:0 0 auto!important;min-height:44px!important}
+@media(max-width:640px){
+ html body #produits .toolbar .m-filters{flex:1 1 100%!important}
+ html body #produits .toolbar .sort{flex:1 1 60%!important}
+ html body #produits .toolbar .f9-color .f-title,
+ html body #produits .toolbar .m-filters>label{font-size:10px!important;letter-spacing:.03em!important}
+}
+/* 5. colour dots visible (incl. white), pointures never truncated */
+html body #produits #catGrid article.card .color-dot{
+ border:1.5px solid #9a9a9a!important;box-shadow:inset 0 0 0 2px #fff!important;
+ background-color:#e8e8e8}
+html body #produits #catGrid article.card .v58-sizes{
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+ line-height:1.45!important;min-height:0!important;word-break:break-word!important}
+/* 6. order summary / recap: readable contrast, never white-on-pink */
+html body #orderForm .summary{background:#111318!important;color:#fff!important}
+html body #orderForm .summary .s-txt{color:#fff!important}
+html body #orderForm .summary .s-total{color:#fff!important}
+html body .v64-recap,html body .order-confirm{
+ background:#111318!important;color:#fff!important;border-radius:16px!important}
+html body .v64-recap *,html body .order-confirm *{color:#fff!important}
+html body .v64-recap button,html body .order-confirm button{
+ background:#fff!important;color:#111!important}
+/* 8. legal (CGV) modal: centred, fully visible, scrolls inside */
+html body #wsLegal{align-items:center!important;justify-content:center!important;
+ padding:16px!important;box-sizing:border-box!important}
+html body #wsLegal .box{max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;
+ border-radius:18px!important;box-sizing:border-box!important;
+ padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px))!important}
+/* active category in the v29 centre nav */
+html body .f29-nav button.f35-active{font-weight:900!important;
+ text-decoration:underline!important;text-underline-offset:5px!important}
+/* toast (favoris / produit introuvable) */
+.f35-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));
+ transform:translateX(-50%) translateY(16px);z-index:10080;background:#111;color:#fff;
+ padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;max-width:92vw;
+ text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.f35-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
