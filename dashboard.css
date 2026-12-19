@@ -1090,3 +1090,12 @@ dialog:has(.adm-side) [class*=badge]{background:#E10600!important;color:#fff!imp
 #dashboard button[class*="primary"],#dashboard .dash-primary{background:#111111!important;color:#ffffff!important;border-color:#111111!important}
 #dashboard h1,#dashboard h2,#dashboard h3{color:#111111!important}
 #dashboard p,#dashboard small{color:#5B6472!important}
+
+/* v54 skills dashboard — same size scale: 12 label, 14 meta, 16 body, 20 card title, 28 page title; controls 48; red badge only, green success only */
+#dashboard{font-size:16px!important;line-height:1.55!important}
+#dashboard h1{font-size:28px!important;line-height:1.15!important}
+#dashboard h2{font-size:20px!important;line-height:1.25!important}
+#dashboard h3{font-size:16px!important;line-height:1.35!important}
+#dashboard small{font-size:14px!important}
+#dashboard button,#dashboard input,#dashboard select{min-height:48px!important;font-size:15px!important}
+#dashboard .dash-tabs [role="tab"]{font-size:15px!important;min-height:48px!important}
