@@ -1439,3 +1439,174 @@ html body #productModal.open .modal-body{
 @media(min-width:761px){
  html body #productModal.open .modal-grid{max-width:1180px!important;margin:0 auto!important}
 }
+
+/* ===== v33: product sheet REBUILT clean & simple (phone first) =====
+   User 18:18 screenshot: sheet still blank cream on his phone.
+   TRUE root cause, missed by v32: collection.css
+   @media(max-width:720px){#productModal>div{height:100dvh!important;
+   overflow-y:auto!important}} — EVERY div child of the modal gets a
+   full-screen height. The injected .f30-top bar became a 100dvh flex
+   box (brand vertically centred = his screenshot) and .modal-grid
+   became a second 100dvh box pushed below it. v32 set display:block
+   but never reset the children's height.
+   v33 rebuild: one plain full-screen white page, ONE scroller (the
+   modal), top bar 62px sticky, photo, thumbs, title, price, colours,
+   pointures, quantité — nothing else. No cream stage, no side labels,
+   no feature row. Children heights explicitly auto. */
+html body #productModal.modal.open{
+ display:block!important;position:fixed!important;inset:0!important;
+ left:0!important;right:0!important;top:0!important;bottom:0!important;
+ width:100%!important;max-width:100%!important;
+ height:100vh!important;height:100dvh!important;max-height:100dvh!important;
+ margin:0!important;padding:0!important;transform:none!important;
+ animation:none!important;opacity:1!important;visibility:visible!important;
+ pointer-events:auto!important;background:#fff!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+ touch-action:pan-y!important;z-index:9000!important;scrollbar-width:none!important}
+html body #productModal.modal.open::-webkit-scrollbar{display:none!important}
+/* THE fix: no modal child may be full-screen height again */
+html body #productModal.open>div{
+ height:auto!important;max-height:none!important;min-height:0!important;
+ width:auto!important;max-width:none!important;
+ overflow:visible!important;box-shadow:none!important;border-radius:0!important;
+ transform:none!important;flex:none!important}
+/* top bar: back / WANTED STYLE / share / heart, one clean row */
+html body #productModal.open .f30-top{
+ position:sticky!important;top:0!important;z-index:40!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ height:62px!important;min-height:62px!important;
+ padding:8px 72px 8px 14px!important;margin:0 auto!important;
+ width:100%!important;max-width:1100px!important;box-sizing:border-box!important;
+ background:#fff!important;border-bottom:1px solid #eee!important}
+html body #productModal.open .f30-brand{font-size:14px!important;letter-spacing:.12em!important;white-space:nowrap!important}
+html body #productModal.open .f30-circ{
+ width:44px!important;height:44px!important;flex:0 0 44px!important;
+ background:#f4f4f4!important;box-shadow:none!important;font-size:20px!important}
+html body #productModal.open .f30-top-right{display:flex!important;gap:8px!important}
+/* sheet body: plain flow, photo first */
+html body #productModal.open .modal-grid{
+ display:block!important;width:100%!important;max-width:1100px!important;
+ margin:0 auto!important;padding:0 0 calc(120px + env(safe-area-inset-bottom,0px))!important;
+ background:#fff!important;box-sizing:border-box!important;
+ visibility:visible!important;opacity:1!important}
+html body #productModal.open .gal{
+ display:block!important;background:#fff!important;position:relative!important;
+ visibility:visible!important;opacity:1!important;min-width:0!important}
+html body #productModal.open .gal-main{
+ position:relative!important;height:44dvh!important;min-height:300px!important;
+ max-height:460px!important;aspect-ratio:auto!important;
+ margin:14px 16px 0!important;border-radius:20px!important;
+ background:#f6f6f4!important;overflow:hidden!important}
+html body #productModal.open .gal-main img{
+ width:100%!important;height:100%!important;object-fit:contain!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ filter:none!important;touch-action:pan-y!important}
+html body #productModal.open .gal-arrow{
+ width:44px!important;height:44px!important;background:#fff!important;
+ color:#141414!important;box-shadow:0 4px 14px rgba(0,0,0,.14)!important;border:0!important}
+html body #productModal.open .gal-thumbs{
+ display:flex!important;gap:8px!important;padding:12px 16px 4px!important;
+ overflow-x:auto!important;justify-content:flex-start!important;background:#fff!important}
+html body #productModal.open .gal-thumbs>*{border-radius:12px!important;flex:0 0 auto!important}
+/* clutter from the old mockup layer: gone */
+html body #productModal.open .f30-pill,
+html body #productModal.open .f30-premium,
+html body #productModal.open .f30-side,
+html body #productModal.open .f30-features,
+html body #productModal.open .f30-stock,
+html body #productModal.open .f30-save,
+html body #productModal.open .gal-note,
+html body #productModal.open .gal-zoom-hint{display:none!important}
+html body #productModal.open .f30-counter{
+ position:absolute!important;right:28px!important;bottom:14px!important;z-index:6!important;
+ background:rgba(255,255,255,.9)!important;border-radius:999px!important;
+ padding:4px 12px!important;font-size:12px!important;color:#555!important}
+/* product info */
+html body #productModal.open .modal-body{
+ display:block!important;background:#fff!important;color:#141414!important;
+ border-radius:0!important;margin:0!important;padding:18px 18px 8px!important;
+ box-shadow:none!important;visibility:visible!important;opacity:1!important;min-width:0!important}
+html body #productModal.open #modalCat{
+ font-size:11px!important;letter-spacing:.28em!important;text-transform:uppercase!important;
+ color:#8a8a8a!important;font-weight:700!important}
+html body #productModal.open #modalTitle{
+ font-size:28px!important;line-height:1.12!important;font-weight:800!important;
+ color:#141414!important;margin:8px 0 10px!important}
+html body #productModal.open #modalDesc{color:#555!important;font-size:15px!important;line-height:1.55!important}
+html body #productModal.open .card-price{
+ display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;margin:14px 0!important}
+html body #productModal.open #modalPrice{font-size:30px!important;font-weight:900!important;color:#141414!important}
+html body #productModal.open #modalPrice .old,
+html body #productModal.open #modalPrice s{font-size:16px!important;color:#9a9a9a!important;text-decoration:line-through!important}
+html body #productModal.open .card-price .free{
+ margin-left:auto!important;background:#f4f4f4!important;border-radius:999px!important;
+ padding:8px 13px!important;font-size:12.5px!important;color:#333!important;font-weight:600!important}
+html body #productModal.open .size-label{font-size:15px!important;font-weight:700!important;color:#141414!important;margin:20px 0 10px!important}
+html body #productModal.open .colors{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+html body #productModal.open .color-chip{
+ border-radius:999px!important;border:1.5px solid #ddd!important;background:#fff!important;
+ color:#141414!important;padding:11px 18px!important;font-weight:600!important;min-height:46px!important}
+html body #productModal.open .color-chip.sel{
+ background:#141414!important;color:#fff!important;border-color:#141414!important;box-shadow:none!important}
+html body #productModal.open .color-chip.sel *{color:#fff!important}
+html body #productModal.open .sizes{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+html body #productModal.open .size{
+ min-width:62px!important;min-height:54px!important;border-radius:14px!important;
+ border:1.5px solid #ddd!important;background:#fff!important;color:#141414!important;
+ font-weight:700!important;font-size:16px!important;padding:8px 10px!important}
+html body #productModal.open .size.sel,
+html body #productModal.open .size[aria-pressed="true"]{
+ background:#141414!important;color:#fff!important;border-color:#141414!important}
+html body #productModal.open .size.sel small{color:#cfd8b8!important}
+html body #productModal.open #modalSizeWrap{background:transparent!important;border:0!important;padding:0!important}
+html body #productModal.open .size-guide summary{text-decoration:underline!important;font-weight:600!important;min-height:44px!important}
+html body #productModal.open .qty{border:1.5px solid #ddd!important;border-radius:999px!important;overflow:hidden!important}
+html body #productModal.open .qty button{width:48px!important;height:48px!important;background:#fff!important;border:0!important;font-size:19px!important}
+/* actions in flow (if the fixed bar has not taken them) */
+html body #productModal.open .order-options{
+ display:flex!important;flex-direction:column!important;gap:10px!important;
+ position:static!important;background:#fff!important;padding:18px 0 0!important;border:0!important}
+html body #productModal.open #modalAdd{
+ width:100%!important;min-height:54px!important;border-radius:999px!important;
+ border:1.5px solid #141414!important;background:#fff!important;color:#141414!important;
+ font-weight:800!important;font-size:16px!important;text-decoration:none!important}
+/* fixed bottom bar: COMMANDER | WhatsApp | heart — one row, never green */
+html body #wsBuyBar{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+ transform:none!important;width:100%!important;max-width:1100px!important;margin:0 auto!important;
+ z-index:9990!important;background:#fff!important;border-top:1px solid #eee!important;
+ box-shadow:0 -8px 28px rgba(0,0,0,.10)!important;box-sizing:border-box!important;
+ flex-direction:row!important;align-items:stretch!important;gap:8px!important;
+ max-height:none!important;overflow:visible!important;
+ padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important}
+html body #wsBuyBar #modalBuy{
+ flex:1.5!important;width:auto!important;min-height:58px!important;
+ background:#e10600!important;color:#fff!important;border:0!important;
+ border-radius:999px!important;font-size:17px!important;font-weight:900!important;
+ letter-spacing:.03em!important;padding:8px 6px!important;box-shadow:none!important}
+html body #wsBuyBar #modalBuy small{display:none!important}
+html body #wsBuyBar .ws-buy-row{flex:1.3!important;display:flex!important;gap:8px!important;min-width:0!important}
+html body #wsBuyBar #modalWhatsApp{
+ flex:1!important;min-height:58px!important;background:#fff!important;color:#141414!important;
+ border:1.5px solid #141414!important;border-radius:999px!important;
+ font-size:14px!important;font-weight:800!important;padding:8px 4px!important;
+ white-space:normal!important;line-height:1.2!important}
+html body #wsBuyBar #modalWhatsApp small{display:none!important}
+html body #wsBuyBar #modalFav{
+ flex:0 0 58px!important;width:58px!important;min-height:58px!important;
+ background:#fff!important;color:#141414!important;border:1.5px solid #ddd!important;
+ border-radius:999px!important;padding:0!important;display:grid!important;place-content:center!important}
+html body #wsBuyBar #modalFav span{display:none!important}
+html body #wsBuyBar #modalFav svg{width:22px!important;height:22px!important}
+/* desktop: photo left, info right, same clean sheet */
+@media(min-width:761px){
+ html body #productModal.open .modal-grid{
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:28px!important;
+  padding:22px 28px 130px!important;align-items:start!important}
+ html body #productModal.open .gal-main{height:56dvh!important;max-height:560px!important;margin:0!important}
+ html body #productModal.open .gal-thumbs{padding:12px 0 4px!important}
+ html body #productModal.open .modal-body{padding:6px 0 8px!important}
+ html body #productModal.open #modalTitle{font-size:34px!important}
+}

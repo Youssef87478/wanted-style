@@ -2550,3 +2550,40 @@ function tick(){
 tick();
 setInterval(tick,300);
 })();
+
+/* ===== v33: rebuilt sheet — opens at the top, content guaranteed =====
+   Companion to v33 CSS. The old sheet could reopen scrolled into the
+   blank area and inline styles from older layers could keep children
+   full-height/hidden on the phone. On every open: reset scroll, strip
+   inline height/display/visibility from the sheet children, and make
+   sure the photo + title are in view. Guarded tick, no observer. */
+(function(){
+"use strict";
+var wasOpen=false;
+function tick(){
+ var modal=document.querySelector("#productModal");
+ if(!modal)return;
+ var open=modal.classList.contains("open");
+ if(open&&!wasOpen){
+  modal.scrollTop=0;
+  var kids=modal.children;
+  for(var i=0;i<kids.length;i++){
+   var k=kids[i];
+   if(k.id==="modalClose")continue;
+   k.style.removeProperty("height");
+   k.style.removeProperty("max-height");
+   if(k.style.display==="none")k.style.removeProperty("display");
+   k.style.removeProperty("visibility");
+   k.style.removeProperty("opacity");
+   k.style.removeProperty("transform");
+  }
+  var grid=modal.querySelector(".modal-grid");
+  if(grid)grid.scrollTop=0;
+  /* second pass after layout settles (images/fonts) */
+  setTimeout(function(){if(modal.classList.contains("open"))modal.scrollTop=0;},120);
+ }
+ wasOpen=open;
+}
+tick();
+setInterval(tick,300);
+})();
