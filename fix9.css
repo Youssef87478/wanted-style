@@ -481,3 +481,22 @@ html body #produits #catGrid article.card .card-price{display:flex!important;ali
 html body #produits #catGrid article.card .card-price .p small{margin-left:.28em!important}
 html body #productModal .card-price .p small{margin-left:.28em!important}
 html body .f9-app-pop-card .p{white-space:nowrap!important}
+
+/* ===== v9.6: pastilles contained, floating buttons stacked, kids tranche, bag size hint ===== */
+html,body{overflow-x:clip!important}
+html body .f9-app,html body .f9-app-sec,html body #produits .wrap{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html body #v70Cats{max-width:100%!important;box-sizing:border-box!important;flex-wrap:wrap!important;overflow-x:visible!important;padding-inline:2px!important}
+html body #v70Cats button{flex:0 1 auto!important;max-width:100%!important}
+html body .f9-app-cats{max-width:100%!important;box-sizing:border-box!important;overflow-x:auto!important;padding-right:14px!important;scrollbar-width:none!important}
+html body #produits .chips,html body #audienceChips,html body #chipsList{max-width:100%!important;box-sizing:border-box!important;flex-wrap:wrap!important}
+html body .f9-size-range{font-size:12px!important;font-weight:800!important;color:#111!important;background:#eef3d8!important;border-radius:999px!important;padding:3px 10px!important;display:inline-block!important;margin:2px 0 6px!important}
+html body .f9-size-hint{font-size:13px!important;font-weight:800!important;color:#111!important;background:#eef3d8!important;border-radius:10px!important;padding:8px 12px!important;margin:0 0 10px!important}
+@keyframes f9SizePulse{0%{box-shadow:0 0 0 0 rgba(183,217,74,.0)}30%{box-shadow:0 0 0 4px rgba(183,217,74,.85)}100%{box-shadow:0 0 0 0 rgba(183,217,74,0)}}
+html body #modalSizeWrap.f9-size-pulse{animation:f9SizePulse 1.1s ease 2!important;border-radius:14px!important}
+/* Assistant + Retour en haut: one right-side stack, never overlapping */
+html body .ws-ai-fab{right:14px!important;left:auto!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;z-index:54!important}
+html body #wsTopBtn{right:16px!important;left:auto!important;bottom:calc(152px + env(safe-area-inset-bottom,0px))!important;z-index:53!important}
+@media(min-width:821px){
+ html body .ws-ai-fab{right:22px!important;bottom:22px!important}
+ html body #wsTopBtn{right:24px!important;bottom:86px!important}
+}

@@ -7,6 +7,8 @@ function rename(root){txt(root).forEach(function(t){var v=t.nodeValue;if(!v)retu
  .replace(/139 à 179 DH/g,"129 DH et plus selon le modèle").replace(/129-279 DH/g,"129 DH et plus")
  .replace(/\bCrocs\b(?!\s*®)/g,"Sabots Style Crocs").replace(/Sabots Style Sabots Style Crocs/g,"Sabots Style Crocs")
  .replace(/Pointures 24 à 45/g,"Pointures selon chaque modèle")
+ .replace(/Sabots Style Crocs Style/g,"Sabots Style Crocs")
+ .replace(/dès 129 DH/g,"dès 119 DH").replace(/129 DH et plus/g,"119 DH et plus")
  .replace(/(\d)\s*DH\b/g,"$1 DH"); /* v9.5: "179DH" -> "179 DH" everywhere, idempotent */
  if(v!==t.nodeValue)t.nodeValue=v;});
  if(root.querySelectorAll)root.querySelectorAll("[title],[aria-label],[placeholder],[alt]").forEach(function(n){
@@ -153,7 +155,7 @@ function footer(){if(document.querySelector(".f9-disclaimer"))return;
  '<a href="https://wa.me/212708787459">Contact WhatsApp</a>'+
  '<a href="https://www.instagram.com/wantedstore.ma/">Instagram</a>'+
  '<a href="https://www.tiktok.com/@wanted.style.ma">TikTok</a></nav>'+
- '<p class="f9-disclaimer">Sabots Style Crocs dès 129 DH • Portefeuilles 129 DH. Non affilié à Crocs®. Avis clients affichés uniquement s’ils sont réels.</p>';
+ '<p class="f9-disclaimer">Sabots Style Crocs dès 119 DH • Portefeuilles 129 DH. Non affilié à Crocs®. Avis clients affichés uniquement s’ils sont réels.</p>';
  f.appendChild(d);}
 function cleanup(){
  document.querySelectorAll("#wsFilterBar,.v104-bottom-nav,.cat-quick,#produits .chips,#audienceChips,#chipsList,#produits .f-note,#produits .tiles,#produits .trust,#produits .price-pills,.f9-hero-cta,.f9-trust,#catGrid .model-sep").forEach(function(n){if(n.style.getPropertyValue("display")!=="none"||n.style.getPropertyPriority("display")!=="important")n.style.setProperty("display","none","important");});
@@ -161,10 +163,9 @@ function cleanup(){
  var grid=document.getElementById("catGrid");
  if(grid)Array.prototype.slice.call(grid.children).forEach(function(n){
   if(!n.classList.contains("card")&&!n.classList.contains("empty")&&!n.classList.contains("model-sep"))n.remove();});
- var t1=document.getElementById("heroTitle1");if(t1&&t1.textContent.trim()!=="CHAUSSURES")t1.textContent="CHAUSSURES"; /* v9.3: only write when changed, else observer loop */
  var crumb=document.querySelector("#produits .crumb");
  if(crumb&&!crumb.dataset.f9){crumb.dataset.f9="1";
-  crumb.innerHTML='<a href="#top">Accueil</a><span class="sep">›</span><b>Chaussures</b>';}
+  crumb.innerHTML='<a href="#top">Accueil</a><span class="sep">›</span><b class="f9-crumb-cat">Chaussures</b>';}
  document.querySelectorAll("#produits .f-group .f-title").forEach(function(t){
   if(t.dataset.f9)return;t.dataset.f9="1";
   t.addEventListener("click",function(){var g=t.parentElement;
@@ -306,11 +307,21 @@ function adornCards(){
   bags.forEach(function(b,i){if(i>0)b.remove();});
   var bag=card.querySelector(".f9-app-bag");
   if(!bag){bag=document.createElement("button");bag.type="button";bag.className="f9-app-bag";
-   bag.setAttribute("aria-label","Ajouter au panier");bag.textContent="🛍";ph.appendChild(bag);}
+   bag.setAttribute("aria-label","Choisir la pointure");bag.title="Choisir la pointure";bag.textContent="🛍";ph.appendChild(bag);}
   if(!bag.dataset.f92){bag.dataset.f92="1";
    bag.onclick=function(e){e.preventDefault();e.stopPropagation();
     var add=card.querySelector("[data-add]"),open=card.querySelector("[data-open]");
-    if(add)add.click();else if(open)open.click();};} /* size choice in sheet, never adds wrong size */
+    if(add){add.click();return;}
+    if(open)open.click();
+    /* v9.6: bag = choose size first, made explicit: hint + pulse + focus sizes */
+    setTimeout(function(){var w=document.getElementById("modalSizeWrap");if(!w)return;
+     if(!w.querySelector(".f9-size-hint")){var h=document.createElement("p");
+      h.className="f9-size-hint";h.textContent="Choisissez votre pointure, puis Ajouter au panier";
+      w.prepend(h);}
+     w.classList.remove("f9-size-pulse");void w.offsetWidth;w.classList.add("f9-size-pulse");
+     w.scrollIntoView({behavior:"smooth",block:"center"});
+     var first=w.querySelector(".size:not([disabled]),button:not([disabled])");
+     if(first)first.focus({preventScroll:true});},380);};}
   card.querySelectorAll(".fav-btn").forEach(function(b,i){if(i>0)b.remove();});
   var heart=card.querySelector(".fav-btn");
   if(heart){
@@ -330,6 +341,17 @@ function adornCards(){
    if(!heart.querySelector("svg"))heart.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.6-3.5 6.9-8.5 10.9Z"/></svg>';
    if(!heart.getAttribute("aria-label"))heart.setAttribute("aria-label","Favoris");
   }
+  /* v9.6: kids cards show their size tranche (24-29 / 30-35), no more
+     identical-looking duplicates */
+  var body=card.querySelector(".card-body"),szEl=card.querySelector(".v58-sizes");
+  if(body&&szEl&&!body.querySelector(".f9-size-range")){
+   var nums=(szEl.textContent.match(/\d+/g)||[]).map(Number);
+   var nm=(card.getAttribute("data-name")||"")+" "+(body.querySelector("h3")?body.querySelector("h3").textContent:"");
+   if(nums.length&&(Math.max.apply(null,nums)<=35||/kids|enfant|teddy|spider|naruto/i.test(nm))){
+    var r=document.createElement("div");r.className="f9-size-range";
+    r.textContent="Pointures "+Math.min.apply(null,nums)+"–"+Math.max.apply(null,nums);
+    var cc=body.querySelector(".f9-color-count"),h3=body.querySelector("h3");
+    if(cc)cc.after(r);else if(h3)h3.after(r);else body.appendChild(r);}}
  });}
 function dedupe(){
  /* product cards: same product must appear once in the grid */
@@ -400,9 +422,27 @@ function dedupe(){
     ((nm?nm.textContent.trim().toLowerCase():"")+"|"+(img?(img.getAttribute("src")||"").split("?")[0]:""));
    if(k&&seen[k])m.remove();else if(k)seen[k]=1;});});
  document.querySelectorAll("#catGrid article.card .card-body").forEach(function(body){
-  body.querySelectorAll(".f9-color-count").forEach(function(n,i){if(i>0)n.remove();});});
+  body.querySelectorAll(".f9-color-count,.f9-size-range").forEach(function(n,i,all){});
+  [".f9-color-count",".f9-size-range"].forEach(function(sel){body.querySelectorAll(sel).forEach(function(n,i){if(i>0)n.remove();});});});
 }
-function run(){dedupe();productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();adornCards();pruneEmptyFilters();dedupe();watchGrid();
+
+function fix96(){
+ /* v9.6 breadcrumb + title follow the active category (catCount scope) */
+ var cc=document.getElementById("catCount"),label="Chaussures";
+ if(cc){var m=cc.textContent.split("—")[1];if(m){m=m.trim();
+  if(m&&!/toutes/i.test(m))label=m;}}
+ var crumbB=document.querySelector("#produits .crumb .f9-crumb-cat");
+ if(crumbB&&crumbB.textContent!==label)crumbB.textContent=label;
+ var t1=document.getElementById("heroTitle1"),title=label.toUpperCase();
+ if(t1&&t1.textContent.trim()!==title)t1.textContent=title;
+ /* v9.6 footer: no duplicate links (same visible text, keep first) */
+ document.querySelectorAll("footer").forEach(function(f){var seen={};
+  f.querySelectorAll("a[href]").forEach(function(a){
+   var k=a.textContent.replace(/\s+/g," ").trim().toLowerCase();
+   if(!k)return;
+   if(seen[k])a.remove();else seen[k]=1;});});
+}
+function run(){dedupe();productPage();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();footer();exactBrief();adornCards();pruneEmptyFilters();fix96();dedupe();watchGrid();
  if(desiredSort){var ss=document.getElementById("sortSel");
   if(ss&&ss.value!==desiredSort){ss.value=desiredSort;ss.dispatchEvent(new Event("change",{bubbles:true}));}}
  applyPage();scheduleApply(900);document.body.classList.add("f9-ready");}
@@ -436,7 +476,7 @@ var f93Observer=new MutationObserver(function(records){
   if(f93Applying)return;
   f93Applying=true;f93RunTimes.push(Date.now());
   f93Observer.disconnect(); /* guard: our own mutations are not observed */
-  try{dedupe();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();adornCards();pruneEmptyFilters();sortCards();dedupe();}
+  try{dedupe();rename(document.body);killEnglishFaq();lazy();cleanup();colorFilter();exactBrief();productPage();adornCards();pruneEmptyFilters();fix96();sortCards();dedupe();}
   catch(e){if(window.console)console.warn("fix9 observer",e);}
   finally{
    f93Observer.takeRecords(); /* drain anything queued */
