@@ -979,3 +979,105 @@ dialog:has(.adm-side) [class*=badge]{background:#E10600!important;color:#fff!imp
  dialog:has(.adm-side) .adm-main{padding:16px 16px 96px!important}
  #admDash .ws97-grid{grid-template-columns:1fr 1fr!important;gap:12px!important}
 }
+
+/* ============================================================
+   v52 — DASHBOARD FINISH (append to dashboard.css)
+   One calm system, same as the shop: paper, ink, one red.
+   Dashboard-only selectors. No layout moves.
+   ============================================================ */
+#dashboard,
+#admDash{
+  --ws52-paper:#f6f6f6;
+  --ws52-ink:#111111;
+  --ws52-ink-2:#5b6472;
+  --ws52-line:#e5e5e5;
+  --ws52-red:#e10600;
+  --ws52-green:#127a4a;
+  --ws52-radius:16px;
+  background:var(--ws52-paper) !important;
+  color:var(--ws52-ink) !important;
+}
+#dashboard .dash-card,
+#dashboard .dash-stat,
+#admDash .ws97-card,
+#admDash .ws97-box{
+  background:#ffffff !important;
+  border:1px solid var(--ws52-line) !important;
+  border-radius:var(--ws52-radius) !important;
+  box-shadow:none !important;
+}
+#dashboard .dash-card:hover,
+#admDash .ws97-card:hover{border-color:#d1d5db !important}
+#dashboard .dash-card b,
+#dashboard .dash-stat b,
+#admDash .ws97-card b{
+  color:var(--ws52-ink) !important;
+  font-variant-numeric:tabular-nums;
+}
+#dashboard .dash-card small,
+#dashboard .dash-stat small,
+#admDash .ws97-card small{color:var(--ws52-ink-2) !important}
+#dashboard button:focus-visible,
+#dashboard a:focus-visible,
+#dashboard input:focus-visible,
+#dashboard select:focus-visible,
+#dashboard textarea:focus-visible,
+#admDash button:focus-visible,
+#admDash a:focus-visible,
+#admDash input:focus-visible{
+  outline:2px solid var(--ws52-ink) !important;
+  outline-offset:2px !important;
+}
+#dashboard .dash-tabs [role="tab"][aria-selected="true"],
+#dashboard .adm-side button.active,
+#dashboard .adm-side button.on{
+  background:var(--ws52-ink) !important;
+  color:#ffffff !important;
+  box-shadow:none !important;
+}
+#dashboard [class*="badge"],
+#admDash [class*="badge"]{
+  background:var(--ws52-red) !important;
+  color:#ffffff !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+#dashboard table{border-collapse:separate;border-spacing:0;width:100%}
+#dashboard th{
+  color:var(--ws52-ink-2) !important;
+  font-size:12px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-align:left;
+}
+#dashboard th,
+#dashboard td{
+  padding:12px 14px;
+  border-bottom:1px solid var(--ws52-line);
+  vertical-align:middle;
+}
+#dashboard tbody tr:hover{background:#fafafa}
+#dashboard input,
+#dashboard select,
+#dashboard textarea{
+  min-height:48px;
+  border:1.5px solid #d1d5db !important;
+  border-radius:12px !important;
+  background:#ffffff !important;
+  color:var(--ws52-ink) !important;
+  font-size:16px;
+}
+#dashboard ::placeholder{color:#8a94a3}
+@media (max-width:760px){
+  #dashboard th,#dashboard td{padding:10px 12px}
+  #dashboard .dash-card,
+  #admDash .ws97-card{border-radius:14px !important}
+}
+@media (prefers-reduced-motion:reduce){
+  #dashboard *,#admDash *{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
