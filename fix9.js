@@ -1279,3 +1279,61 @@ function guardAll(){
 guardAll();
 setInterval(guardAll,1000);
 })();
+
+/* ===== v18: Air Orange highlighted first + cart shows what client ordered =====
+   Product itself is injected natively in index.html (ensureOrganizedCategories)
+   so modal/cart/order/dashboard all work. Here: pin its card first in the
+   grid (tidy/sort may regroup), and make the cart drawer always show the
+   ordered items clearly at the top with a "Votre commande" heading —
+   the checkout form below was squeezing the items out of view on mobile. */
+(function(){
+"use strict";
+function pin(){
+ var grid=document.getElementById("catGrid");if(!grid)return;
+ var card=grid.querySelector('article.card[data-pid="air-orange-noir"]');
+ if(!card)return;
+ card.classList.add("f18-highlight");
+ if(grid.firstElementChild!==card)grid.insertBefore(card,grid.firstElementChild);
+ var ph=card.querySelector(".ph");
+ if(ph&&!ph.querySelector(".f18-badge")){
+  var b=document.createElement("span");b.className="f18-badge";
+  b.textContent="★ NOUVEAU";ph.appendChild(b);}
+}
+function cartLabel(){
+ var drawer=document.getElementById("cartDrawer"),
+     items=document.getElementById("cartItems"),
+     count=document.getElementById("cartCount");
+ if(!drawer||!items)return;
+ var n=count?parseInt(String(count.textContent).replace(/\D/g,""),10)||0:0;
+ var lab=drawer.querySelector(".f18-cart-label");
+ if(n>0){
+  if(!lab){lab=document.createElement("div");lab.className="f18-cart-label";
+   items.parentNode.insertBefore(lab,items);}
+  var want="Votre commande ("+n+" article"+(n>1?"s":"")+") — vérifiez avant de confirmer :";
+  if(lab.textContent!==want)lab.textContent=want;
+  lab.style.display="";
+ }else if(lab){lab.style.display="none";}
+ /* each row: clear line total so client sees exactly what he pays per item */
+ items.querySelectorAll(".cart-item").forEach(function(row){
+  var meta=row.querySelector(".ci-meta"),out=row.querySelector(".ci-qty output");
+  if(!meta||!out)return;
+  var qty=parseInt(out.textContent,10)||1;
+  var m=meta.textContent.match(/(\d+)\s*DH/);
+  if(!m)return;
+  var line=row.querySelector(".f18-line-total");
+  if(!line){line=document.createElement("div");line.className="f18-line-total";
+   meta.after(line);}
+  var want2=qty+" × "+m[1]+" DH = "+(qty*parseInt(m[1],10))+" DH";
+  if(line.textContent!==want2)line.textContent=want2;
+ });
+}
+function run18(){pin();cartLabel();}
+run18();setInterval(run18,900);
+var g=document.getElementById("catGrid");
+if(g)new MutationObserver(function(){clearTimeout(g.__f18t);
+ g.__f18t=setTimeout(pin,120);}).observe(g,{childList:true});
+var ci=document.getElementById("cartItems");
+if(ci)new MutationObserver(function(){clearTimeout(ci.__f18t);
+ ci.__f18t=setTimeout(cartLabel,60);})
+ .observe(ci,{childList:true,subtree:true,characterData:true});
+})();

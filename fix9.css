@@ -806,3 +806,16 @@ html body #cartDrawer .drawer-items{gap:0!important}
 html body #cartBreakdown .b-row.total span:first-child{line-height:1.35!important;padding-right:8px}
 html body #wsToast{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;max-width:min(92vw,420px)!important;pointer-events:none!important;z-index:10000!important}
 @media(min-width:1025px){html body #wsToast{bottom:28px!important}}
+
+/* ===== v18: highlighted product + cart items always visible ===== */
+html body #catGrid article.card.f18-highlight{order:-1!important;border:2px solid #111!important}
+html body #catGrid .f18-badge{position:absolute;top:10px;left:10px;z-index:21;background:#111;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;padding:6px 10px;border-radius:999px;pointer-events:none}
+/* cart: items block gets real space, form scrolls below it */
+html body #cartDrawer{display:flex!important;flex-direction:column!important}
+html body #cartDrawer .drawer-head{flex:0 0 auto!important}
+html body #cartDrawer .f18-cart-label{flex:0 0 auto;padding:14px 20px 4px;font-weight:800;font-size:15px;color:#111;background:#fff}
+html body #cartDrawer .drawer-items{flex:0 1 auto!important;max-height:42dvh!important;min-height:0!important;overflow-y:auto!important;padding:8px 20px!important;background:#fff!important}
+html body #cartDrawer .drawer-foot{flex:1 1 auto!important;overflow-y:auto!important;min-height:0!important}
+html body #cartDrawer .cart-item img{flex:0 0 96px!important}
+html body #cartDrawer .f18-line-total{font-weight:800;color:#111;font-size:14px;margin-top:4px}
+@media(max-height:700px){html body #cartDrawer .drawer-items{max-height:36dvh!important}}
