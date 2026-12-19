@@ -2543,3 +2543,6 @@ html body #produits .toolbar .f9-color label{font-size:12px!important;
  color:var(--ws-muted)!important;line-height:1.3!important;margin:0!important}
 html body #produits .toolbar .f9-color select{width:100%!important;
  height:48px!important;min-height:48px!important;margin:0!important}
+
+/* v44 follow-up 4 — sidebar f-group padding was lifting the colour select */
+html body #produits .toolbar .f9-color{padding:0!important;border:0!important}
