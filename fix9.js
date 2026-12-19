@@ -1819,56 +1819,68 @@ function sizesOf24(card,prod){
   prod.sizeList.forEach(function(v){v=String(v).trim();
    if(v&&out.indexOf(v)===-1)out.push(v);});
  return out;}
-function doAdd24(card,size,btn){
- var p=prodOf(card);
+function doAdd24(card,size,btn,pid,color){
+ var p=card?prodOf(card):{id:pid||"",prod:null,open:null};
+ if(pid&&pid!==p.id){p.id=pid;p.prod=window.__wsById?window.__wsById(pid):null;}
  if(!p.prod||!window.__wsAddToCart){
   if(p.open)p.open.click(); /* fallback: same sheet as the photo */
+  else toast24("Produit introuvable, réessayez");
   return false;}
- var dot=card.querySelector(".color-dot.sel");
- var ok=window.__wsAddToCart(p.prod,size,1,dot?dot.getAttribute("data-color")||"":"",false);
+ var dot=card?card.querySelector(".color-dot.sel"):null;
+ var col=color||(dot?dot.getAttribute("data-color")||"":"");
+ var ok=window.__wsAddToCart(p.prod,size,1,col,false);
  if(ok&&btn){var old="🛍 Ajouter au panier";btn.textContent="✓ Ajouté au panier";
   btn.classList.add("f19-added");
   setTimeout(function(){btn.textContent=old;btn.classList.remove("f19-added");},1600);}
  return ok;}
+function closePicker26(){
+ document.querySelectorAll("body>.f19-sizes,body>.f25-picker-bg,#catGrid .f19-sizes,#catGrid .f25-picker-bg")
+  .forEach(function(x){x.remove();});}
 function openPicker24(card,btn,sizes){
- var old=card.querySelector(".f19-sizes");
- if(old){old.remove();var ob=card.querySelector(".f25-picker-bg");if(ob)ob.remove();return;}
+ var p0=prodOf(card);
+ var old=document.querySelector("body>.f19-sizes");
+ if(old&&old.getAttribute("data-pid")===p0.id){closePicker26();return;}
+ closePicker26();
  var pick=document.createElement("div");
- pick.className="f19-sizes f24-sizes f25-picker";
+ pick.className="f19-sizes f24-sizes f25-picker f26-picker";
+ pick.setAttribute("data-pid",p0.id||"");
+ var dot0=card.querySelector(".color-dot.sel");
+ pick.setAttribute("data-color",dot0?dot0.getAttribute("data-color")||"":"");
  pick.setAttribute("role","group");
  pick.setAttribute("aria-label","Choisissez votre pointure");
  var nm=(card.querySelector("h3")||{}).textContent||"Produit";
  pick.innerHTML='<button type="button" class="f25-picker-x" aria-label="Fermer">✕</button>'+
   '<span class="f19-sizes-label"></span>';
  pick.querySelector(".f19-sizes-label").textContent=nm.trim()+" — choisissez votre pointure :";
- var bd=document.createElement("div");bd.className="f25-picker-bg";
- bd.setAttribute("aria-hidden","true");card.appendChild(bd);
+ var bd=document.createElement("div");bd.className="f25-picker-bg f26-picker-bg";
+ bd.setAttribute("aria-hidden","true");document.body.appendChild(bd);
  sizes.forEach(function(sz){
   var chip=document.createElement("button");
   chip.type="button";chip.className="f19-size f24-size";
   chip.textContent=sz;chip.setAttribute("data-f24-size",sz);
   chip.setAttribute("aria-label","Pointure "+sz);
   pick.appendChild(chip);});
- var actions=card.querySelector(".card-actions");
- if(actions)actions.after(pick);
- else (card.querySelector(".card-body")||card).appendChild(pick);
- toast24("Choisissez votre pointure");
- setTimeout(function(){
-  try{pick.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){}
- },60);}
+ document.body.appendChild(pick); /* v26 portal: above backdrop/bottom nav */
+ toast24("Choisissez votre pointure");}
 document.addEventListener("click",function(e){
  var t=e.target;if(!t.closest)return;
- var chip=t.closest("#catGrid .f19-size");
+ var chip=t.closest(".f19-size");
  if(chip){
   e.preventDefault();e.stopImmediatePropagation();
-  var cardC=chip.closest("article.card");if(!cardC)return;
+  if(chip.dataset.f26Busy)return; /* double-tap: add once only */
+  var pick=chip.closest(".f19-sizes");
+  var pid=pick?pick.getAttribute("data-pid"):"";
+  var cardC=chip.closest("article.card")||
+   (pid?document.querySelector('#catGrid article.card[data-pid="'+pid+'"]'):null);
   var size=chip.getAttribute("data-f24-size")||chip.textContent.trim();
-  chip.parentNode.querySelectorAll(".f19-size").forEach(function(x){
+  if(pick)pick.querySelectorAll(".f19-size").forEach(function(x){
    x.classList.toggle("sel",x===chip);});
-  var btnC=cardC.querySelector(".f19-add");
-  if(doAdd24(cardC,size,btnC)){
-   var pick=chip.closest(".f19-sizes");
-   setTimeout(function(){if(pick&&pick.parentNode)pick.remove();var bb=cardC.querySelector(".f25-picker-bg");if(bb)bb.remove();},350);}
+  chip.dataset.f26Busy="1";chip.disabled=true;
+  var btnC=cardC?cardC.querySelector(".f19-add"):null;
+  var ok=doAdd24(cardC,size,btnC,pid,pick?pick.getAttribute("data-color"):"");
+  if(ok){setTimeout(closePicker26,300);}
+  else{delete chip.dataset.f26Busy;chip.disabled=false;
+   chip.classList.remove("sel");} /* native refused (stock): stay open */
   return;}
  var btn=t.closest("#catGrid .f19-add");
  if(!btn)return;
@@ -2021,12 +2033,12 @@ function favIds25(){
  return out;}
 /* --- 1. legacy onclicks off: one owner for Ajouter --- */
 function clearLegacy(){
- $$("#catGrid .f19-add,#catGrid .f19-size").forEach(function(b){
+ $$("#catGrid .f19-add,#catGrid .f19-size,body>.f19-sizes .f19-size").forEach(function(b){
   if(b.onclick)b.onclick=null;});}
 /* picker close: ✕, backdrop, Escape */
 function closePickers(){
- $$("#catGrid .f19-sizes").forEach(function(p){p.remove();});
- $$("#catGrid .f25-picker-bg").forEach(function(p){p.remove();});}
+ $$("#catGrid .f19-sizes,body>.f19-sizes").forEach(function(p){p.remove();});
+ $$("#catGrid .f25-picker-bg,body>.f25-picker-bg").forEach(function(p){p.remove();});}
 document.addEventListener("click",function(e){
  var t=e.target;if(!t.closest)return;
  if(t.closest(".f25-picker-x,.f25-picker-bg")){

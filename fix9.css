@@ -1008,3 +1008,41 @@ html body.f10-collapsed .f10-side .f25-side-cats{display:none!important}
 html body #produits aside.filters .f-group{border-top:1px solid #eee!important;
  padding:18px 0 10px!important}
 html body #produits aside.filters .f-group:first-child{border-top:0!important}
+
+/* ===== v26: pointure picker portal (body level, chips tappable) =====
+   Picker + backdrop used to live INSIDE the card: card stacking
+   context / overflow / transform could put the backdrop over the
+   chips, so a tap on a pointure never reached the chip handler.
+   Now both are direct children of body, picker strictly above
+   backdrop and bottom nav, chips big with pointer-events auto. */
+html body>.f26-picker-bg{position:fixed!important;inset:0!important;
+ background:rgba(10,10,10,.45)!important;z-index:10040!important;
+ pointer-events:auto!important}
+html body>.f19-sizes.f26-picker{position:fixed!important;
+ left:12px!important;right:12px!important;
+ bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
+ z-index:10050!important;background:#fff!important;border:0!important;
+ border-radius:20px!important;padding:20px 16px 16px!important;
+ box-shadow:0 24px 60px rgba(0,0,0,.35)!important;
+ display:flex!important;flex-wrap:wrap!important;gap:8px!important;
+ align-items:center!important;justify-content:center!important;
+ max-width:520px!important;margin:0 auto!important;
+ pointer-events:auto!important;visibility:visible!important;opacity:1!important}
+html body>.f26-picker .f19-sizes-label{flex:1 0 100%!important;
+ text-align:center!important;font-size:15px!important;font-weight:900!important;
+ color:#111!important;padding:0 34px 6px!important}
+html body>.f26-picker .f19-size{min-width:56px!important;
+ min-height:52px!important;padding:10px 12px!important;
+ border:1.5px solid #111!important;border-radius:14px!important;
+ background:#fff!important;color:#111!important;font-weight:800!important;
+ font-size:16px!important;cursor:pointer!important;
+ pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-tap-highlight-color:transparent!important;position:relative!important;
+ z-index:2!important}
+html body>.f26-picker .f19-size.sel{background:#111!important;color:#fff!important}
+html body>.f26-picker .f19-size:disabled{opacity:.6!important}
+html body>.f26-picker .f25-picker-x{position:absolute!important;top:10px!important;
+ right:10px!important;width:38px!important;height:38px!important;
+ border-radius:50%!important;border:1px solid #eee!important;
+ background:#fff!important;color:#111!important;font-size:16px!important;
+ cursor:pointer!important;pointer-events:auto!important;z-index:3!important}
