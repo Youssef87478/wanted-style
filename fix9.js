@@ -2874,3 +2874,33 @@ function syncNav(){var cat=new URLSearchParams(location.search).get('categorie')
   a.classList.toggle('on',!!(cat&&map[cat]===label));});}
 function tick(){try{fixSizes();fixDots();syncNav();}catch(e){}}
 setInterval(tick,700);tick();})();
+
+
+/* v42 — append to fix9.js. Guarded, finite retries, no MutationObserver.
+   - Hero chip: hide if no real price; normalise "179DH" -> "179 DH".
+   - Remove fake hero dots (one slide only, dots were decorative). */
+(function () {
+  "use strict";
+  var tries = 0;
+  function fix() {
+    tries++;
+    var chip = document.querySelector(".f29-price-chip");
+    var dots = document.querySelector(".f29-dots");
+    if (dots) dots.remove();
+    if (chip) {
+      var b = chip.querySelector("b");
+      var price = b ? b.textContent.trim() : "";
+      if (!price) { chip.style.display = "none"; }
+      else {
+        var spaced = price.replace(/(\d)\s*DH/i, "$1 DH");
+        if (b && spaced !== price) b.textContent = spaced;
+        chip.style.display = "";
+      }
+    }
+    if ((chip || tries >= 20) && tries >= 2) return; /* home built or give up */
+    setTimeout(fix, 500);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fix);
+  } else { fix(); }
+})();
