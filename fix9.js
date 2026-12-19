@@ -2945,3 +2945,159 @@ setInterval(tick,700);tick();})();
     document.addEventListener("DOMContentLoaded", polish);
   } else { polish(); }
 })();
+
+
+/* v45 — audit design fixes. Guarded, idempotent, no data/order change.
+   Runs on load, a few retries, and after clicks (modal / load-more). */
+(function () {
+  "use strict";
+  var COLORS = {noir:"#111",blanc:"#fff",creme:"#F1E3C8",gris:"#9CA3AF",
+    bleu:"#2563EB",rouge:"#DC2626",rose:"#F9A8D4",orange:"#F97316",
+    beige:"#D6C7A8",camel:"#C19A5B",marron:"#7C4A2D",olive:"#6B7F3E",
+    kaki:"#6B7F3E",bordeaux:"#7F1D2D",marine:"#1E3A5F",neon:"#B6F09C",
+    menthe:"#A7E8D0",doree:"#D4AF37",cafe:"#6F4E37",brun:"#5C3A21",
+    vert:"#2F7D4F",jaune:"#FACC15"};
+  function norm(s){return (s||"").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"");}
+  function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  function txt(el){return (el&&el.textContent||"").trim();}
+  function hide(el){if(el)el.classList.add("ws45-hide");}
+
+  function fixPrices(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+    while((n=w.nextNode())){
+      var p=n.parentNode; if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName))continue;
+      var v=n.nodeValue, nv=v.replace(/(\d)DH/g,"$1 DH")
+        .replace(/--\s*DH/g,"— DH").replace(/de(\d)/g,"de $1");
+      if(nv!==v)n.nodeValue=nv;
+    }
+  }
+  function fixNav(){
+    var cat=new URLSearchParams(location.search).get("categorie")||"";
+    qa(".f29-nav a,.f29-nav button").forEach(function(b){
+      var t=txt(b); b.classList.toggle("ws45-promo",t==="Promo");
+      var active=(t==="Nouveautés"&&!cat)||norm(t)===norm(cat);
+      b.classList.toggle("ws45-active",!!active);
+    });
+    qa("header button").forEach(function(b){
+      if(/العربية/.test(txt(b))&&txt(b).length<12)b.textContent="FR / العربية";
+    });
+  }
+  function fixCircles(){
+    qa(".f29-cat").forEach(function(b){
+      var t=txt(b),img=b.querySelector("img"); if(!img)return;
+      if(/Portefeuilles/.test(t)){
+        img.src="assets/v57/tg-w-geom-gris.jpg"; img.alt="Portefeuilles";
+      }
+      if(/Packs/.test(t)){
+        b.classList.add("ws45-pack");
+        img.src="assets/v57/tg-w-geom-gris.jpg"; img.alt="Pack sabots + portefeuille";
+      }
+    });
+  }
+  function dotColor(name){
+    var parts=norm(name).split(/\/|&|,/).map(function(s){return s.trim();})
+      .filter(function(s){return COLORS[s];});
+    if(!parts.length)return "";
+    if(parts.length===1)return COLORS[parts[0]];
+    var step=100/parts.length;
+    return "linear-gradient(90deg,"+parts.map(function(c,i){
+      return COLORS[c]+" "+(i*step)+"% "+((i+1)*step)+"%";}).join(",")+")";
+  }
+  function fixCards(){
+    qa("#produits #catGrid article.card").forEach(function(card){
+      var dots=qa("[data-color],.color-dot,[class*=color] button",card);
+      var names=[];
+      dots.forEach(function(d){
+        var name=d.getAttribute("data-color")||d.getAttribute("title")||
+          (d.getAttribute("aria-label")||"").replace(/^Couleur\s+/i,"");
+        if(name&&names.indexOf(name)<0)names.push(name);
+        var bg=dotColor(name); if(bg)d.style.background=bg;
+      });
+      /* "1 Couleur" -> actual colour name(s) */
+      qa("*",card).forEach(function(el){
+        if(el.children.length===0&&/^\d+ Couleurs?$/.test(txt(el))&&names.length)
+          el.textContent=names.join(" / ");
+        if(el.children.length===0&&/^★?\s*NOUVEAU$/.test(txt(el)))hide(el);
+      });
+      /* duplicate ENFANTS badge + label: keep first only */
+      var seen=false;
+      qa("*",card).forEach(function(el){
+        if(el.children.length===0&&txt(el)==="ENFANTS"){
+          if(seen)hide(el); seen=true;
+        }
+      });
+    });
+  }
+  function dedupeSelects(){
+    qa("select").forEach(function(sel){
+      var seen={};
+      qa("option",sel).forEach(function(o){
+        var k=txt(o); if(seen[k])o.remove(); else seen[k]=1;
+      });
+    });
+  }
+  function dedupeBlocks(){
+    var seen={};
+    qa("details").forEach(function(d){
+      var s=d.querySelector("summary"),k=s?txt(s):"";
+      if(k&&seen[k])hide(d); else if(k)seen[k]=1;
+    });
+    var kids=qa("h3").filter(function(h){return txt(h)==="Pointures enfants";});
+    kids.slice(1).forEach(function(h){
+      var t=h.nextElementSibling; hide(h);
+      if(t&&(t.tagName==="TABLE"||t.querySelector("table")))hide(t);
+    });
+    /* footer price line duplicated: keep the complete one (with Non affilié) */
+    var lines=qa("footer *").filter(function(el){
+      return el.children.length===0&&/dès 119 DH/.test(txt(el));});
+    if(lines.length>1)lines.forEach(function(el){
+      if(!/Non affilié/.test(txt(el)))hide(el);});
+  }
+  function fixModal(){
+    var m=document.querySelector("#productModal.open"); if(!m)return;
+    var seen={};
+    qa(".gal-thumbs>*",m).forEach(function(th){
+      var img=th.querySelector("img"),src=img?(img.getAttribute("src")||""):"";
+      if(src&&seen[src])hide(th); else if(src)seen[src]=1;
+    });
+    qa("button",m).forEach(function(b){
+      if(!txt(b)&&!b.getAttribute("aria-label"))hide(b);
+    });
+  }
+  function fixAdminBanner(){
+    qa("*").forEach(function(el){
+      if(el.children.length===0&&/nta admin|Marhba bik/.test(txt(el))){
+        var box=el.closest("div"); if(box)hide(box.parentElement||box);
+      }
+    });
+  }
+  function fixFloating(){
+    qa("button,a").forEach(function(b){
+      if(/Assistant/.test(txt(b)))b.classList.add("ws45-assistant");
+      if(txt(b)==="↑"||/Retour en haut/.test(b.getAttribute("aria-label")||""))
+        b.classList.add("ws45-top");
+    });
+  }
+  function fixDashboardText(){
+    if(location.pathname.indexOf("/admin")===0)
+      document.documentElement.classList.add("ws45-admin");
+    var map={"Earnings history":"Historique des ventes",
+      "Store analytics":"Statistiques de la boutique",
+      "My products":"Mes produits","Hi, Youssef":"Bonjour, Youssef"};
+    qa("h1,h2,h3").forEach(function(h){
+      if(map[txt(h)])h.textContent=map[txt(h)];
+    });
+  }
+  function run(){
+    try{fixPrices();fixNav();fixCircles();fixCards();dedupeSelects();
+      dedupeBlocks();fixModal();fixAdminBanner();fixFloating();
+      fixDashboardText();document.documentElement.classList.add("ws-v45");
+    }catch(e){}
+  }
+  var tries=0;
+  function boot(){run(); if(++tries<24)setTimeout(boot,500);}
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",boot); else boot();
+  document.addEventListener("click",function(){setTimeout(run,350);},true);
+})();
