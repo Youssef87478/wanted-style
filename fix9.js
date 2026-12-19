@@ -3101,3 +3101,41 @@ setInterval(tick,700);tick();})();
     document.addEventListener("DOMContentLoaded",boot); else boot();
   document.addEventListener("click",function(){setTimeout(run,350);},true);
 })();
+
+/* v45 keeper — older intervals re-render prices/circles; maintain fixes. */
+(function () {
+  "use strict";
+  function qa(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function txt(el) { return (el && el.textContent || "").trim(); }
+  function run() {
+    try {
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) {
+        var p = n.parentNode;
+        if (!p || /SCRIPT|STYLE|TEXTAREA/.test(p.nodeName)) continue;
+        var v = n.nodeValue, nv = v.replace(/(\d)DH/g, "$1 DH")
+          .replace(/--\s*DH/g, "— DH").replace(/de(\d)/g, "de $1");
+        if (nv !== v) n.nodeValue = nv;
+      }
+      qa(".f29-cat").forEach(function (b) {
+        var img = b.querySelector("img"); if (!img) return;
+        if (/Portefeuilles|Packs/.test(txt(b)) &&
+            img.getAttribute("src") !== "assets/v57/tg-w-geom-gris.jpg")
+          img.src = "assets/v57/tg-w-geom-gris.jpg";
+        if (/Packs/.test(txt(b))) b.classList.add("ws45-pack");
+      });
+      var cat = new URLSearchParams(location.search).get("categorie") || "";
+      qa(".f29-nav a,.f29-nav button").forEach(function (b) {
+        var t = txt(b);
+        b.classList.toggle("ws45-promo", t === "Promo");
+        b.classList.toggle("ws45-active",
+          (t === "Nouveautés" && !cat) || t.toLowerCase() === cat.toLowerCase());
+        if (t === "Promo" && cat !== "promo") {
+          b.style.setProperty("border-bottom-color", "transparent", "important");
+          b.style.setProperty("box-shadow", "none", "important");
+        }
+      });
+    } catch (e) {}
+  }
+  setInterval(run, 1000); run();
+})();
