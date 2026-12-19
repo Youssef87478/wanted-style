@@ -2230,3 +2230,49 @@ html body footer .f9-footer-links{display:none!important}
  html body .f29-sec{padding-top:24px!important;margin-top:24px!important}
 }
 @media(prefers-reduced-motion:reduce){html body *{transition:none!important}}
+
+
+/* v42 — harmony audit fixes (ui_ux_pro_max_safe Set A + frontend_dev_safe)
+   Append to fix9.css. Design only: no product/price/data change.
+   Tokens: #fff / #F6F6F6 / #E5E5E5 / #111 / muted / red #E10600 <10%. */
+:root{--ws-muted:#5B6472} /* was #6B7280: >=4.5:1 also on #F6F6F6 surface */
+
+/* 1. Hero price chip: price must never be cropped by the long name */
+html body .f29-price-chip{max-width:calc(100% - 24px)!important;min-height:48px!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:2px!important;text-align:left!important;
+ box-sizing:border-box!important}
+html body .f29-price-chip small{display:block!important;max-width:100%!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ font-size:12px!important;line-height:1.3!important}
+html body .f29-price-chip span{display:block!important;white-space:nowrap!important;
+ font-size:14px!important;line-height:1.3!important}
+html body .f29-price-chip b{font-size:16px!important;font-weight:800!important;white-space:nowrap!important}
+
+/* 2. Fake hero dots (single slide, "01/03") removed by v42 JS; keep hidden if re-rendered */
+html body .f29-dots{display:none!important}
+
+/* 3. iOS: inputs/selects >=16px on phone = no auto-zoom on focus */
+@media(max-width:760px){
+ html body #produits select,html body #produits input[type=search],html body #catSearch,
+ html body #orderForm input,html body #orderForm select,html body #orderForm textarea,
+ html body #cartDrawer input,html body #cartDrawer select{font-size:16px!important}
+ /* labels one step up: 11px is below the token scale for reading text */
+ html body #produits .m-filters label,html body #produits .toolbar label{font-size:12px!important}
+ html body #produits #catGrid article.card .card-cat{font-size:12px!important}
+ /* bottom nav + safe-area never covers footer/content */
+ html body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
+ html body footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+}
+
+/* 4. Tap targets >=44px for text links/nav (buttons already 48px) */
+html body .f29-nav a,html body .f29-nav button{min-height:44px!important;
+ display:inline-flex!important;align-items:center!important}
+html body .f29-link{min-height:44px!important;display:inline-flex!important;
+ align-items:center!important;padding:0 8px!important}
+
+/* 5. Visible keyboard focus everywhere (colour + outline, not colour alone) */
+html body a:focus-visible,html body button:focus-visible,
+html body input:focus-visible,html body select:focus-visible,
+html body textarea:focus-visible{outline:2px solid var(--ws-accent)!important;
+ outline-offset:2px!important}
