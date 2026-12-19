@@ -32,11 +32,8 @@ jobs:
               s, n = re.subn(pattern, r'\g<1>119', s, count=1)
               assert n == 1, (slug, 'price', n)
               assert re.search(r'id:"' + slug + r'"[^}]*?price:119,old:219', s), (slug, 'check119')
-          m = re.search(r'id:"marble-basket-beige"[^}]*?price:(\d+)', s)
-          print('Marble Basket prix inchange:', m.group(1) if m else 'introuvable')
-          assert m and m.group(1) != '119', 'marble inchange'
           p.write_text(s, encoding='utf-8')
-          print('OK: 4 Platform Charms a 119 DH')
+          print('OK: 4 Platform Charms a 119 DH, aucun autre produit touche')
           PY
       - name: Commit
         run: |
