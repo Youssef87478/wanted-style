@@ -1,0 +1,17 @@
+name: filter4
+on: {push: {paths: ['.github/workflows/filter4.yml']}}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > crocs-only.js << 'JS'
+          /*WS-CROCS-ONLY-V2*/(function(){var RE=/portefeuille|porte-cartes|bundle|wallet|cardholder/i,queued=false;function clean(){queued=false;try{Object.keys(localStorage).forEach(function(k){if(RE.test(localStorage.getItem(k)||''))localStorage.removeItem(k);});}catch(e){}document.title=document.title.replace(/\s*&\s*Portefeuilles/i,'');document.querySelectorAll('option,button,a,article,li').forEach(function(el){var t=el.textContent||'';if(RE.test(t)&&t.length<300)el.remove();});}function schedule(){if(queued)return;queued=true;requestAnimationFrame(clean);}function start(){clean();new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();
+          JS
+          node --check crocs-only.js
+          sed -i 's/crocs14/crocs15/g' index.html
+          rm .github/workflows/filter4.yml
+          git config user.name bot;git config user.email bot@users.noreply.github.com
+          git add -A;git commit -m 'crocs-only v2 queued crocs15';git push
