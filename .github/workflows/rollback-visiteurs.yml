@@ -1,0 +1,66 @@
+name: rollback-visiteurs
+on:
+  push:
+    paths: ['.github/workflows/rollback-visiteurs.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rollback visiteurs UI only
+        run: |
+          python3 <<'PY'
+          import re, pathlib
+          p = pathlib.Path('dashboard.js'); lines = p.read_text().splitlines(True)
+          def block(start_marker, next_markers):
+              global lines
+              s = next((i for i,l in enumerate(lines) if start_marker in l), None)
+              if s is None:
+                  print('absent', start_marker); return
+              e = next((i for i in range(s+1, len(lines)) if any(m in lines[i] for m in next_markers)), len(lines))
+              print('remove', start_marker, 'lines', s+1, 'to', e, 'count', e-s)
+              del lines[s:e]
+          block('WS-VISITORS-PANEL', ['WS-DASHFIX','WS-DESIGN','DESIGN-HARMONY','WS-HARMONY'])
+          block('WS-DASHFIX4', ['WS-DASHFIX5','WS-DASHFIX6','WS-DASHFIX7','WS-DASHFIX9'])
+          kept=[]
+          for l in lines:
+              if ('presence-analytics' in l or 'visit-sessions' in l) and len(l) < 900:
+                  print('drop analytics line', len(l)); continue
+              if 'ws-visitors' in l:
+                  print('remaining ws-visitors line len', len(l), l[:160].strip())
+              kept.append(l)
+          lines=kept
+          txt=''.join(lines)
+          if 'WS-ROLLBACK-VISITEURS' not in txt:
+              txt += "\n/* WS-ROLLBACK-VISITEURS: panneau sessions retire; API, donnees et email conserves */\n"
+              txt += "(function(){function clean(){var p=document.getElementById('ws-visitors');if(p)p.remove();document.querySelectorAll('button,a,[role=tab]').forEach(function(el){var t=(el.textContent||'').trim();if(/^Visiteurs\\b/.test(t)&&el.closest('aside,nav,[class*=nav],[class*=menu],[class*=sheet],[class*=drawer],[class*=sidebar],[class*=plus]'))el.style.display='none';});}clean();var n=0;var iv=setInterval(function(){clean();if(++n>20)clearInterval(iv);},500);try{new MutationObserver(function(){clean();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}})();\n"
+          assert 'WS-VISITORS-PANEL' not in txt, 'panel still present'
+          assert 'presence-analytics' not in txt, 'analytics loop still present'
+          assert 'visit-sessions' not in txt, 'sessions fetch still present'
+          assert 'WS-DASHFIX3' in txt, 'notifications block lost'
+          p.write_text(txt)
+          c = pathlib.Path('dashboard.css'); cl=[l for l in c.read_text().splitlines(True) if not ('ws-visitors' in l and len(l)<800)]
+          css=''.join(cl)
+          if 'WS-ROLLBACK-VISITEURS' not in css:
+              css += "\n/* WS-ROLLBACK-VISITEURS */ #ws-visitors{display:none!important}\n"
+          c.write_text(css)
+          a = pathlib.Path('admin.html'); h=a.read_text()
+          h2=re.sub(r'dashboard\.(js|css)\?v=[^\"\' ]+', r'dashboard.\1?v=rollback1', h)
+          h2=h2.replace('dashfix10','rollback1')
+          print('admin cache bump changed', h!=h2)
+          a.write_text(h2)
+          PY
+          node --check dashboard.js
+          git diff --stat
+          git diff --name-only
+          if git diff --name-only | grep -E '^(index.html|_worker.js)$'; then echo 'ERROR catalogue/email files touched'; exit 1; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dashboard.js dashboard.css admin.html
+          git diff --cached --quiet && echo 'nothing to commit' || git commit -m 'Rollback visiteurs UI: remove sessions panel and analytics loops, keep API email catalogue'
+          git push
