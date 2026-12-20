@@ -3093,3 +3093,10 @@ html body footer{line-height:1.7!important}
 html body input,html body select,html body textarea{border-radius:12px!important}
 html body input:focus,html body select:focus,html body textarea:focus{border-color:#111!important;box-shadow:0 0 0 3px rgba(17,17,17,.08)!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}html body #produits #catGrid article.card,html body .f29-cat,html body button,html body a{transition:none!important}html body #produits #catGrid article.card:hover,html body .f29-cat:hover{transform:none!important}}
+
+/* category cards alignment fix (only this section) */
+html body .f29-cats{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:16px!important;align-items:stretch!important;max-width:1280px!important;margin:24px auto!important;padding:0 24px!important;box-sizing:border-box!important}
+html body .f29-cat{display:flex!important;flex-direction:column!important;height:220px!important;min-height:220px!important;max-height:220px!important;padding:0!important;overflow:hidden!important;text-align:left!important}
+html body .f29-cat img{width:100%!important;height:152px!important;min-height:152px!important;max-height:152px!important;object-fit:contain!important;object-position:center!important;padding:14px!important;box-sizing:border-box!important;background:#f6f6f6!important;flex:0 0 152px!important}
+html body .f29-cat span{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:68px!important;padding:14px 16px!important;box-sizing:border-box!important;line-height:1.2!important}
+@media(max-width:760px){html body .f29-cats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:0 16px!important}html body .f29-cat{height:190px!important;min-height:190px!important;max-height:190px!important}html body .f29-cat img{height:124px!important;min-height:124px!important;max-height:124px!important;flex-basis:124px!important;padding:10px!important}html body .f29-cat span{min-height:66px!important;padding:12px!important}}
