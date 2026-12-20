@@ -647,8 +647,8 @@ function buildApp(){
   slideIdx=(i+slides.length)%slides.length;
   slides.forEach(function(s,j){s.classList.toggle("on",j===slideIdx);});
   dots.querySelectorAll("button").forEach(function(b,j){b.classList.toggle("on",j===slideIdx);});
-  clearInterval(slideTimer);slideTimer=setInterval(function(){showSlide(slideIdx+1);},5000);}
- slideTimer=setInterval(function(){showSlide(slideIdx+1);},5000);
+  clearInterval(slideTimer);slideTimer=0;}
+ slideTimer=0;
  app.appendChild(hero);app.appendChild(dots);
  /* categories, real filters */
  var cats=[["👨","Homme","audience","homme"],["👩","Femme","audience","femme"],["🧒","Enfants","audience","enfants"]]; /* v11: only these three */
@@ -3212,3 +3212,17 @@ setInterval(tick,700);tick();})();
 
 /* v56 similar by model ignoring colour words + hero secondary white */
 (function(){var COL=/\b(beige|gris|noir|olive|blanc|marron|bleu|rose|rouge|vert|marine|camel|bordeaux|kaki|orange|crème|creme|café|cafe|brun|dorée|doree|néon|neon|menthe|clair|foncé|fonce)\b/g;function key(t){return t.toLowerCase().replace(COL,'').replace(/[^a-zà-ÿ0-9]+/g,' ').trim();}function run(){try{var seen={};document.querySelectorAll('#produits article').forEach(function(a){var h=a.querySelector('h3');if(!h)return;var k=key(h.textContent||'');if(!k)return;if(seen[k]){a.style.setProperty('display','none','important');a.setAttribute('data-ws56-similar','hidden');}else seen[k]=1;});document.querySelectorAll('button').forEach(function(b){if((b.textContent||'').trim()==='Voir les tendances'){b.style.setProperty('color','#fff','important');b.style.setProperty('border','1.5px solid #fff','important');b.style.setProperty('background','transparent','important');b.style.setProperty('min-height','52px','important');}});}catch(e){}}run();setInterval(run,700);})();
+
+/* WS-STABLE-MIN pointure voir no-hover */
+(function(){
+var css='html{scroll-behavior:auto!important}html body *,html body *::before,html body *::after{animation:none!important;transition:none!important}html body *:hover,html body *:focus,html body *:active,html body *:hover *{transform:none!important}html body .f29-promo img,html body .f29-promo:hover img{transform:translateY(-50%)!important}';
+function run(){
+  if(!document.getElementById('wsStableMin')){var st=document.createElement('style');st.id='wsStableMin';st.textContent=css;document.body.appendChild(st);}
+  document.querySelectorAll('#catGrid article *').forEach(function(el){if(el.children.length===0&&/VOIR LE PRODUIT/.test(el.textContent))el.style.display='none';});
+  var wallets=/categorie=portefeuilles/.test(location.search);
+  document.querySelectorAll('select').forEach(function(sel){
+    var texts=[].map.call(sel.options,function(o){return o.text;}).join(' ');
+    if(/Homme 40/.test(texts)){var wrap=sel.parentElement;if(wrap)wrap.style.setProperty('visibility',wallets?'hidden':'visible','important');sel.style.setProperty('visibility',wallets?'hidden':'visible','important');}});
+}
+run();document.addEventListener('click',function(){setTimeout(run,450)});document.addEventListener('change',function(){setTimeout(run,450)});
+})();

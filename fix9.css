@@ -3069,3 +3069,10 @@ html body input:focus-visible,html body textarea:focus-visible{
 html body #produits{display:block!important}
 html body .f29-hero .f29-actions .f29-btn:last-child{color:#fff!important;background:transparent!important;border:1.5px solid #fff!important;min-height:52px!important}
 html body .f29-hero .f29-actions .f29-btn{min-height:52px!important}
+
+/* WS-STABLE-CARDS equal height reserved image buttons visible */
+#catGrid article{height:620px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important}
+#catGrid article img{aspect-ratio:1/1!important;object-fit:contain!important;width:100%!important;height:auto!important;background:#f6f6f6!important}
+#catGrid article h3{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;min-height:44px!important;max-height:44px!important}
+#catGrid article button{opacity:1!important;visibility:visible!important}
+@media(max-width:760px){#catGrid article{height:520px!important}}
