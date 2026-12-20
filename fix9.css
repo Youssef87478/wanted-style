@@ -3112,3 +3112,18 @@ html body .f29-promo.ws58-anim.ws58-in{opacity:1;transform:translateY(0);transit
 html body .f29-promo.ws58-anim.ws58-in:nth-child(2){transition-delay:.12s,0s,0s!important}
 @media(max-width:760px){html body .f29-promos{grid-template-columns:1fr!important}html body .f29-promo,html body .f29-promo-copy{min-height:300px!important}html body .f29-promo-copy{padding:24px!important}}
 @media(prefers-reduced-motion:reduce){html body .f29-promo,html body .f29-promo img,html body .f29-promo .f29-pill{transition:none!important}html body .f29-promo.ws58-anim{opacity:1;transform:none}html body .f29-promo:hover,html body .f29-promo:hover img,html body .f29-promo:hover .f29-pill{transform:none!important}}
+
+/* v58b promo cards separated, image right, copy left */
+html body .f29-promos{background:transparent!important}
+html body .f29-promo{background:#111!important;color:#fff!important;border:1px solid #111!important}
+html body .f29-promo.light{background:#f3f1ec!important;color:#111!important;border-color:#e5e5e5!important}
+html body .f29-promo img{left:auto!important;right:24px!important;top:50%!important;bottom:auto!important;width:44%!important;height:auto!important;max-height:76%!important;object-fit:contain!important;border-radius:16px!important;transform:translateY(-50%)!important}
+html body .f29-promo:hover img{transform:translateY(-50%) scale(1.04)!important}
+html body .f29-promo-copy{width:56%!important;justify-content:center!important;color:inherit!important}
+html body .f29-promo-copy small,html body .f29-promo-copy h3,html body .f29-promo-copy p{color:inherit!important}
+html body .f29-promo-copy small{opacity:.72}
+html body .f29-promo-copy p{opacity:.86}
+html body .f29-promo .f29-pill{margin-top:12px!important;background:#fff!important;color:#111!important}
+html body .f29-promo.light .f29-pill{background:#111!important;color:#fff!important}
+@media(max-width:760px){html body .f29-promo-copy{width:58%!important;padding:24px!important}html body .f29-promo img{right:16px!important;width:40%!important}}
+@media(prefers-reduced-motion:reduce){html body .f29-promo:hover img{transform:translateY(-50%)!important}}
