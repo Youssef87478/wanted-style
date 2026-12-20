@@ -3118,3 +3118,6 @@ html body #catGrid article.card:hover,html body .f29-cat:hover,html body .f29-pr
 html body #catGrid article.card:hover img,html body .f29-cat:hover img,html body .f29-mood:hover img{transform:none!important}
 html body [class*='reveal'],html body [class*='fade'],html body [class*='slide'],html body .ws52-reveal{opacity:1!important;transform:none!important}
 html body [class*='spinner'],html body [class*='loader'],html body [class*='loading']{display:none!important}
+
+/* WS-BRIEF-STATIC no motion no overflow */
+html{scroll-behavior:auto!important}html,body{overflow-x:hidden!important}img{max-width:100%}*,*::before,*::after{animation:none!important;transition:none!important;animation-duration:0s!important;transition-duration:0s!important}

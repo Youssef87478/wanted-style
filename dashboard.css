@@ -1099,3 +1099,6 @@ dialog:has(.adm-side) [class*=badge]{background:#E10600!important;color:#fff!imp
 #dashboard small{font-size:14px!important}
 #dashboard button,#dashboard input,#dashboard select{min-height:48px!important;font-size:15px!important}
 #dashboard .dash-tabs [role="tab"]{font-size:15px!important;min-height:48px!important}
+
+/* WS-BRIEF-STATIC no motion no overflow */
+html{scroll-behavior:auto!important}html,body{overflow-x:hidden!important}img{max-width:100%}*,*::before,*::after{animation:none!important;transition:none!important;animation-duration:0s!important;transition-duration:0s!important}

@@ -3215,3 +3215,42 @@ setInterval(tick,700);tick();})();
 
 /* v57 design text polish: French headings, spacing, price spaces */
 (function(){var R=[['BOLD BY DESIGN.','AUDACIEUX PAR DESIGN.'],['Bold by Design.','Audacieux par design.'],['MAKE IT YOURS','À VOTRE STYLE'],['City Ready','Style urbain'],['Cozy at Home','Confort à la maison'],['Kids Style','Style enfants'],['Shop by Mood','Acheter selon l’envie'],['bla compte','sans compte'],['LE CONFORT,À','LE CONFORT, À'],['Le confort,à','Le confort, à'],['Laâyoune•','Laâyoune •'],['WhatsApp :0','WhatsApp : 0'],['WhatsApp:0','WhatsApp : 0'],['confirm.Choisissez','confirmée. Choisissez'],['à partir de1','à partir de 1'],['à partir de2','à partir de 2'],['—DH','— DH'],['Bold by','Audacieux par'],['BOLD BY','AUDACIEUX PAR'],['Make it yours','À votre style'],['MAKE IT YOURS','À VOTRE STYLE'],['Laâyoune• Paiement','Laâyoune • Paiement'],['confirmer.Choisissez','confirmer. Choisissez']];function run(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(p.tagName))continue;var v=n.nodeValue,o=v;R.forEach(function(r){if(v.indexOf(r[0])>=0)v=v.split(r[0]).join(r[1]);});v=v.replace(/(\d)DH\b/g,'$1 DH');if(v!==o)n.nodeValue=v;}}catch(e){}}run();setInterval(run,250);})();
+
+/* WS-BRIEF-FIX static text spacing reset tracking */
+(function(){
+var reps=[['LE CONFORT,À','LE CONFORT, À'],['à partir de179','à partir de 179'],['Laâyoune•','Laâyoune •'],['confirmer.Choisissez','confirmer. Choisissez'],['—DH','— DH'],['WhatsApp:0708787459','WhatsApp : 07 08 78 74 59'],['WhatsApp : 0708787459','WhatsApp : 07 08 78 74 59'],['bla compte','sans compte']];
+function fixText(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;
+  while(n=w.nextNode()){var t=n.nodeValue,o=t;
+    for(var i=0;i<reps.length;i++)t=t.split(reps[i][0]).join(reps[i][1]);
+    t=t.replace(/([0-9])DH/g,'$1 DH');
+    if(t!==o)n.nodeValue=t;}
+  document.querySelectorAll('img').forEach(function(im,i){if(i>2){im.loading='lazy';im.decoding='async';}});
+}
+function resetFilters(){
+  document.querySelectorAll('input').forEach(function(i){if(/Rechercher/.test(i.placeholder||'')){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));}});
+  document.querySelectorAll('select').forEach(function(sel){var lab=sel.getAttribute('aria-label')||'';var first=sel.options[0]?sel.options[0].text:'';
+    if(/PRIX|POINTURE|COULEUR|TRIER|couleur/.test(lab)||/Tous les prix|Toutes|En vedette/.test(first)){sel.selectedIndex=0;sel.dispatchEvent(new Event('change',{bubbles:true}));}});
+  var nav=document.querySelectorAll('nav button');
+  nav.forEach(function(b){if(b.textContent.trim()==='Nouveautés')b.click();});
+}
+function inject(){
+  document.querySelectorAll('*').forEach(function(el){
+    if(el.children.length===0&&/Aucun produit ne correspond/.test(el.textContent)&&!el.parentNode.querySelector('.ws-reset-btn')){
+      var b=document.createElement('button');b.className='ws-reset-btn';b.textContent='Réinitialiser les filtres';
+      b.style.cssText='display:block;margin:16px auto;padding:12px 24px;border:1px solid #111;border-radius:999px;background:#111;color:#fff;font-weight:700;cursor:pointer';
+      b.onclick=resetFilters;el.parentNode.appendChild(b);}});
+  if(!document.getElementById('wsResetFilters')){
+    var sort=null;document.querySelectorAll('select').forEach(function(sel){if((sel.getAttribute('aria-label')||'')==='TRIER PAR')sort=sel;});
+    if(sort){var r=document.createElement('button');r.id='wsResetFilters';r.textContent='Réinitialiser';
+      r.style.cssText='height:48px;padding:0 18px;border:1px solid #d1d5db;border-radius:999px;background:#fff;color:#111;font-weight:700;cursor:pointer';
+      r.onclick=resetFilters;sort.parentNode.appendChild(r);}}
+  if(!document.getElementById('wsTrackWa')){
+    var tk=document.querySelector('a[href*="tiktok.com"]');
+    if(tk){var a=document.createElement('a');a.id='wsTrackWa';a.textContent='Suivre ma commande sur WhatsApp';
+      a.href='https://wa.me/212708787459?text='+encodeURIComponent('Bonjour WANTED STYLE, je souhaite suivre ma commande. Ma référence : ');
+      a.target='_blank';a.rel='noopener';tk.parentNode.appendChild(document.createElement('br'));tk.parentNode.appendChild(a);}}
+}
+function run(){fixText();inject();}
+run();setInterval(run,1200);
+})();
