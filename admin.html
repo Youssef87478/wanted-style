@@ -8166,7 +8166,7 @@ function ensureNouvelleCollection(){ v15Normalize();
     document.getElementById("statHidden").textContent = PRODUCTS.filter(function(p){ return p.hidden; }).length;
     list.innerHTML = "";
     var shown = PRODUCTS.filter(function(p){
-      return (p.name + " " + (p.tag || "")).toLowerCase().indexOf(dashSearchTerm) !== -1;
+      var hay=(p.name+" "+(p.tag||"")+" "+(p.cat||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");return dashSearchTerm.split(/\s+/).filter(Boolean).every(function(w){return hay.indexOf(w.normalize("NFD").replace(/[\u0300-\u036f]/g,""))!==-1;});
     });
     if(!shown.length){
       list.innerHTML = '<div class="empty">Aucun produit trouvé. Cliquez « + Ajouter un produit » pour en créer un.</div>';
@@ -12172,5 +12172,5 @@ setTimeout(enhance,800);
 </style>
 
 <!-- Dashboard v116 : référence IMG_4562, blanc noir rouge -->
-<link rel="stylesheet" href="/dashboard.css?v=dashfix2" />
-<script src="/dashboard.js?v=dashfix2" defer></script>
+<link rel="stylesheet" href="/dashboard.css?v=dashfix3" />
+<script src="/dashboard.js?v=dashfix3" defer></script>
