@@ -1220,8 +1220,8 @@ html.ws-landing #wsLandingFoot{display:block;width:min(1100px,100% - 32px);margi
 header.nav button[aria-label*=menu i]:not(#mobileMenuBtn){display:none!important}
 @media(max-width:640px){header.nav .nav-in{gap:8px!important}header.nav .nav-icons{gap:6px!important}}
 </style>
-<link rel="stylesheet" href="fix9.css?v=crocs16" />
-<script src="crocs-only.js?v=crocs16" defer></script></head>
+<link rel="stylesheet" href="fix9.css?v=crocs17" />
+<script src="crocs-only.js?v=crocs17" defer></script></head>
 <body>
 <a class="skip-link" href="#produits">Aller au catalogue</a>
 
@@ -2121,75 +2121,7 @@ footer{background:var(--v98-black)!important;color:#fff!important}
 (function(){
   "use strict";
     /* ---------- réglages du site (modifiables via le dashboard) ---------- */
-  var DEFAULT_SETTINGS = {
-    adminEmail: "admin@wantedstyle.ma",
-    adminPassHash: "",
-    storeName: "WANTED STYLE",
-    tagline: "CONFORT • STYLE",
-    whatsapp: "212708787459",
-    aiEnabled: "yes",
-    aiName: "Assistant WANTED STYLE",
-    aiWelcome: "Salam ! Ana assistant dyal WANTED STYLE. Sewelni 3la prix, pointures, livraison wla commande — ghadi njawbek b Darija.",
-    aiModel: "@cf/meta/llama-3.1-8b-instruct",
-    aiModelCustom: "",
-    aiPrompt: "",
-    aiDailyLimit: "300",
-    aiPerUserLimit: "30",
-    aiMaxTokens: "350",
-    aiTemperature: "0.4",
-    aiFallback: "yes",
-    city: "Laâyoune",
-    tiktok: "https://www.tiktok.com/@wanted.style.ma",
-    telegram: "https://t.me/chourakjamla",
-    logo: "assets/v36/img-53950b0c43d6.jpg"
-    ,logoVersion: "v19",
-    heroTitle1: "Crocs, pantoufles",
-    heroTitle2: "Sabots Style Crocs dès 129 DH • Portefeuilles 129 DH",
-    heroText: "Crocs, pantoufles fourrure confort pour femme et homme, et des portefeuilles élégants pour garder l'essentiel à portée de main. **Livraison offerte à Laâyoune** et **paiement à la livraison**.",
-    pills: "Crocs & pantoufles dès 129 DH\nModèles premium 179 DH\nPortefeuilles 129 DH",
-    announce: "Livraison offerte à Laâyoune • Paiement à la livraison",
-    delivery: "Livraison offerte à Laâyoune",
-    lowStockThreshold: 3,
-    tileClogs: "assets/v36/img-5ac06436e1d7.jpg",
-    tileNew: "assets/v36/img-838f740c357c.jpg",
-    tileSport: "assets/v36/img-b4e5902e143c.jpg",
-    tileWallets: "assets/v36/img-8b072daa08e1.jpg",
-    promoTitle: "Promo -25%",
-    promoSub: "sur une sélection",
-    walletOver: "Portefeuilles",
-    walletTitle: "Le style,\ndans la poche",
-    walletText: "Deux lignes au choix, toutes à **129 DH** : le **portefeuille à motif géométrique** (café, bleu, noir, bleu nuit, brun, vert, rouge) et le **portefeuille classique** (noir, marron, bleu nuit, camel, orange, noir embossé, noir perforé). Pour garder cartes et billets bien rangés, chaque jour.",
-    walletImg: "assets/v57/motif-cafe.jpg",
-    accent: "#d92d20",
-    dark: "#111111",
-    bgColor: "#ffffff", sandColor: "#f4f4f4", waColor: "#111111", promoColor: "#111111", paletteVersion: "v20",
-    bannerOn: "yes", bannerBg: "#000000", bannerColor: "#ffffff", bannerSpeed: "30",
-    seoTitle: "Crocs à Laâyoune | Livraison offerte, paiement à la livraison - WANTED STYLE", seoVersion: "v24", metaPixelId: "",
-    seoDesc: "Sabots Style Crocs dès 129 DH  129 DH chez WANTED STYLE à Laâyoune, Maroc. Livraison offerte à Laâyoune, paiement à la livraison. Commandez sur WhatsApp.",
-    seoKeywords: "Crocs Maroc, Crocs Laâyoune, acheter Crocs Maroc, Crocs homme, Crocs femme, Crocs charms, pantoufles Maroc, portefeuille Maroc, portefeuille homme, WANTED STYLE, livraison Laâyoune, paiement à la livraison Maroc",
-    ogImage: "assets/v36/img-53950b0c43d6.jpg",
-    tileNameClogs: "Crocs", tileSubClogs: "dès 129 DH",
-    tileNameNew: "Nouveautés", tileSubNew: "dès 149 DH",
-    tileNameSport: "Sport", tileSubSport: "179 DH",
-    tileNameWallets: "Portefeuilles", tileSubWallets: "129 DH",
-    navCatalogue: "Catalogue", navNew: "Nouveautés", navPromo: "Promo", navHow: "Comment commander",
-    orderBtn: "Commander", walletBtn: "Voir les portefeuilles",
-    showTiles: "yes", showTrust: "yes", showWallet: "yes", showSteps: "yes",
-    showOrder: "yes", showFaq: "yes",
-    trust2: "Paiement à la livraison", trust3: "Commande simple sur WhatsApp", trust4: "Pointures 24 à 45",
-    stepsOver: "Commande", stepsTitle: "Comment commander",
-    stepsText: "Avec ou sans compte, pas de paiement en ligne : une commande simple sur WhatsApp, et vous payez à la réception.",
-    orderOver: "Commande rapide", orderTitle: "Finaliser la commande",
-    orderText: "Commandez avec ou sans compte, aucune carte bancaire. Remplissez ce formulaire, nous confirmons ensemble sur WhatsApp.",
-    faqOver: "Questions fréquentes", faqTitle: "On vous répond",
-    reviewsOver: "Avis clients", reviewsTitle: "Ils ont commandé chez nous",
-    reviewsText: "Des avis de clients qui ont reçu leur commande.",
-    footTagline: "", footCopy: "© {year} WANTED STYLE — Laâyoune, Maroc",
-    footColCatalogue: "Catalogue", footColInfos: "Informations", footColContact: "Contact",
-    footDesc: "Crocs confort  élégants, livrés gratuitement à Laâyoune avec paiement à la livraison.",
-    steps: "Choisissez votre modèle | Sélectionnez le produit, la couleur et la pointure dans le catalogue.\nEnvoyez votre commande | Confirmez directement sur le site ou envoyez-la sur WhatsApp, comme vous préférez.\nPayez à la livraison | Livraison offerte à Laâyoune. Vous payez en espèces uniquement lorsque vous recevez votre produit.",
-    faq: "Q: Quels sont les prix et les frais de livraison ?\nR: Les Crocs et pantoufles sont de **129 à 279 DH** selon le modèle, les portefeuilles à **129 DH**, et la livraison est **offerte à Laâyoune**. Pour une autre ville, écrivez-nous sur WhatsApp : nous vous indiquerons les frais et la disponibilité.\n\nQ: Comment puis-je payer ?\nR: Le paiement se fait **à la livraison**, en espèces, uniquement lorsque vous recevez votre produit. Aucun prépaiement n'est demandé.\n\nQ: Quelles pointures et couleurs sont disponibles ?\nR: Pour femme, les Crocs et pantoufles vont de **36 à 41** (modèles Sport 36 à 40, pantoufles chat et Crocs brodées 37 à 41). Pour homme, les crocs et pantoufles vont de **40 à 45**. Chaque fiche produit indique ses pointures ; en cas de doute, demandez-nous conseil sur WhatsApp.\n\nQ: À quoi sert le compte client ?\nR: Le compte est **optionnel** : vous pouvez commander sans compte. Avec un compte, votre nom, téléphone et adresse sont **pré-remplis** à chaque commande, et vous retrouvez vos **commandes** et vos **favoris** dans « Mon compte ».\n\nQ: Quels portefeuilles proposez-vous ?\nR: Deux lignes, toutes à **129 DH** : le **portefeuille à motif géométrique** (café, bleu, noir, bleu nuit, brun, vert, rouge) et le **portefeuille classique** (noir, marron, bleu nuit, camel, orange, noir embossé, noir perforé). La disponibilité des couleurs est confirmée sur WhatsApp avant l'envoi."
-  };
+  var DEFAULT_SETTINGS = ;
   function cloneData(o){ return JSON.parse(JSON.stringify(o)); }
   var SETTINGS = cloneData(DEFAULT_SETTINGS);
   function waNumber(){ return String(SETTINGS.whatsapp || "").replace(/\D/g, ""); }
@@ -5411,74 +5343,7 @@ function ensureNouvelleCollection(){ v15Normalize();
     var prod = selectedProduct();
     return !prod || !prod.sizes;
   }
-  function refresh(){
-    var prod = selectedProduct();
-    var sizeField = document.getElementById("fSizeField");
-    if(sizeField){ sizeField.style.display = (prod && prod.sizes) ? "" : "none"; }
-    var _pw=document.getElementById("packWallet"), _pww=document.getElementById("packWalletWrap");
-    var _isShoe=!!(prod && prod.sizes && prod.cat!=="bundles");
-    if(_pww){ _pww.hidden=!_isShoe; }
-    if(_pw && !_isShoe){ _pw.checked=false; }
-    if(!prod){
-      summaryTxt.innerHTML = "Choisissez un produit pour voir le total.<br />Livraison offerte à Laâyoune • Paiement à la livraison";
-      summaryTotal.innerHTML = "-- <small>DH</small>";
-      orderCapTitle.textContent = "Choisissez votre produit";
-      fSize.innerHTML = ""; var _p=document.createElement("option"); _p.value=""; _p.textContent="Pointure : choisir *"; fSize.appendChild(_p);
-      fSize.disabled = true; fSize.style.opacity = ".45";
-      qtyOut.textContent = qty;
-      return;
-    }
-    var price = prod.price;
-    orderImg.src = prod.img;
-    orderImg.alt = prod.alt || prod.name;
-    orderCapTitle.textContent = prod.name + " — " + price + " DH" + (isSoldOut(prod) ? " — Rupture" : "");
-    var sheetImg = document.getElementById("orderSheetImg"),
-        sheetTitle = document.getElementById("orderSheetTitle"),
-        sheetSub = document.getElementById("orderSheetSub");
-    if(sheetImg){ sheetImg.src = prod.img; sheetImg.alt = prod.alt || prod.name; sheetImg.hidden = false; sheetImg.style.display = ""; }
-    if(sheetTitle){ sheetTitle.textContent = prod.name; }
-    if(sheetSub){ sheetSub.textContent = price + " DH • Paiement à la livraison"; }
-    /* pointures disponibles uniquement (les ruptures disparaissent) */
-    var keepSize = fSize.value;
-    fSize.innerHTML = "";
-    var ph = document.createElement("option");
-    ph.value = ""; ph.textContent = "Pointure : choisir *";
-    fSize.appendChild(ph);
-    availableSizes(prod).forEach(function(sz){
-      var o = document.createElement("option");
-      o.value = sz; o.textContent = sz;
-      fSize.appendChild(o);
-    });
-    if(keepSize && availableSizes(prod).indexOf(keepSize) !== -1){ fSize.value = keepSize; }
-    /* v64 colour selector: siblings of same model, or product colours */
-    var _cf=document.getElementById("fColorField"),_cs=document.getElementById("fColor");
-    if(_cf&&_cs){
-      var _base2=(prod.name||"").split(" — ")[0];
-      var _sibs=PRODUCTS.filter(function(p){return !p.hidden&&(p.name||"").split(" — ")[0]===_base2&&(p.name||"").indexOf(" — ")!==-1;});
-      var _seen2={};_sibs=_sibs.filter(function(p){var l=(p.name||"").split(" — ").slice(1).join(" — ");if(_seen2[l]&&p.id!==prod.id)return false;_seen2[l]=1;return true;});
-      if(_sibs.length>1){
-        _cf.style.display="";_cs.innerHTML="";
-        _sibs.forEach(function(p){var o=document.createElement("option");o.value=p.id;o.textContent=(p.name||"").split(" — ").slice(1).join(" — ");_cs.appendChild(o);});
-        _cs.value=prod.id;
-      } else if(prod.colors&&prod.colors.length>1){
-        _cf.style.display="";var _keep=_cs.value;_cs.innerHTML="";
-        prod.colors.forEach(function(c){var o=document.createElement("option");o.value=c.name;o.textContent=c.name;_cs.appendChild(o);});
-        _cs.value=(_keep&&prod.colors.some(function(c){return c.name===_keep}))?_keep:prod.colors[0].name;
-      } else { _cf.style.display="none"; _cs.innerHTML=""; }
-    }
-    fSize.disabled = isWallet() || isSoldOut(prod);
-    fSize.style.opacity = fSize.disabled ? ".45" : "1";
-    qtyOut.textContent = qty;
-    var sizeTxt = (!isWallet() && fSize.value) ? " • Pointure " + fSize.value : "";
-    var _packOn=!!(_pw && _pw.checked && _isShoe);
-    var t = totalsFor(price * qty + (_packOn?99:0), fPromo.value, fZone.value);
-    summaryTxt.innerHTML = esc(prod.name) + sizeTxt + " × " + qty + (_packOn ? "<br />+ Portefeuille (modèle/couleur à confirmer) — 99 DH au lieu de 129 DH" : "") + " — " + money(t.subtotal) +
-      (t.discount > 0 ? "<br />Code promo " + esc(t.promo.code) + " : -" + money(t.discount) : "") +
-      "<br />Livraison" + (t.zone ? " " + esc(t.zone.city) : "") + " : " +
-      (!t.zone ? "choisissez votre ville" : (t.fee === 0 ? "offerte" : money(t.fee))) + " • Paiement à la livraison";
-    promoMsgShow(document.getElementById("fPromoMsg"), t, fPromo.value);
-    summaryTotal.innerHTML = t.total + " <small>DH</small>";
-  }
+  function refresh()
   document.getElementById("qtyPlus").addEventListener("click", function(){
     if(qty < 10){ qty++; refresh(); }
   });
@@ -5568,127 +5433,7 @@ function ensureNouvelleCollection(){ v15Normalize();
     document.getElementById("orderForm").requestSubmit();
   });
   document.getElementById("orderSiteBtn").addEventListener("click", function(){ orderMode = "site"; });
-  document.getElementById("orderForm").addEventListener("submit", function(ev){
-    ev.preventDefault();
-    formMsg.classList.remove("show");
-    [fName, fPhone, fCity, fSize].forEach(function(el){
-      el.classList.remove("err"); el.removeAttribute("aria-invalid");
-    });
-    var contactErr = orderContactError(fName.value, fPhone.value);
-    if(contactErr){
-      var badEl = contactErr.field === "name" ? fName : fPhone;
-      badEl.classList.add("err"); badEl.setAttribute("aria-invalid", "true");
-      formMsg.textContent = contactErr.msg;
-      formMsg.classList.add("show");
-      badEl.focus();
-      badEl.scrollIntoView({behavior:"smooth", block:"center"});
-      return;
-    }
-    var cleanPhone = normalizePhone(fPhone.value);
-    if(!fZone.value){ fZone.classList.add("err"); fZone.setAttribute("aria-invalid","true"); formMsg.textContent="Choisissez votre ville de livraison."; formMsg.classList.add("show"); fZone.focus(); fZone.scrollIntoView({behavior:"smooth",block:"center"}); return; }
-    var sizeWasDefault = false;
-    var chosenEarly = selectedProduct();
-    if(chosenEarly && chosenEarly.sizes && !fSize.value){
-      fSize.classList.add("err"); fSize.setAttribute("aria-invalid", "true");
-      formMsg.textContent = "Choisissez votre pointure pour confirmer la commande.";
-      formMsg.classList.add("show");
-      fSize.focus();
-      fSize.scrollIntoView({behavior:"smooth", block:"center"});
-      return;
-    }
-    var price = currentPrice();
-    var chosen = selectedProduct();
-    if(!chosen){
-      fProduct.classList.add("err"); fProduct.setAttribute("aria-invalid", "true");
-      formMsg.textContent = "Choisissez un produit pour confirmer la commande.";
-      formMsg.classList.add("show");
-      fProduct.focus();
-      fProduct.scrollIntoView({behavior:"smooth", block:"center"});
-      return;
-    }
-    if(chosen && isSoldOut(chosen)){
-      formMsg.textContent = "Ce produit est en rupture de stock. Choisissez un autre modèle.";
-      formMsg.classList.add("show");
-      formMsg.scrollIntoView({behavior:"smooth", block:"center"});
-      return;
-    }
-    if(chosen && qty > sizeStock(chosen, fSize.value)){
-      formMsg.textContent = "Stock insuffisant : plus que " + sizeStock(chosen, fSize.value) +
-        (isWallet() ? " en stock." : " en pointure " + fSize.value + ".");
-      formMsg.classList.add("show");
-      formMsg.scrollIntoView({behavior:"smooth", block:"center"});
-      return;
-    }
-    var _packOn2=!!(document.getElementById("packWallet") && document.getElementById("packWallet").checked && chosen.sizes && chosen.cat!=="bundles");
-    var t = totalsFor(price * qty + (_packOn2?99:0), fPromo.value, fZone.value);
-    if(fPromo.value.trim() && t.promoError){
-      formMsg.textContent = t.promoError + " Corrigez le code ou videz le champ.";
-      formMsg.classList.add("show");
-      formMsg.scrollIntoView({behavior:"smooth", block:"center"});
-      return;
-    }
-    /* commande enregistrée dans le dashboard + stock décrémenté */
-    var order = recordOrder();
-    applyOrderStock(order);
-    if(client){
-      client.name = fName.value.trim();
-      client.phone = cleanPhone;
-      if(fCity.value.trim()){ client.address = fCity.value.trim(); }
-      persistClient();
-      renderAccountUI();
-    }
-    saveClientOrder(order);
-    if(orderMode === "site"){
-      var siteBtn = document.getElementById("orderSiteBtn");
-      var waBtn2 = document.getElementById("orderWhatsAppBtn");
-      siteBtn.disabled = true; waBtn2.disabled = true;
-      siteBtn.textContent = "Envoi de la commande…";
-      wsServerOrder(order).then(function(res){
-        siteBtn.disabled = false; waBtn2.disabled = false;
-        siteBtn.innerHTML = 'Confirmer la commande sur le site<small style="display:block;font-weight:600">Sans WhatsApp — elle arrive directement chez nous</small>';
-        if(res && res.ok){
-          showOrderConfirm(document.getElementById("orderConfirm"), order);
-          refreshSite();
-          toast("Commande reçue — " + order.ref);
-        } else {
-          rollbackOrder(order);
-          formMsg.textContent = (res && res.error) ||
-            "La commande n'a pas pu être envoyée. Réessayez, ou choisissez WhatsApp.";
-          formMsg.classList.add("show");
-          formMsg.scrollIntoView({behavior:"smooth", block:"center"});
-          refreshSite();
-        }
-      });
-      return;
-    }
-    wsServerOrder(order);
-    var lines = [
-      "Bonjour " + SETTINGS.storeName + ", je souhaite commander :",
-      "",
-      "• Produit : " + (chosen ? chosen.name : "") + " — " + price + " DH",
-      _packOn2 ? "• Produit 2 : Portefeuille (modèle/couleur à confirmer) — 99 DH au lieu de 129 DH" : null,
-      (function(){var c=document.getElementById("fColor");if(!c||!c.value)return null;var sib=byId(c.value);var lbl=sib?(sib.name||"").split(" — ").slice(1).join(" — "):c.value;return lbl?"• Couleur : "+lbl:null;})(),
-      isWallet() ? null : "• Pointure : " + fSize.value + (sizeWasDefault ? " (par défaut — à confirmer)" : ""),
-      "• Quantité : " + qty,
-      "• Sous-total : " + t.subtotal + " DH",
-      t.discount > 0 ? "• Code promo " + t.promo.code + " : -" + t.discount + " DH" : null,
-      "• Livraison" + (t.zone ? " (" + t.zone.city + ")" : "") + " : " +
-        (t.fee === 0 ? "offerte" : t.fee + " DH"),
-      "• Total : " + t.total + " DH (paiement à la livraison)",
-      "• Référence : " + order.ref,
-      "",
-      "• Nom : " + fName.value.trim(),
-      "• Téléphone : " + cleanPhone,
-      "• Ville : " + (t.zone ? t.zone.city : ""),
-      "• Quartier / adresse : " + (fCity.value.trim() || "à confirmer par téléphone"),
-      fNote.value.trim() ? "• Note : " + fNote.value.trim() : null,
-      "",
-      "Merci !"
-    ].filter(function(l){ return l !== null; });
-    window.open("https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
-    refreshSite();
-    toast("Commande envoyée — stock mis à jour");
-  });
+  document.getElementById("orderForm").addEventListener("submit", function(ev));
   [fName,fPhone,fCity].forEach(function(el){
     el.addEventListener("input", function(){ el.classList.remove("err"); });
   });
@@ -6940,130 +6685,7 @@ function ensureNouvelleCollection(){ v15Normalize();
       });
     }).catch(function(){ return path; });
   }
-  (document.getElementById("pubDownloadSite")||{addEventListener:function(){}}).addEventListener("click", function(){
-    if(videoJob){
-      showPubMsg("Sber chwiya : vidéo mazala kat-t7at f produit. Tsanna hta tsali w enregistri produit, 3ad publier.");
-      return;
-    }
-    showPubMsg("Préparation du fichier du site avec toutes les photos…");
-    /* commandes/clients exclus du site publié (données privées) */
-    var exported = {
-      settings: cloneData(SETTINGS), products: cloneData(PRODUCTS),
-      promos: cloneData(PROMOS), zones: cloneData(ZONES),
-      categories: cloneData(CATEGORIES), reviews: cloneData(REVIEWS)
-    };
-    exported.products.forEach(function(p, i){
-      var live = PRODUCTS[i];
-      if(live && !live.galleryCustom){
-        p.galleryCustom = true;
-        p.photos = galleryFor(live).filter(function(g){ return g.ord > 1; })
-          .map(function(g){
-            var e = {src:g.src, label:g.label, ord:g.ord};
-            if(g.type === "video"){ e.type = "video"; }
-            if(g.zoom){ e.zoom = g.zoom; e.ox = g.ox; e.oy = g.oy; }
-            return e;
-          });
-        p.video = "";
-      }
-    });
-    var paths = {};
-    exported.products.forEach(function(p){
-      if(p.img && p.img.indexOf("assets/") === 0){ paths[p.img] = true; }
-      if(p.video && p.video.indexOf("assets/") === 0){ paths[p.video] = true; }
-      (p.photos || []).forEach(function(ph){
-        if(ph && ph.src && ph.src.indexOf("assets/") === 0){ paths[ph.src] = true; }
-      });
-    });
-    ["logo","tileClogs","tileNew","tileSport","tileWallets","walletImg","ogImage"].forEach(function(k){
-      var v = exported.settings[k];
-      if(v && v.indexOf("assets/") === 0){ paths[v] = true; }
-    });
-    document.querySelectorAll("img[src^='assets/']").forEach(function(im){ paths[im.getAttribute("src")] = true; });
-    var keys = Object.keys(paths);
-    Promise.all(keys.map(function(k){
-      return inlineImage(k).then(function(dataUrl){ paths[k] = dataUrl; });
-    })).then(function(){
-      exported.products.forEach(function(p){
-        if(paths[p.img]){ p.img = paths[p.img]; }
-        if(p.video && paths[p.video]){ p.video = paths[p.video]; }
-        (p.photos || []).forEach(function(ph){ if(ph && paths[ph.src]){ ph.src = paths[ph.src]; } });
-      });
-      ["logo","tileClogs","tileNew","tileSport","tileWallets","walletImg","ogImage"].forEach(function(k){
-        if(paths[exported.settings[k]]){ exported.settings[k] = paths[exported.settings[k]]; }
-      });
-      var clone = document.documentElement.cloneNode(true);
-      var dash = clone.querySelector("#dashboard");
-      if(dash){ dash.classList.remove("open"); }
-      ["#overlay","#productModal","#cartDrawer","#accountDrawer","#toast","#dashboard","#lightbox"].forEach(function(sel){
-        var el = clone.querySelector(sel);
-        if(el){ el.classList.remove("open"); el.classList.remove("show"); }
-      });
-      clone.querySelectorAll('input[type="password"]').forEach(function(inp){
-        inp.removeAttribute("value");
-      });
-      ["#modalVideo", "#lbVideo", "#modalEmbed", "#lbEmbed"].forEach(function(sel){
-        var el = clone.querySelector(sel);
-        if(el){ el.removeAttribute("src"); el.removeAttribute("poster"); el.classList.remove("on"); }
-      });
-      ["#galThumbs", "#dpPhotos"].forEach(function(sel){
-        var el = clone.querySelector(sel);
-        if(el){ el.innerHTML = ""; }
-      });
-      var gridClone = clone.querySelector("#catGrid");
-      if(gridClone){ gridClone.innerHTML = ""; }
-      var listClone = clone.querySelector("#dashList");
-      if(listClone){ listClone.innerHTML = ""; }
-      var cartClone = clone.querySelector("#cartItems");
-      if(cartClone){ cartClone.innerHTML = ""; }
-      ["#accOrdersList","#accFavsList","#accountOrderBar"].forEach(function(sel){
-        var el = clone.querySelector(sel);
-        if(el){ el.innerHTML = ""; }
-      });
-      clone.querySelectorAll("#accountDrawer input").forEach(function(inp){
-        inp.removeAttribute("value");
-      });
-      ["#accAvatarImg", "#cpPhotoPreview"].forEach(function(sel){
-        var im = clone.querySelector(sel);
-        if(im){ im.removeAttribute("src"); im.style.display = "none"; }
-      });
-      var iniClone = clone.querySelector("#accountInitials");
-      if(iniClone){
-        iniClone.textContent = "";
-        iniClone.removeAttribute("style");
-      }
-      var nameClone = clone.querySelector("#accName");
-      if(nameClone){ nameClone.textContent = "Client"; }
-      var contactClone = clone.querySelector("#accContact");
-      if(contactClone){ contactClone.textContent = ""; }
-      ["#ordersList","#clientsList","#registeredList","#recentOrders","#lowStockList","#promoList",
-       "#zoneList","#catList","#reviewList","#salesStats","#ordersStats",
-       "#clientsStats","#salesChart","#topProducts","#statusCounts",
-       "#stockAlertBanner","#stockAlertBanner2","#cartBreakdown"
-      ].forEach(function(sel){
-        var el = clone.querySelector(sel);
-        if(el){ el.innerHTML = ""; el.classList.remove("show"); }
-      });
-      ["#lowStockBadge","#newOrdersBadge","#registeredBadge"].forEach(function(sel){
-        var el = clone.querySelector(sel);
-        if(el){ el.style.display = "none"; el.textContent = "0"; }
-      });
-      var countClone = clone.querySelector("#cartCount");
-      if(countClone){ countClone.textContent = "0"; }
-      clone.querySelectorAll("img[src^='assets/']").forEach(function(im){
-        var src = im.getAttribute("src");
-        if(paths[src]){ im.setAttribute("src", paths[src]); }
-      });
-      var dataEl = clone.querySelector("#ws-data");
-      if(dataEl){
-        dataEl.textContent = JSON.stringify(exported).replace(/</g, "\\u003c");
-      }
-      var html = "<!doctype html>\n" + clone.outerHTML;
-      downloadBlob(new Blob([html], {type: "text/html"}), "wanted-style-site.html");
-      showPubMsg("Site téléchargé (wanted-style-site.html) avec " + exported.products.length + " produits et toutes les photos dedans. Déposez ce fichier sur votre hébergement gratuit pour le publier.");
-    }).catch(function(){
-      showPubMsg("La préparation a échoué. Exportez un backup JSON et réessayez.");
-    });
-  });
+  (document.getElementById("pubDownloadSite")||{addEventListener:function(){}}).addEventListener("click", function());
 
 
   /* ---------- backend Cloudflare D1 v6 : publication auto, comptes, admin clients ---------- */
@@ -7465,84 +7087,7 @@ function ensureNouvelleCollection(){ v15Normalize();
     var digits = String(SETTINGS.whatsapp || "212708787459").replace(/\D/g, "");
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(txt || "Salam WANTED STYLE, bghit nsewel 3la produit.");
   }
-  function buildAiChat(){
-    if(aiEls){ return; }
-    var style = document.createElement("style");
-    style.textContent =
-      ".ws-ai-fab{position:fixed;left:14px;bottom:14px;z-index:1200;border:0;border-radius:999px;background:#111;color:#fff;" +
-      "padding:8px 12px;font:700 12px Archivo,system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.26);cursor:pointer;display:flex;gap:6px;align-items:center;min-height:38px}" +
-      ".ws-ai-fab:hover{background:#d92d20}" +
-      ".ws-ai-box{position:fixed;left:14px;bottom:60px;z-index:1201;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 170px));" +
-      "background:#fff;border:1px solid #f4f4f4;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.30);display:none;flex-direction:column;overflow:hidden;font-family:Archivo,system-ui,sans-serif}" +
-      ".ws-ai-box.open{display:flex}" +
-      ".ws-ai-head{background:#111;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}" +
-      ".ws-ai-head b{font-size:15px}.ws-ai-head span{display:block;font-size:12px;opacity:.75;font-weight:500}" +
-      ".ws-ai-close{background:transparent;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}" +
-      ".ws-ai-msgs{flex:1;overflow-y:auto;padding:14px;background:#f6f6f6;display:flex;flex-direction:column;gap:10px}" +
-      ".ws-ai-msg{max-width:86%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}" +
-      ".ws-ai-msg.bot{background:#fff;border:1px solid #f4f4f4;align-self:flex-start;border-bottom-left-radius:4px}" +
-      ".ws-ai-msg.me{background:#111;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}" +
-      ".ws-ai-msg a{color:#757575;font-weight:700}" +
-      ".ws-ai-quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#f6f6f6;border-top:1px solid #f4f4f4}" +
-      ".ws-ai-quick button{border:1px solid #d4d4d4;background:#fff;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer}" +
-      ".ws-ai-form{display:flex;gap:8px;padding:10px;border-top:1px solid #f4f4f4;background:#fff}" +
-      ".ws-ai-form input{flex:1;border:1px solid #ddd;border-radius:999px;padding:11px 14px;font-size:14px;min-width:0}" +
-      ".ws-ai-form button{border:0;border-radius:999px;background:#d92d20;color:#fff;font-weight:800;padding:0 16px;cursor:pointer}" +
-      ".ws-ai-form button:disabled{opacity:.55}" +
-      ".ws-ai-products{display:flex;flex-direction:column;gap:8px;margin-top:10px;white-space:normal}" +
-      ".ws-ai-product{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;border:1px solid #e5e5e5;border-radius:12px;padding:8px;background:#fff}" +
-      ".ws-ai-product img{width:64px;height:64px;object-fit:contain;background:#f4f4f4;border-radius:9px}" +
-      ".ws-ai-product b{display:block;font-size:13px;line-height:1.25;color:#111}" +
-      ".ws-ai-price{font-size:17px;font-weight:900;color:#111;margin:2px 0 6px}" +
-      ".ws-ai-price span{color:#d92d20}" +
-      ".ws-ai-order{border:0;border-radius:999px;background:#111;color:#fff;font-weight:800;padding:8px 14px;cursor:pointer;font-size:13px}" +
-      ".ws-ai-order:hover{background:#d92d20}" +
-      "@media(max-width:640px){.ws-ai-fab{bottom:14px;left:12px;padding:7px 10px;font-size:11px;min-height:36px}.ws-ai-box{left:12px;bottom:60px}}";
-    document.head.appendChild(style);
-    var fab = document.createElement("button");
-    fab.type = "button"; fab.className = "ws-ai-fab"; fab.id = "wsAiFab";
-    fab.setAttribute("aria-label", "Assistant AI");
-    fab.innerHTML = "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5Z\"/></svg><span id=\"wsAiFabTxt\">Assistant</span>";
-    var box = document.createElement("div");
-    box.className = "ws-ai-box"; box.id = "wsAiBox"; box.setAttribute("role", "dialog");
-    box.setAttribute("aria-label", "Assistant AI WANTED STYLE");
-    box.innerHTML =
-      '<div class="ws-ai-head"><div><b id="wsAiName">Assistant WANTED STYLE</b><span>Kayjawb b Darija • prix w livraison</span></div>' +
-      '<button class="ws-ai-close" type="button" id="wsAiClose" aria-label="Fermer">×</button></div>' +
-      '<div class="ws-ai-msgs" id="wsAiMsgs"></div>' +
-      '<div class="ws-ai-quick">' +
-      '<button type="button" data-ai-q="Bghit sandala confort, 9tare7 3liya wa7da mn 3ndek">Sandala confort</button>' +
-      '<button type="button" data-ai-q="X7al taman crocs?">Prix crocs</button>' +
-      '<button type="button" data-ai-q="X7al taman portefeuille?">Prix portefeuille</button>' +
-      '<button type="button" data-ai-q="Livraison l Laayoune b x7al?">Livraison</button>' +
-      '<button type="button" data-ai-q="Kifach ncommandi?">Kifach ncommandi</button></div>' +
-      '<form class="ws-ai-form" id="wsAiForm"><input id="wsAiInput" type="text" maxlength="600" ' +
-      'placeholder="Kteb soualek b Darija…" autocomplete="off" />' +
-      '<button type="submit" id="wsAiSend">Sift</button></form>';
-    document.body.appendChild(fab);
-    document.body.appendChild(box);
-    aiEls = {fab:fab, box:box, msgs:box.querySelector("#wsAiMsgs"),
-             input:box.querySelector("#wsAiInput"), send:box.querySelector("#wsAiSend"),
-             name:box.querySelector("#wsAiName")};
-    fab.addEventListener("click", function(){
-      box.classList.toggle("open");
-      if(box.classList.contains("open")){
-        if(!aiHistory.length){ aiAddMsg("bot", String(aiSetting("aiWelcome",
-          "Salam ! Sewelni 3la prix, pointures, livraison wla commande — wla gol liya bghit sandala confort w n9tare7 3lik wa7da."))); }
-        aiEls.input.focus();
-      }
-    });
-    box.querySelector("#wsAiClose").addEventListener("click", function(){ box.classList.remove("open"); });
-    box.querySelectorAll("[data-ai-q]").forEach(function(b){
-      b.addEventListener("click", function(){ aiSend(b.getAttribute("data-ai-q")); });
-    });
-    box.querySelector("#wsAiForm").addEventListener("submit", function(ev){
-      ev.preventDefault();
-      var v = aiEls.input.value.trim();
-      if(v){ aiEls.input.value = ""; aiSend(v); }
-    });
-    refreshAiChatVisibility();
-  }
+  function buildAiChat()
   function aiAddMsg(who, text){
     if(!aiEls){ return null; }
     var d = document.createElement("div");
@@ -8373,50 +7918,7 @@ main>section{padding:44px 0}
 </script>
 <script>/* v60: header nav dedupe (Enfants once) */(function(){var nav=document.querySelector("header.nav .nav-links");if(!nav)return;var seen={};nav.querySelectorAll("a").forEach(function(a){var k=(a.textContent||"").trim().toLowerCase();if(seen[k]){a.remove();}else{seen[k]=1;}});})();</script>
 <script id="v63-js">
-(function(){
-  var SEO={
-    "":
-    femme:{t:"Crocs Femme à Laâyoune | Livraison offerte - WANTED STYLE",d:"Crocs et pantoufles femme dès 129 DH chez WANTED STYLE à Laâyoune. Livraison offerte à Laâyoune, paiement à la livraison."},
-    homme:{t:"Crocs Homme à Laâyoune | Livraison offerte - WANTED STYLE",d:"Crocs et pantoufles homme dès 129 DH chez WANTED STYLE à Laâyoune. Livraison offerte à Laâyoune, paiement à la livraison."},
-    enfants:{t:"Pantoufles Enfants à Laâyoune | 129 DH - WANTED STYLE",d:"Pantoufles enfants fourrure 129 DH, pointures 24 à 35, chez WANTED STYLE à Laâyoune. Paiement à la livraison."},
-    portefeuilles:
-  };
-  function setSeo(key){
-    var s=SEO[key]||SEO[""]; document.title=s.t;
-    ["metaDesc","ogDesc"].forEach(function(id){var e=document.getElementById(id);if(e)e.setAttribute("content",s.d);});
-    var og=document.getElementById("ogTitle"); if(og)og.setAttribute("content",s.t);
-    var tw=document.querySelector('meta[name="twitter:title"]'); if(tw)tw.setAttribute("content",s.t);
-    var td=document.querySelector('meta[name="twitter:description"]'); if(td)td.setAttribute("content",s.d);
-    var can=document.querySelector('link[rel="canonical"]');
-    if(can)can.setAttribute("href","https://wanted-style.pages.dev/"+(key?"?categorie="+key:""));
-  }
-  function keyFromUrl(){try{return new URLSearchParams(location.search).get("categorie")||"";}catch(e){return "";}}
-  var initial=keyFromUrl();
-  if(SEO[initial]&&initial){
-    setSeo(initial);
-    setTimeout(function()350);
-  } else { setSeo(""); }
-  document.querySelectorAll(".cat-quick [data-audience]").forEach(function(el){
-    el.addEventListener("click",function(){var k=el.getAttribute("data-audience");setSeo(k);try{history.replaceState(null,"","?categorie="+k+"#produits");}catch(e){}});
-  });
-  document.querySelectorAll(".cat-quick [data-tile]").forEach(function(el){
-    el.addEventListener("click",function(){
-      var tile=el.getAttribute("data-tile");
-      if(tile==="wallets"){setSeo("portefeuilles");trycatch(e){}}
-      else{setSeo("");try{history.replaceState(null,"","/#produits");}catch(e){}}
-    });
-  });
-  var heroBtn=document.getElementById("heroProductBtn");
-  if(heroBtn){heroBtn.addEventListener("click",function(ev){
-    ev.preventDefault();
-    var tile=document.querySelector('.tile[data-tile="nouvelle-collection"]');
-    if(tile)tile.click();
-    setTimeout(function(){
-      var card=document.querySelector('[data-open="nc-noir"]');
-      if(card){var c=card.closest(".card")||card;c.classList.add("v63-highlight");c.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){c.classList.remove("v63-highlight");},2600);}
-    },450);
-  });}
-})();
+(function())();
 </script>
 
 <style id="v64">
@@ -8890,83 +8392,7 @@ if(overview&&!$("wsAnalyticsCard")){
 #wsStickyCats button{height:32px!important;padding:0 13px!important;border-width:1.5px!important;font-size:.84rem!important;font-weight:700!important}
 </style>
 <script id="v68-js">
-(function(){
-"use strict";
-function $(id){return document.getElementById(id)}
-function headerH(){var h=document.querySelector("header.nav,header");return h?h.getBoundingClientRect().height:64}
-function barEl(){return $("wsStickyCats")}
-function setActive(key){var bar=barEl();if(!bar)return;bar.querySelectorAll("button").forEach(function(b){var on=b.getAttribute("data-wscat")===key;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on?"true":"false")})}
-function scrollToProducts(){
-  var t=$("catCount")||$("catGrid");if(!t)return;
-  var bar=barEl(),bh=bar?bar.getBoundingClientRect().height:42;
-  var y=t.getBoundingClientRect().top+window.pageYOffset-headerH()-bh-10;
-  window.scrollTo({top:Math.max(0,y),behavior:"auto"});
-}
-function apply(key){
-  setActive(key);
-  var reset=$("resetFilters");if(reset)reset.click();
-  var target=null;
-  if(key==="femme"||key==="homme"||key==="enfants")target=document.querySelector('#audienceChips [data-audience-filter="'+key+'"]');
-  else if(key==="portefeuilles")target=document.querySelector('#fCatList [data-cat="wallets"]')||document.querySelector('#chipsList [data-cat="wallets"]');
-  else if(key==="nouveau")target=document.querySelector('#fCatList [data-cat="nouvelle-collection"]')||document.querySelector('#chipsList [data-cat="nouvelle-collection"]');
-  if(target)target.click();
-  try{history.replaceState(null,"","#produits")}catch(e){}
-  requestAnimationFrame(function(){scrollToProducts();setTimeout(scrollToProducts,80)});
-}
-/* capture: avant l'ancien handler v66 (qui défilait vers les tuiles, effet invisible) */
-document.addEventListener("click",function(ev){
-  var b=ev.target.closest&&ev.target.closest("#wsStickyCats button[data-wscat]");
-  if(!b)return;
-  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
-  if(window.wsEvent)wsEvent("category_click",b.textContent.trim());
-  apply(b.getAttribute("data-wscat"));
-},true);
-/* visible uniquement quand on parcourt les produits (pas hero/tuiles/formulaire) */
-function sync(){
-  var bar=barEl(),grid=$("catGrid");if(!bar||!grid)return;
-  var r=grid.getBoundingClientRect(),top=headerH()+48;
-  var browsing=r.top<top+140&&r.bottom>top+160;
-  var overlay=document.body.classList.contains("v64-overlay-open");
-  bar.classList.toggle("show",browsing&&!overlay);
-}
-window.addEventListener("scroll",sync,{passive:true});
-window.addEventListener("resize",sync);
-new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
-setTimeout(sync,300);setTimeout(sync,1200);
-})();
-</script>
-<style id="v69-css">
-/* v69 — COMMANDER mobile: pointures visibles, boutons ne couvrent plus la fiche */
-@media(max-width:720px){
-  #productModal{width:calc(100% - 16px);max-height:calc(100dvh - 16px)}
-  #productModal .gal-main{aspect-ratio:auto;height:32dvh;min-height:210px}
-  #productModal .gal-note{display:none}
-  #productModal .gal-thumbs{padding:6px 10px}
-  #productModal .modal-body{padding:16px 16px 30px}
-  #productModal .modal-notes{padding:10px 12px;font-size:.92rem}
-  #productModal .order-options{position:static!important;padding:0!important;border-top:0!important}
-  #productModal #modalSizeWrap{scroll-margin-top:12px;background:#fafaf7;border:2px solid #111;border-radius:14px;padding:12px;margin-top:14px}
-  #productModal #modalSizeWrap .size-label{margin-top:0;font-size:1rem;font-weight:800}
-  #productModal .sizes{gap:8px}
-  #productModal .size{min-width:54px;min-height:54px;font-size:1.05rem;font-weight:800}
-}
-</style>
-<script id="v69-js">
-(function(){
-"use strict";
-/* Après COMMANDER sur une carte: amener les pointures à l'écran dans la fiche */
-document.addEventListener("click",function(ev){
-  var b=ev.target.closest&&ev.target.closest("[data-buy]");
-  if(!b||b.disabled)return;
-  setTimeout(function(){
-    var modal=document.getElementById("productModal");
-    var wrap=document.getElementById("modalSizeWrap");
-    if(!modal||!modal.classList.contains("open")||!wrap||wrap.offsetParent===null)return;
-    if(window.innerWidth>720)return;
-    wrap.scrollIntoView({behavior:"smooth",block:"center"});
-  },420);
-},true);
-})();
+(function())();
 </script>
 
 <style id="v70-css">
@@ -8991,96 +8417,7 @@ document.addEventListener("click",function(ev){
 }
 </style>
 <script id="v70-js">
-(function(){
-"use strict";
-function $(id){return document.getElementById(id)}
-var grid=$("catGrid");
-if(!grid||$("v70Cats"))return;
-var CATS=[["tout","Tout"],["femme","Femme"],["homme","Homme"],["enfants","Enfants"],["nouveau","Nouveau"],["crocs","Crocs"],["sport","Sport"],["portefeuilles","Portefeuilles"],["packs","Packs"]];
-var CATID=;
-var bar=document.createElement("nav");
-bar.id="v70Cats";bar.setAttribute("aria-label","Catégories");
-bar.innerHTML=CATS.map(function(c){
-  return '<button type="button" data-v70cat="'+c[0]+'"'+(c[0]==="tout"?' class="sel" aria-pressed="true"':' aria-pressed="false"')+'>'+c[1]+'</button>';
-}).join("");
-grid.parentNode.insertBefore(bar,grid);
-function headerH(){var h=document.querySelector("header.nav,header");return h?h.getBoundingClientRect().height:64}
-function placeBar(){bar.style.top=headerH()+"px"}
-placeBar();window.addEventListener("resize",placeBar);
-function setSel(key){
-  bar.querySelectorAll("button").forEach(function(b){
-    var on=b.getAttribute("data-v70cat")===key;
-    b.classList.toggle("sel",on);
-    b.setAttribute("aria-pressed",on?"true":"false");
-    if(on){
-      try{bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.clientWidth/2,behavior:"smooth"})}catch(e){}
-    }
-  });
-}
-function scrollToProducts(){
-  var y=grid.getBoundingClientRect().top+window.pageYOffset-headerH()-bar.offsetHeight-6;
-  window.scrollTo({top:Math.max(0,y),behavior:"auto"});
-}
-function apply(key,label){
-  setSel(key);
-  var reset=$("resetFilters");if(reset)reset.click();
-  var fallback=false;
-  if(key==="femme"||key==="homme"||key==="enfants"){
-    /* v72: #audienceChips est vide (renderCategoryFilters jamais appelé),
-       donc Homme/Femme/Enfants ne filtraient rien. Fallback: boutons
-       statiques .cat-quick [data-audience] (handler goToAudience). */
-    var aud=document.querySelector('#audienceChips [data-audience-filter="'+key+'"]')
-      ||document.querySelector('.cat-quick [data-audience="'+key+'"]');
-    if(aud){aud.click();fallback=true}
-  }else if(CATID[key]){
-    var cat=document.querySelector('#fCatList [data-cat="'+CATID[key]+'"]');
-    if(cat){cat.click()}
-    else{
-      var tile=document.querySelector('.tile[data-tile="'+CATID[key]+'"]');
-      if(tile){tile.click();fallback=true}
-    }
-  }
-  if(window.wsEvent)wsEvent("category_click",label);
-  trycatch(e){}
-  scrollToProducts();
-  requestAnimationFrame(scrollToProducts);
-  setTimeout(scrollToProducts,90);
-  if(fallback){setTimeout(scrollToProducts,560);setTimeout(scrollToProducts,820)}
-}
-bar.addEventListener("click",function(ev){
-  var b=ev.target.closest&&ev.target.closest("button[data-v70cat]");
-  if(!b)return;
-  apply(b.getAttribute("data-v70cat"),b.textContent.trim());
-});
-/* synchro du bouton actif quand on filtre ailleurs (menu, footer, lien ?categorie=) */
-function syncFromDom(){
-  /* v72: lire aussi les boutons statiques (audienceChips/fCatList vides),
-     sinon le bouton actif retombait toujours sur « Tout ». */
-  var aud=document.querySelector("#audienceChips .sel")||document.querySelector("[data-audience].sel");
-  var cat=document.querySelector("#fCatList .sel");
-  var catId=cat?cat.getAttribute("data-cat"):"all";
-  var audId=aud?(aud.getAttribute("data-audience-filter")||aud.getAttribute("data-audience")):"all";
-  var key="tout";
-  if(audId&&audId!=="all"){
-    key=audId;
-  }else if(catId&&catId!=="all"){
-    for(var k in CATID){if(CATID[k]===catId)key=k}
-    if(catId==="enfants")key="enfants";
-  }else{
-    var tile=document.querySelector(".tile.sel[data-tile]");
-    var tileId=tile?tile.getAttribute("data-tile"):"all";
-    for(var k2 in CATID){if(CATID[k2]===tileId)key=k2}
-    if(tileId==="enfants")key="enfants";
-  }
-  setSel(key);
-}
-document.addEventListener("click",function(ev){
-  if(ev.target.closest&&ev.target.closest("#v70Cats"))return;
-  setTimeout(syncFromDom,60);
-});
-setTimeout(syncFromDom,700);
-setTimeout(syncFromDom,1600);
-})();
+(function())();
 </script>
 
 <style id="v71-css">
@@ -9351,31 +8688,7 @@ document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.targe
 </script>
 <script id="v74-js">
 /* v74 smiyat pro bla codes (Youssef) - affichage seulement, IDs/commandes inchanges */
-(function(){
-var MAP=[
-[/Crocs Style Charms/g,"Crocs Classic Charms"],[/Crocs Style H-127-1/g,"Crocs Baya"],[/Crocs Style H-138/g,"Crocs Baya Platform"],
-[/Crocs Style H126/g,"Crocs Baya Band"],[/Crocs Style H111 charms/g,"Crocs Classic Charms"],[/Crocs Style H151 ourson/g,"Crocs Classic Charms Ourson"],
-[/Crocs Style Sport( 8915-8)?/g,"Crocs Echo Sport"],[/Crocs Style AB-77/g,"Crocs Bayaband"],[/Crocs Style homme 349-2/g,"Crocs Bayaband Homme"],
-[/Crocs Style à boucle/g,"Crocs Classic Buckle"],[/Crocs Style brodées/g,"Crocs Classic Crafted"],[/Crocs Style fourrure( AB-\d+)?/g,"Crocs Classic Lined"],
-[/Crocs Style ourson/g,"Crocs Classic Charms Ourson"],[/Crocs Style charms/g,"Crocs Classic Charms"],
-[/Crocs Charms/g,"Crocs Classic Charms"],[/Crocs H-127-1/g,"Crocs Baya"],[/Crocs H-138/g,"Crocs Baya Platform"],
-[/Crocs H126/g,"Crocs Baya Band"],[/Crocs H111 charms/g,"Crocs Classic Charms"],[/Crocs H151 ourson/g,"Crocs Classic Charms Ourson"],
-[/Crocs 60124 Sport/g,"Crocs Echo Sport"],[/Crocs Echo Sport 8915-8/g,"Crocs Echo Sport"],[/Crocs Style Sport 8915-8/g,"Crocs Echo Sport"],
-[/Crocs AB-77/g,"Crocs Bayaband"],[/Crocs homme 349-2/g,"Crocs Bayaband Homme"],[/Crocs à boucle/g,"Crocs Classic Buckle"],
-[/Crocs brodées/g,"Crocs Classic Crafted"],[/Crocs fourrure AB-\d+/g,"Crocs Classic Lined"],
-[/Pantoufles enfants fourrure/g,"Crocs Kids Lined"],[/Pantoufles fourrure plateforme 2314/g,"Crocs Platform Lined"],
-[/Pantoufles fourrure/g,"Crocs Classic Lined"],[/Pantoufles confort 24114/g,"Crocs Comfort Lined"],
-[/Pantoufles homme/g,"Crocs Classic Lined Homme"],[/Chaussons homme/g,"Crocs Classic Lined Homme"],
-[/Pantoufles chat/g,"Pantoufles Chat Premium"],[/Baskets slip-on confort/g,"Baskets Slip-On Premium"],
-[/Bundle Crocs Charms/g,"Pack Crocs Classic Charms"],[/Bundle Crocs H-127-1/g,"Pack Crocs Baya"],[/Crocs H-127-1/g,"Crocs Baya"],[/H-127-1/g,""],[/Bundle Crocs Sport/g,"Pack Crocs Echo Sport"]];
-function clean(t){if(!/Crocs|Pantoufles|Chaussons|Bundle|Baskets|Mules/.test(t))return t;MAP.forEach(function(m){t=t.replace(m[0],m[1])});
-return t.replace(/\s+(AB-\d+|H-?\d+(-\d+)?|ML-\d+|\d{5}|2314|349-2|8915-8)(?=\s|—|$)/g,"").replace(/\s{2,}/g," ")}
-function walk(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var v=clean(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
-root.querySelectorAll&&root.querySelectorAll("option,[alt],[title]").forEach(function(el){["alt","title"].forEach(function(a){if(el.getAttribute(a))el.setAttribute(a,clean(el.getAttribute(a)))})})}
-walk(document.body);
-new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)walk(n);else if(n.nodeType===3)n.nodeValue=clean(n.nodeValue)})})}).observe(document.body,{childList:true,subtree:true});
-document.title=clean(document.title);
-})();
+(function())();
 </script>
 <style id=v77-css>@media(min-width:861px){.nav-cta{white-space:nowrap!important;flex:none!important}}@media(max-width:1250px) and (min-width:861px){.nav-links a{font-size:.82rem!important;padding-inline:7px!important}.nav-cta{font-size:.82rem!important}}.v77-line{display:block;padding:9px 0;border-bottom:1px solid #eee;font-size:1.05rem}</style><script id=v77-js>function v77(){var seen={},f=document.getElementById("faqList");if(f)f.querySelectorAll("details").forEach(function(d){var q=d.textContent.trim().toLowerCase().slice(0,60);if(seen[q])d.remove();seen[q]=1});var g=document.getElementById("guide-pointures");if(g)g.querySelectorAll(".v58-kids-guide").forEach(function(x,i){if(i)x.remove()});document.querySelectorAll("option").forEach(function(o){var t=o.textContent.replace(/Crocs Style Sport/g,"Crocs Echo Sport").replace(/H-127-1/g,"");if(t!==o.textContent)o.textContent=t})}v77();new MutationObserver(v77).observe(document.body,{childList:true,subtree:true});</script><script id=v77-recap>function v77r(){document.querySelectorAll(".v64-recap,.order-confirm").forEach(function(box){if(box.dataset.v77)return;box.querySelectorAll("*").forEach(function(el){if(!el.children.length&&el.textContent.indexOf(" • ")>-1)el.innerHTML=el.textContent.split(" • ").map(function(x){return "<span class=v77-line>"+x+"</span>"}).join("")});box.dataset.v77=1})}v77r();new MutationObserver(v77r).observe(document.body,{childList:true,subtree:true});</script><script id=v78a>function v78a(){var seen={};document.querySelectorAll("details").forEach(function(d){var q=((d.querySelector("summary")||{}).textContent||"").trim().toLowerCase();if(q&&seen[q])d.remove();seen[q]=1});var hs=[].filter.call(document.querySelectorAll("h3"),function(h){return h.textContent.trim()==="Pointures enfants"});hs.forEach(function(h,i){if(i){var n=h.nextElementSibling;h.remove();if(n)n.remove()}});document.querySelectorAll("table").forEach(function(t){if(t.textContent.indexOf("Autres villes")>-1&&!t.dataset.v78){t.dataset.v78=1;var r=[["Laâyoune","Livraison offerte"],["Boujdour","20 DH"],["Dakhla","30 DH"],["Agadir","35 DH"],["Marrakech","35 DH"],["Casablanca","40 DH"],["Rabat","40 DH"],["Tanger","45 DH"],["Autre ville","45 DH"]];var tb=t.querySelector("tbody")||t;tb.innerHTML=r.map(function(x){return "<tr><td>"+x[0]+"</td><td>"+x[1]+"</td><td>Paiement à la livraison</td></tr>"}).join("")}})}v78a();new MutationObserver(v78a).observe(document.body,{childList:true,subtree:true});</script><script id=v78b>function v78b(){var c=0;document.querySelectorAll("option").forEach(function(o){var t=o.textContent.replace(/Crocs Style Sport/g,"Crocs Echo Sport");if(t!==o.textContent)o.textContent=t;if(o.textContent.indexOf("Teddy")>-1&&o.textContent.indexOf("(24")<0&&o.textContent.indexOf("(30")<0){o.textContent=o.textContent.replace("Teddy","Teddy ("+(c===0?"24-29":"30-35")+")");c++}})}v78b();new MutationObserver(v78b).observe(document.body,{childList:true,subtree:true});</script><script id=v80>function v80(){var seen={};document.querySelectorAll("table").forEach(function(t){var k=t.textContent.replace(/\s+/g," ");if(k.indexOf("24 25 26")>-1){if(seen[k])t.remove();seen[k]=1}});document.querySelectorAll("option").forEach(function(o){if(o.textContent.indexOf("Autre ville")>-1&&o.textContent.indexOf("45")<0)o.textContent="Autre ville — Livraison 45 DH"})}v80();new MutationObserver(v80).observe(document.body,{childList:true,subtree:true});</script><!-- v81 lot5 photos: display override by exact product name + color only. Prices, names, ids and orders untouched. -->
 <script>
@@ -9699,70 +9012,7 @@ footer a{color:#2b3038!important}footer a:hover{color:var(--v102-red)!important}
 </style>
 
 <script id="v103-fix">
-(function(){"use strict";
-/* promo: codes no longer public; validate server-side, cache result */
-window.__wsPromoCache={};
-document.addEventListener("input",function(ev){
-  var el=ev.target; if(!el||!["fPromo","cartPromo","moPromo"].includes(el.id))return;
-  var code=String(el.value||"").trim().toUpperCase(); if(!code)return;
-  clearTimeout(el.__wsT); el.__wsT=setTimeout(function(){
-    var sub=0; var st=document.getElementById("summaryTotal");
-    fetch("/api/promo/validate",{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({code:code,subtotal:window.__wsLastSubtotal||0})})
-    .then(function(r){return r.json()}).then(function(d){
-      window.__wsPromoCache[code]=d;
-      ["fPromo","cartPromo"].forEach(function(id){var e=document.getElementById(id);
-        if(e&&String(e.value||"").trim().toUpperCase()===code)
-          e.dispatchEvent(new Event("change",{bubbles:true}));});
-    }).catch(function(){});
-  },450);
-},true);
-/* recap phone: block confirm when phone invalid (form + cart) */
-function wsPhoneOk(v){var d=String(v||"").replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x660})
-  .replace(/\D/g,""); if(d.indexOf("00212")===0)d="0"+d.slice(5);
-  else if(d.indexOf("212")===0&&d.length===12)d="0"+d.slice(3);
-  else if(d.length===9&&/^[5-7]/.test(d))d="0"+d; return /^0[5-7]\d{8}$/.test(d);}
-new MutationObserver(function(){
-  document.querySelectorAll(".v64-recap:not([hidden])").forEach(function(box){
-    var conf=box.querySelector(".v64-confirm"); if(!conf||conf.__ws103)return; conf.__ws103=1;
-    var orig=conf.onclick;
-    conf.addEventListener("click",function(ev){
-      var phoneEl=document.getElementById("fPhone"), cartEl=document.getElementById("cartPhone");
-      var inCart=!!box.closest("#cartDrawer");
-      var val=inCart?(cartEl?cartEl.value:""):(phoneEl?phoneEl.value:"");
-      if(!wsPhoneOk(val)){ev.preventDefault();ev.stopImmediatePropagation();
-        var miss=box.querySelector(".v64-missing");
-        if(!miss){miss=document.createElement("p");miss.className="v64-missing";box.appendChild(miss);}
-        miss.textContent="Numéro de téléphone invalide : écrivez 10 chiffres, ex. 06 12 34 56 78.";
-        var bad=inCart?cartEl:phoneEl; if(bad){bad.classList.add("err");bad.focus();}}
-    },true);
-  });
-}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
-/* slug fallback: unknown ?produit= -> show catalogue + message, not empty page */
-try{
-  var slug=new URLSearchParams(location.search).get("produit");
-  if(slug){ setTimeout(function(){
-    var modal=document.getElementById("productModal");
-    var card=document.querySelector(".card[data-slug]");
-    var found=false;
-    document.querySelectorAll(".card[data-slug]").forEach(function(c){
-      if(c.getAttribute("data-slug")===slug)found=true;});
-    if(!found&&!(modal&&modal.classList.contains("open"))){
-      document.documentElement.classList.remove("ws-landing");
-      var bar=document.getElementById("wsLandingBar"); if(bar)bar.remove();
-      var foot=document.getElementById("wsLandingFoot"); if(foot)foot.remove();
-      var msg=document.createElement("div");msg.id="v103SlugMsg";
-      msg.setAttribute("role","alert");
-      msg.style.cssText="max-width:900px;margin:18px auto;padding:16px 20px;background:#fff3f2;border:1px solid #f2c6c2;border-radius:14px;font-weight:700;text-align:center";
-      msg.innerHTML='Produit introuvable. <a href="/#produits">Voir le catalogue</a>';
-      var main=document.querySelector("main"); if(main)main.prepend(msg);
-      var sec=document.getElementById("produits"); if(sec)sec.scrollIntoView();
-    }
-  },4200); }
-}catch(e){}
-/* packs links: ensure every packs/bundles control filters catalogue */
-document.addEventListener("click",function(ev)true);
-})();
+(function())();
 </script>
 <!-- v104 app-like shop: mobile-first simple clear, WANTED STYLE white/black/red, visual only -->
 <style id="v104-app-css">
@@ -9974,9 +9224,9 @@ setInterval(function(){buildPills();refreshBtn();modalLabel()},800);
 })();
 </script>
 
-<style id=v109>dialog button[aria-label*=favoris],dialog button[aria-label*=Favoris]{display:none!important}</style><style id=v110>.v98-cats{display:none!important}.cat-quick{margin:18px auto 6px!important}.cat-quick-in{display:flex!important;gap:8px!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding:10px 6px 14px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.cat-quick-in::-webkit-scrollbar{display:none}.cat-quick-in button{flex:0 0 auto!important;white-space:nowrap!important;scroll-snap-align:start;border-radius:999px!important;padding:11px 20px!important;border:1.5px solid #141414!important;background:#fff!important;color:#141414!important;font-weight:800!important;font-size:15px!important;cursor:pointer;transition:all .25s ease!important}.cat-quick-in button:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.14)}.cat-quick-in button[aria-pressed=true],.cat-quick-in button.active,.cat-quick-in button.on{background:#141414!important;color:#fff!important;border-color:#e10600!important;box-shadow:0 6px 18px rgba(0,0,0,.22)}.promo{background:#fff!important;color:#141414!important;border:1px solid #ececec!important;border-left:6px solid #e10600!important;border-radius:22px!important;box-shadow:0 10px 34px rgba(0,0,0,.07)!important}.promo h2,.promo h3,.promo p{color:#141414!important}.promo a,.promo button{background:#e10600!important;color:#fff!important;border-radius:999px!important}main section{scroll-margin-top:90px}article{animation:v110fade .45s ease both}@keyframes v110fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}html{scroll-behavior:smooth}</style><script>document.addEventListener('click',function(e){var b=e.target.closest('.cat-quick-in button');if(!b)return;setTimeout(function(){var t=document.querySelector('#produits')||document.querySelector('.cat-quick');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},60);});</script><script id=v111>(function(){var CITIES=['Laâyoune','Boujdour','Dakhla','Agadir','Marrakech','Casablanca','Rabat','Salé','Tanger','Fès','Meknès','Oujda','Kenitra','Tétouan','Mohammedia','El Jadida','Béni Mellal','Khouribga','Safi','Essaouira','Nador','Taza','Settat','Larache','Khemisset','Guelmim','Errachidia','Ouarzazate','Taroudant','Inezgane','Aït Melloul','Sidi Slimane','Sidi Kacem','Azrou','Ifrane','Tan-Tan','Smara','Tiznit','Midelt','Chefchaouen','Al Hoceima','Berkane','Taourirt','Guercif','Fquih Ben Salah','Youssoufia','Sidi Bennour','Ben Guerir','Oulad Teima','Ksar El Kebir','Asilah','Martil','Fnideq','Mdiq','Bouznika','Skhirat','Temara','Ain Harrouda','Bouskoura','Dar Bouazza','Nouaceur','Berrechid','El Gara','Had Soualem','Azemmour','Sidi Ifni','Aousserd','Lagouira'];function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');}function enhance(){document.querySelectorAll('select').forEach(function(sel){if(sel.dataset.v111)return;var opts=[].map.call(sel.options,function(o){return o.text;}).join(' ');if(opts.indexOf('Laâyoune')<0||opts.indexOf('Autre ville')<0)return;sel.dataset.v111='1';var inp=document.createElement('input');inp.type='text';inp.placeholder='Écrivez votre ville (ex. Agadir)';inp.setAttribute('list','v111-cities');inp.className=sel.className;inp.style.cssText='width:100%;padding:12px;border:1.5px solid #ddd;border-radius:12px;font-size:16px';sel.style.display='none';sel.parentNode.insertBefore(inp,sel);var dl=document.getElementById('v111-cities');if(!dl){dl=document.createElement('datalist');dl.id='v111-cities';document.body.appendChild(dl);var seen={};[].forEach.call(sel.options,function(o){var name=o.text.split('—')[0].trim();if(name&&name.indexOf('Choisir')<0&&!seen[norm(name)]){seen[norm(name)]=1;var op=document.createElement('option');op.value=name;dl.appendChild(op);}});CITIES.forEach(function(c){if(!seen[norm(c)]){var op=document.createElement('option');op.value=c;dl.appendChild(op);}});}function sync(){var v=inp.value.trim();var match=null;[].forEach.call(sel.options,function(o){var name=o.text.split('—')[0].trim();if(norm(name)===norm(v)||norm(o.value)===norm(v))match=o;});sel.value=match?match.value:'autre';sel.dataset.cityText=v;inp.dataset.zone=sel.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}inp.addEventListener('input',sync);inp.addEventListener('change',sync);});}enhance();new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});fetch('/api/state').then(function(r){return r.ok?r.json():null;}).then(function(d){var sv=d&&d.extra&&d.extra.services;if(!Array.isArray(sv)||!sv.length)return;var box=document.querySelector('.v51-services');if(!box)return;box.innerHTML=sv.map(function(x){return '<div class="v51-service"><h3>'+String(x.title||'').replace(/</g,'&lt;')+'</h3><p>'+String(x.text||'').replace(/</g,'&lt;')+'</p>'+(x.price?'<b>'+String(x.price).replace(/</g,'&lt;')+'</b>':'')+'</div>';}).join('');}).catch(function(){});})();</script><style id=v112>dialog button[aria-label*=favoris],dialog button[aria-label*=Favoris]{display:inline-flex!important;align-items:center;gap:6px;padding:8px 14px!important;font-size:13px!important;font-weight:600!important;background:#fff!important;color:#555!important;border:1.5px solid #ddd!important;border-radius:999px!important;width:auto!important;margin:8px auto!important}</style><script id=v112js>(function(){function fix(){document.querySelectorAll('dialog').forEach(function(d){document.querySelectorAll('article button').forEach(function(b){var t=((b.textContent||'')+' '+(b.getAttribute('aria-label')||'')).toUpperCase();if(t.indexOf('PARTAGER')>-1){b.style.setProperty('background','#fff','important');b.style.setProperty('color','#111','important');b.style.setProperty('border','2px solid #111','important')}});var btns=[].slice.call(d.querySelectorAll('button'));var cmd=btns.find(function(b){return /Commander sur le site|^COMMANDER/.test(b.textContent.trim());});var fav=btns.find(function(b){return /favoris/i.test(b.getAttribute('aria-label')||'');});var wa=btns.find(function(b){return /WhatsApp/.test(b.textContent);});if(cmd)cmd.classList.add('v112-cmd');if(fav)fav.classList.add('v112-fav');if(wa)wa.classList.add('v112-wa');if(cmd&&fav&&cmd.nextElementSibling!==fav){cmd.parentNode.insertBefore(fav,cmd.nextSibling);}if(fav&&wa&&fav.nextElementSibling!==wa){wa.parentNode.insertBefore(wa,fav.nextSibling);}});}fix();setInterval(fix,600);new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});})();</script><style id=v112order>.order-sheet-panel{display:flex;flex-direction:column}dialog form{display:flex!important;flex-direction:column!important}.v112-cmd{order:1!important}.v112-fav{order:2!important;align-self:center}.v112-wa{order:3!important}</style><style id=v113>dialog button[aria-label*=favoris],dialog button[aria-label*=Favoris]{display:inline-flex!important;background:#fff!important;color:#333!important;border:1.5px solid #bbb!important;font-size:12px!important;padding:7px 12px!important;width:auto!important}article button{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:13px!important;padding:11px 8px!important}article .v113-cmd{background:#e10600!important;color:#fff!important;border:1.5px solid #e10600!important;font-weight:900!important}article .v113-share,body article button[aria-label^="Partager"]{background:#fff!important;color:#111!important;border:1.5px solid #111!important;font-weight:800!important}</style><script id=v113js>(function(){function fix(){document.querySelectorAll('article button').forEach(function(b){var t=b.textContent.trim().toUpperCase();if(t.indexOf('COMMANDER')===0)b.classList.add('v113-cmd');if(t.indexOf('PARTAGER')>-1)b.classList.add('v113-share');});document.querySelectorAll('dialog').forEach(function(d){var btns=[].slice.call(d.querySelectorAll('button'));var cmd=btns.find(function(b){return /Commander sur le site|^COMMANDER/.test(b.textContent.trim());});var fav=btns.find(function(b){return /favoris/i.test(b.getAttribute('aria-label')||'');});var wa=btns.find(function(b){return /WhatsApp/.test(b.textContent);});if(cmd)cmd.style.order='1';if(fav){fav.style.order='2';if(cmd&&cmd.nextElementSibling!==fav)cmd.parentNode.insertBefore(fav,cmd.nextSibling);}if(wa){wa.style.order='3';if(fav&&fav.nextElementSibling!==wa)fav.parentNode.insertBefore(wa,fav.nextSibling);}});}fix();setInterval(fix,500);new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});})();</script><style id="v112-pack-wallet">.pack-wallet{box-sizing:border-box;width:100%;max-width:100%;margin:12px 0;padding:12px 14px;overflow:hidden}.pack-wallet label{display:flex!important;align-items:flex-start!important;gap:10px;min-width:0;max-width:100%;line-height:1.35}.pack-wallet input[type="checkbox"]{flex:0 0 auto!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;max-height:22px!important;margin:1px 0 0!important;padding:0!important;accent-color:#111}.pack-wallet label>span{flex:1 1 auto;min-width:0;overflow-wrap:break-word}.pack-wallet small{display:block;margin-top:3px;font-weight:500;line-height:1.4}@media(max-width:480px){.pack-wallet{padding:11px 12px}.pack-wallet label{gap:9px;font-size:15px}}</style><script src="tidy.js?v=crocs16" defer></script>
-<script src="fix9.js?v=crocs16" defer></script>
-<script>/*WS-FILTER-RENDER*/(function(){var RE=/portefeuille|porte-cartes|bundle|wallet|cardholder/i;function clean(){try{Object.keys(localStorage).forEach(function(k){if(RE.test(localStorage.getItem(k)||''))localStorage.removeItem(k);});}catch(e){}if(RE.test(document.title))document.title=document.title.replace(/\s*&\s*Portefeuilles/i,'');document.querySelectorAll('option,button,a,article,li').forEach(function(el){var t=el.textContent||'';if(RE.test(t)&&t.length<260)el.remove();});document.querySelectorAll('p,span,small,div').forEach(function(el){if(el.children.length===0&&RE.test(el.textContent||'')&&(el.textContent||'').length<160)el.textContent=el.textContent.replace(/\s*&\s*portefeuilles/gi,'').replace(/portefeuilles?/gi,'sabots');});}clean();new MutationObserver(function(){clean();}).observe(document.documentElement,{childList:true,subtree:true});})();</script></body>
+<style id=v109>dialog button[aria-label*=favoris],dialog button[aria-label*=Favoris]{display:none!important}</style><style id=v110>.v98-cats{display:none!important}.cat-quick{margin:18px auto 6px!important}.cat-quick-in{display:flex!important;gap:8px!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding:10px 6px 14px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.cat-quick-in::-webkit-scrollbar{display:none}.cat-quick-in button{flex:0 0 auto!important;white-space:nowrap!important;scroll-snap-align:start;border-radius:999px!important;padding:11px 20px!important;border:1.5px solid #141414!important;background:#fff!important;color:#141414!important;font-weight:800!important;font-size:15px!important;cursor:pointer;transition:all .25s ease!important}.cat-quick-in button:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.14)}.cat-quick-in button[aria-pressed=true],.cat-quick-in button.active,.cat-quick-in button.on{background:#141414!important;color:#fff!important;border-color:#e10600!important;box-shadow:0 6px 18px rgba(0,0,0,.22)}.promo{background:#fff!important;color:#141414!important;border:1px solid #ececec!important;border-left:6px solid #e10600!important;border-radius:22px!important;box-shadow:0 10px 34px rgba(0,0,0,.07)!important}.promo h2,.promo h3,.promo p{color:#141414!important}.promo a,.promo button{background:#e10600!important;color:#fff!important;border-radius:999px!important}main section{scroll-margin-top:90px}article{animation:v110fade .45s ease both}@keyframes v110fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}html{scroll-behavior:smooth}</style><script>document.addEventListener('click',function(e){var b=e.target.closest('.cat-quick-in button');if(!b)return;setTimeout(function(){var t=document.querySelector('#produits')||document.querySelector('.cat-quick');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},60);});</script><script id=v111>(function(){var CITIES=['Laâyoune','Boujdour','Dakhla','Agadir','Marrakech','Casablanca','Rabat','Salé','Tanger','Fès','Meknès','Oujda','Kenitra','Tétouan','Mohammedia','El Jadida','Béni Mellal','Khouribga','Safi','Essaouira','Nador','Taza','Settat','Larache','Khemisset','Guelmim','Errachidia','Ouarzazate','Taroudant','Inezgane','Aït Melloul','Sidi Slimane','Sidi Kacem','Azrou','Ifrane','Tan-Tan','Smara','Tiznit','Midelt','Chefchaouen','Al Hoceima','Berkane','Taourirt','Guercif','Fquih Ben Salah','Youssoufia','Sidi Bennour','Ben Guerir','Oulad Teima','Ksar El Kebir','Asilah','Martil','Fnideq','Mdiq','Bouznika','Skhirat','Temara','Ain Harrouda','Bouskoura','Dar Bouazza','Nouaceur','Berrechid','El Gara','Had Soualem','Azemmour','Sidi Ifni','Aousserd','Lagouira'];function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');}function enhance(){document.querySelectorAll('select').forEach(function(sel){if(sel.dataset.v111)return;var opts=[].map.call(sel.options,function(o){return o.text;}).join(' ');if(opts.indexOf('Laâyoune')<0||opts.indexOf('Autre ville')<0)return;sel.dataset.v111='1';var inp=document.createElement('input');inp.type='text';inp.placeholder='Écrivez votre ville (ex. Agadir)';inp.setAttribute('list','v111-cities');inp.className=sel.className;inp.style.cssText='width:100%;padding:12px;border:1.5px solid #ddd;border-radius:12px;font-size:16px';sel.style.display='none';sel.parentNode.insertBefore(inp,sel);var dl=document.getElementById('v111-cities');if(!dl){dl=document.createElement('datalist');dl.id='v111-cities';document.body.appendChild(dl);var seen={};[].forEach.call(sel.options,function(o){var name=o.text.split('—')[0].trim();if(name&&name.indexOf('Choisir')<0&&!seen[norm(name)]){seen[norm(name)]=1;var op=document.createElement('option');op.value=name;dl.appendChild(op);}});CITIES.forEach(function(c){if(!seen[norm(c)]){var op=document.createElement('option');op.value=c;dl.appendChild(op);}});}function sync(){var v=inp.value.trim();var match=null;[].forEach.call(sel.options,function(o){var name=o.text.split('—')[0].trim();if(norm(name)===norm(v)||norm(o.value)===norm(v))match=o;});sel.value=match?match.value:'autre';sel.dataset.cityText=v;inp.dataset.zone=sel.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}inp.addEventListener('input',sync);inp.addEventListener('change',sync);});}enhance();new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});fetch('/api/state').then(function(r){return r.ok?r.json():null;}).then(function(d){var sv=d&&d.extra&&d.extra.services;if(!Array.isArray(sv)||!sv.length)return;var box=document.querySelector('.v51-services');if(!box)return;box.innerHTML=sv.map(function(x){return '<div class="v51-service"><h3>'+String(x.title||'').replace(/</g,'&lt;')+'</h3><p>'+String(x.text||'').replace(/</g,'&lt;')+'</p>'+(x.price?'<b>'+String(x.price).replace(/</g,'&lt;')+'</b>':'')+'</div>';}).join('');}).catch(function(){});})();</script><style id=v112>dialog button[aria-label*=favoris],dialog button[aria-label*=Favoris]{display:inline-flex!important;align-items:center;gap:6px;padding:8px 14px!important;font-size:13px!important;font-weight:600!important;background:#fff!important;color:#555!important;border:1.5px solid #ddd!important;border-radius:999px!important;width:auto!important;margin:8px auto!important}</style><script id=v112js>(function(){function fix(){document.querySelectorAll('dialog').forEach(function(d){document.querySelectorAll('article button').forEach(function(b){var t=((b.textContent||'')+' '+(b.getAttribute('aria-label')||'')).toUpperCase();if(t.indexOf('PARTAGER')>-1){b.style.setProperty('background','#fff','important');b.style.setProperty('color','#111','important');b.style.setProperty('border','2px solid #111','important')}});var btns=[].slice.call(d.querySelectorAll('button'));var cmd=btns.find(function(b){return /Commander sur le site|^COMMANDER/.test(b.textContent.trim());});var fav=btns.find(function(b){return /favoris/i.test(b.getAttribute('aria-label')||'');});var wa=btns.find(function(b){return /WhatsApp/.test(b.textContent);});if(cmd)cmd.classList.add('v112-cmd');if(fav)fav.classList.add('v112-fav');if(wa)wa.classList.add('v112-wa');if(cmd&&fav&&cmd.nextElementSibling!==fav){cmd.parentNode.insertBefore(fav,cmd.nextSibling);}if(fav&&wa&&fav.nextElementSibling!==wa){wa.parentNode.insertBefore(wa,fav.nextSibling);}});}fix();setInterval(fix,600);new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});})();</script><style id=v112order>.order-sheet-panel{display:flex;flex-direction:column}dialog form{display:flex!important;flex-direction:column!important}.v112-cmd{order:1!important}.v112-fav{order:2!important;align-self:center}.v112-wa{order:3!important}</style><style id=v113>dialog button[aria-label*=favoris],dialog button[aria-label*=Favoris]{display:inline-flex!important;background:#fff!important;color:#333!important;border:1.5px solid #bbb!important;font-size:12px!important;padding:7px 12px!important;width:auto!important}article button{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:13px!important;padding:11px 8px!important}article .v113-cmd{background:#e10600!important;color:#fff!important;border:1.5px solid #e10600!important;font-weight:900!important}article .v113-share,body article button[aria-label^="Partager"]{background:#fff!important;color:#111!important;border:1.5px solid #111!important;font-weight:800!important}</style><script id=v113js>(function(){function fix(){document.querySelectorAll('article button').forEach(function(b){var t=b.textContent.trim().toUpperCase();if(t.indexOf('COMMANDER')===0)b.classList.add('v113-cmd');if(t.indexOf('PARTAGER')>-1)b.classList.add('v113-share');});document.querySelectorAll('dialog').forEach(function(d){var btns=[].slice.call(d.querySelectorAll('button'));var cmd=btns.find(function(b){return /Commander sur le site|^COMMANDER/.test(b.textContent.trim());});var fav=btns.find(function(b){return /favoris/i.test(b.getAttribute('aria-label')||'');});var wa=btns.find(function(b){return /WhatsApp/.test(b.textContent);});if(cmd)cmd.style.order='1';if(fav){fav.style.order='2';if(cmd&&cmd.nextElementSibling!==fav)cmd.parentNode.insertBefore(fav,cmd.nextSibling);}if(wa){wa.style.order='3';if(fav&&fav.nextElementSibling!==wa)fav.parentNode.insertBefore(wa,fav.nextSibling);}});}fix();setInterval(fix,500);new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});})();</script><style id="v112-pack-wallet">.pack-wallet{box-sizing:border-box;width:100%;max-width:100%;margin:12px 0;padding:12px 14px;overflow:hidden}.pack-wallet label{display:flex!important;align-items:flex-start!important;gap:10px;min-width:0;max-width:100%;line-height:1.35}.pack-wallet input[type="checkbox"]{flex:0 0 auto!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;max-height:22px!important;margin:1px 0 0!important;padding:0!important;accent-color:#111}.pack-wallet label>span{flex:1 1 auto;min-width:0;overflow-wrap:break-word}.pack-wallet small{display:block;margin-top:3px;font-weight:500;line-height:1.4}@media(max-width:480px){.pack-wallet{padding:11px 12px}.pack-wallet label{gap:9px;font-size:15px}}</style><script src="tidy.js?v=crocs17" defer></script>
+<script src="fix9.js?v=crocs17" defer></script>
+<script>/*WS-FILTER-RENDER*/(function(){var RE=/portefeuille|porte-cartes|bundle|wallet|cardholder/i;function clean()clean();new MutationObserver(function(){clean();}).observe(document.documentElement,{childList:true,subtree:true});})();</script></body>
 <style id=v111>.v111-size{display:inline-block;border:1px solid #d8d8d8;border-radius:999px;padding:1px 7px;margin:2px 1px 0;background:#fff;color:#111;font-weight:700}body.ws-hide-avis #avis{display:none!important}body.ws-no-reviews #reviewsEmpty{display:block!important}.v111-empty{border:1.5px dashed #cfcfcf;border-radius:16px;padding:22px;text-align:center;background:#fff}.v111-empty strong{font-size:1.05rem}.v111-empty p{color:#555;margin:8px auto 0;max-width:520px;line-height:1.6}</style><script id=v111-js>(function(){try{if(window.SETTINGS&&SETTINGS.showReviews===undefined)SETTINGS.showReviews="yes";function on(){return !window.SETTINGS||SETTINGS.showReviews!=="no";}function sync(){var sec=document.getElementById("avis");if(!sec)return;document.body.classList.toggle("ws-hide-avis",!on());sec.style.display=on()?"":"none";var grid=document.getElementById("reviewsGrid"),empty=document.getElementById("reviewsEmpty"),sum=document.getElementById("reviewsSummary");var has=!!sec.querySelector(".review-card");if(!empty){empty=document.createElement("div");empty.id="reviewsEmpty";empty.style.margin="18px auto";empty.style.maxWidth="720px";var h=sec.querySelector("h2");if(h&&h.parentNode){var anchor=h.nextElementSibling||h;anchor.parentNode.insertBefore(empty,anchor.nextSibling);}else sec.appendChild(empty);}if(empty){empty.style.setProperty("display",has?"none":"block","important");document.body.classList.toggle("ws-no-reviews",!has);if(!has&&!empty.querySelector(".v111-empty"))empty.innerHTML='<div class="v111-empty"><strong>Soyez le premier à laisser un avis ⭐</strong><p>Vous avez commandé chez WANTED STYLE ? Partagez votre expérience avec le formulaire ci-dessous. Seuls de vrais avis clients sont publiés, après vérification.</p></div>';}if(sum)sum.style.display=has?"":"none";document.querySelectorAll(".v111-nav-avis").forEach(function(a){a.style.display=on()?"":"none";});var sel=document.querySelector('select[data-setting="showReviews"]');if(sel&&window.SETTINGS)sel.value=on()?"yes":"no";}function nav(){document.querySelectorAll("header .nav-links,.mobile-menu nav,.mobile-nav").forEach(function(box){if(box.querySelector('a[href="#avis"]'))return;var a=document.createElement("a");a.href="#avis";a.textContent="Avis";a.className="v111-nav-avis";box.appendChild(a);});}function dash(){if(document.querySelector('select[data-setting="showReviews"]'))return;var faq=document.querySelector('select[data-setting="showFaq"]');if(!faq)return;var row=faq.closest("label")||faq.parentElement;if(!row||!row.parentNode)return;var clone=row.cloneNode(true);var sel=clone.querySelector("select");sel.setAttribute("data-setting","showReviews");sel.id="dsShowReviews";sel.value=on()?"yes":"no";clone.childNodes.forEach(function(n){if(n.nodeType===3&&/FAQ/i.test(n.textContent))n.textContent=n.textContent.replace(/FAQ/i,"Avis clients");});var lab=clone.querySelector("label");if(lab){lab.textContent="Section Avis clients";lab.htmlFor="dsShowReviews";}sel.addEventListener("change",function(){if(window.SETTINGS)SETTINGS.showReviews=sel.value;sync();});row.parentNode.insertBefore(clone,row.nextSibling);}function wrap(name){var fn=window[name];if(typeof fn!=="function"||fn._v111)return;var w=function(){var out=fn.apply(this,arguments);setTimeout(function(){nav();dash();sync();},0);return out;};w._v111=1;window[name]=w;}wrap("renderReviewsPublic");wrap("applySettings");function init(){nav();dash();sync();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();[600,1800,4000].forEach(function(ms){setTimeout(init,ms);});setInterval(sync,1500);var grid=document.getElementById("reviewsGrid");if(grid)new MutationObserver(function(){sync();}).observe(grid,{childList:true});}catch(e){}})();</script></html>
 <!-- v112 fonctions pro -->
 <style id="v112">
