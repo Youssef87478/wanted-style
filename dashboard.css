@@ -1151,4 +1151,5 @@ dialog:has(.adm-side)::backdrop{background:#eef1f5!important}
 @media(min-width:1024px){#dashboard{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;grid-template-areas:"side top" "side main"!important}}
 .topbar{display:none!important}
 
+
 /* WS-ROLLBACK-VISITEURS */ #ws-visitors{display:none!important}
