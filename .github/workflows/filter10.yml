@@ -1,0 +1,26 @@
+name: filter10
+on: {push: {paths: ['.github/workflows/filter10.yml']}}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          head -1 tidy.js | sed 's/V4/V5/' > /tmp/block.js
+          python3 - << 'PY'
+          import re
+          block=open('/tmp/block.js').read().strip()
+          h=open('index.html',encoding='utf-8').read()
+          h=re.sub(r'\n?<script>/\*WS-CROCS-ONLY-V4\*/.*?</script>\n?','',h,flags=re.S)
+          h=re.sub(r'crocs\d+','crocs25',h)
+          script='<script>'+block+'</script>'
+          if '</body>' in h:h=h.replace('</body>',script+'</body>',1)
+          elif '</html>' in h:h=h.replace('</html>',script+'</html>',1)
+          else:h=h+script
+          open('index.html','w',encoding='utf-8').write(h)
+          print('V5 in body', 'WS-CROCS-ONLY-V5' in h, 'body tag', '</body>' in h)
+          PY
+          rm .github/workflows/filter10.yml
+          git config user.name bot;git config user.email bot@users.noreply.github.com
+          git add -A;git commit -m 'inline wallet filter body crocs25';git push
