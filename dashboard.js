@@ -1265,7 +1265,7 @@ function analytics(){var box=q('#wsAnalytics');if(!box||document.hidden)return;
 fetch('/api/admin/presence-analytics',{credentials:'same-origin',headers:{'Accept':'application/json'}}).then(function(r){return r.json();}).then(function(d){if(!d||!d.ok)throw new Error('reponse');var p=d.periods||{},t=p.today||{},w=p.d7||{},m=p.d30||{};
 function card(l,v,s){return '<div style="background:#f7f8fa;border:1px solid #e5e5e5;border-radius:14px;padding:12px;min-width:0;box-sizing:border-box"><div style="font-size:12px;color:#5b6472">'+l+'</div><div style="font-size:24px;font-weight:800;color:#111;line-height:1.2">'+v+'</div><div style="font-size:12px;color:#8a93a3">'+s+'</div></div>';}
 var empty=!(Number(m.entries)||Number(m.exits)||Number(d.online));
-box.innerHTML=(empty?'<p style="margin:0 0 10px;color:#5b6472">Aucune session visiteur enregistree pour le moment.</p>':'')+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">'
+var sig=JSON.stringify([d.online,t,w,m,empty]);if(box.__sig===sig)return;box.__sig=sig;box.innerHTML=(empty?'<p style="margin:0 0 10px;color:#5b6472">Aucune session visiteur enregistree pour le moment.</p>':'')+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">'
 +card('En ligne maintenant',d.online,'actifs depuis moins de 2 min')
 +card('Entr\u00e9es aujourd\u2019hui',t.entries,(t.visitors||0)+' visiteurs uniques')
 +card('Sorties aujourd\u2019hui',t.exits,'fuseau Africa/Casablanca')
@@ -1281,4 +1281,28 @@ apply();analytics();setInterval(apply,2000);setInterval(analytics,30000);setTime
 document.addEventListener('click',function(){setTimeout(apply,60);setTimeout(apply,350);setTimeout(calm,1200);},true);
 window.addEventListener('resize',apply);
 setTimeout(calm,3500);setTimeout(calm,9000);
+})();
+
+/*WS-DASHFIX9 anti-flash nav: les anciens painters posent noir/or en inline !important en boucle; le CSS ne peut pas les battre et la nav clignote blanc/noir/disparait. Observateur CIBLE (style de la nav, de la barre laterale, de #wsBottom, de #ws-visitors uniquement, pas global): corrige avant le rendu. Ferme = retour boutique (le dialog est force visible par le CSS anti-flash).*/
+(function(){'use strict';if(window.__wsDashfix9)return;window.__wsDashfix9=1;
+function q(s){return document.querySelector(s);}
+function qa(s){return [].slice.call(document.querySelectorAll(s));}
+function set(el,p,v){if(el&&el.style&&(el.style.getPropertyValue(p)!==v||el.style.getPropertyPriority(p)!=='important'))el.style.setProperty(p,v,'important');}
+function fix(){
+qa('#wsBottom').forEach(function(n){set(n,'display','none');set(n,'visibility','hidden');set(n,'pointer-events','none');});
+var nav=q('#ws116Nav');
+if(nav){set(nav,'background-color','#ffffff');set(nav,'background-image','none');set(nav,'color','#111111');set(nav,'opacity','1');set(nav,'visibility','visible');set(nav,'transform','none');set(nav,'margin','0');set(nav,'box-sizing','border-box');set(nav,'z-index','99999');set(nav,'pointer-events','auto');
+if(window.innerWidth<=900){set(nav,'display','grid');set(nav,'position','fixed');set(nav,'left','8px');set(nav,'right','8px');set(nav,'width','calc(100dvw - 16px)');set(nav,'max-width','calc(100dvw - 16px)');set(nav,'bottom','calc(8px + env(safe-area-inset-bottom,0px))');}}
+qa('#ws116Nav button').forEach(function(b){var plus=b.classList.contains('ws116-plus');var on=b.classList.contains('active');set(b,'background-color',plus?'#e10600':'transparent');set(b,'color',plus?'#ffffff':(on?'#e10600':'#111111'));set(b,'white-space','nowrap');set(b,'opacity','1');set(b,'visibility','visible');});
+qa('#dashboard .adm-side').forEach(function(s){set(s,'background-color','#ffffff');set(s,'background-image','none');set(s,'color','#111111');set(s,'opacity','1');set(s,'visibility','visible');});
+var ov=q('[data-dpanel="overview"]'),vis=q('#ws-visitors');
+if(ov&&vis&&vis.parentNode!==ov)ov.appendChild(vis);
+if(vis&&ov){var cs=window.getComputedStyle(ov);var show=cs.display!=='none'&&cs.visibility!=='hidden';set(vis,'display',show?'block':'none');set(vis,'position','static');set(vis,'width','100%');set(vis,'max-width','100%');set(vis,'box-sizing','border-box');}
+}
+var mo=new MutationObserver(function(){fix();watch();});
+function watch(){qa('#ws116Nav,#wsBottom,#ws-visitors,#dashboard .adm-side').forEach(function(el){if(el.__wsObs)return;el.__wsObs=1;mo.observe(el,{attributes:true,attributeFilter:['style','class']});});}
+fix();watch();
+var tries=0;var iv=setInterval(function(){fix();watch();if(++tries>40)clearInterval(iv);},250);
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#dashClose'):null;if(t){e.preventDefault();window.location.href='/';return;}setTimeout(function(){fix();watch();},80);},true);
+window.addEventListener('resize',fix);
 })();
