@@ -3069,3 +3069,27 @@ html body input:focus-visible,html body textarea:focus-visible{
 html body #produits{display:block!important}
 html body .f29-hero .f29-actions .f29-btn:last-child{color:#fff!important;background:transparent!important;border:1.5px solid #fff!important;min-height:52px!important}
 html body .f29-hero .f29-actions .f29-btn{min-height:52px!important}
+
+/* v57 design improvements: polish, rhythm, states */
+html{scroll-behavior:smooth}
+::selection{background:#111;color:#fff}
+html body{font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html body #produits #catGrid article.card{border-radius:16px!important;transition:transform .25s ease,box-shadow .25s ease!important}
+html body #produits #catGrid article.card:hover{transform:translateY(-4px)!important;box-shadow:0 16px 32px rgba(17,17,17,.10)!important}
+html body #produits #catGrid article.card .ph{border-radius:16px 16px 0 0!important;overflow:hidden!important}
+html body #produits #catGrid article.card .ph img{transition:transform .35s ease!important}
+html body #produits #catGrid article.card:hover .ph img{transform:scale(1.04)!important}
+html body #produits #catGrid article.card h3{line-height:1.35!important;letter-spacing:0!important}
+html body #produits #catGrid article.card .card-price{font-variant-numeric:tabular-nums!important}
+html body button,html body a{transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .15s ease!important}
+html body button:active{transform:scale(.98)!important}
+html body a:focus-visible,html body button:focus-visible,html body select:focus-visible,html body input:focus-visible,html body textarea:focus-visible{outline:2px solid #111!important;outline-offset:3px!important;border-radius:6px}
+html body .f29-cat{border-radius:16px!important;overflow:hidden!important;transition:transform .25s ease,box-shadow .25s ease!important}
+html body .f29-cat:hover{transform:translateY(-3px)!important;box-shadow:0 14px 28px rgba(17,17,17,.12)!important}
+html body .f29-sec h2,html body #produits h2{letter-spacing:-.02em!important;line-height:1.05!important}
+html body .f29-hero h1{letter-spacing:-.03em!important;line-height:.98!important}
+html body .f29-promo,html body .f29-club{border-radius:20px!important}
+html body footer{line-height:1.7!important}
+html body input,html body select,html body textarea{border-radius:12px!important}
+html body input:focus,html body select:focus,html body textarea:focus{border-color:#111!important;box-shadow:0 0 0 3px rgba(17,17,17,.08)!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}html body #produits #catGrid article.card,html body .f29-cat,html body button,html body a{transition:none!important}html body #produits #catGrid article.card:hover,html body .f29-cat:hover{transform:none!important}}
