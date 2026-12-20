@@ -3093,3 +3093,22 @@ html body footer{line-height:1.7!important}
 html body input,html body select,html body textarea{border-radius:12px!important}
 html body input:focus,html body select:focus,html body textarea:focus{border-color:#111!important;box-shadow:0 0 0 3px rgba(17,17,17,.08)!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}html body #produits #catGrid article.card,html body .f29-cat,html body button,html body a{transition:none!important}html body #produits #catGrid article.card:hover,html body .f29-cat:hover{transform:none!important}}
+
+/* v58 promo alignment + animation */
+html body .f29-promos{display:grid!important;grid-template-columns:1fr 1fr!important;gap:16px!important;align-items:stretch!important}
+html body .f29-promo{position:relative!important;overflow:hidden!important;display:flex!important;align-items:stretch!important;text-align:left!important;min-height:360px!important;height:100%!important;padding:0!important;border-radius:20px!important;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease!important;will-change:transform}
+html body .f29-promo:hover{transform:translateY(-4px)!important;box-shadow:0 20px 40px rgba(17,17,17,.16)!important}
+html body .f29-promo:active{transform:translateY(-1px) scale(.995)!important}
+html body .f29-promo img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transition:transform .7s cubic-bezier(.22,1,.36,1)!important}
+html body .f29-promo:hover img{transform:scale(1.05)!important}
+html body .f29-promo-copy{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;gap:12px!important;width:100%!important;min-height:360px!important;padding:32px!important;box-sizing:border-box!important}
+html body .f29-promo-copy small{margin:0!important;line-height:1.2!important}
+html body .f29-promo-copy h3{margin:0!important;line-height:.95!important;letter-spacing:-.02em!important}
+html body .f29-promo-copy p{margin:0!important;line-height:1.5!important;max-width:34ch}
+html body .f29-promo .f29-pill{display:inline-flex!important;align-items:center!important;min-height:48px!important;margin-top:auto!important;padding:0 20px!important;border-radius:999px!important;line-height:1!important;transition:transform .25s ease,background-color .25s ease,color .25s ease!important}
+html body .f29-promo:hover .f29-pill{transform:translateX(4px)!important}
+html body .f29-promo.ws58-anim{opacity:0;transform:translateY(28px)}
+html body .f29-promo.ws58-anim.ws58-in{opacity:1;transform:translateY(0);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1),box-shadow .35s ease!important}
+html body .f29-promo.ws58-anim.ws58-in:nth-child(2){transition-delay:.12s,0s,0s!important}
+@media(max-width:760px){html body .f29-promos{grid-template-columns:1fr!important}html body .f29-promo,html body .f29-promo-copy{min-height:300px!important}html body .f29-promo-copy{padding:24px!important}}
+@media(prefers-reduced-motion:reduce){html body .f29-promo,html body .f29-promo img,html body .f29-promo .f29-pill{transition:none!important}html body .f29-promo.ws58-anim{opacity:1;transform:none}html body .f29-promo:hover,html body .f29-promo:hover img,html body .f29-promo:hover .f29-pill{transform:none!important}}
