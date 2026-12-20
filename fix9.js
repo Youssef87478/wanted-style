@@ -647,8 +647,8 @@ function buildApp(){
   slideIdx=(i+slides.length)%slides.length;
   slides.forEach(function(s,j){s.classList.toggle("on",j===slideIdx);});
   dots.querySelectorAll("button").forEach(function(b,j){b.classList.toggle("on",j===slideIdx);});
-  clearInterval(slideTimer);slideTimer=setInterval(function(){showSlide(slideIdx+1);},5000);}
- slideTimer=setInterval(function(){showSlide(slideIdx+1);},5000);
+  clearInterval(slideTimer);slideTimer=0;}
+ slideTimer=0;
  app.appendChild(hero);app.appendChild(dots);
  /* categories, real filters */
  var cats=[["👨","Homme","audience","homme"],["👩","Femme","audience","femme"],["🧒","Enfants","audience","enfants"]]; /* v11: only these three */
