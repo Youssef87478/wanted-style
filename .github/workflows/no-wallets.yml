@@ -1,0 +1,75 @@
+name: no-wallets
+on:
+  push:
+    paths: ['.github/workflows/no-wallets.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove wallets keep crocs
+        run: |
+          python3 - <<'PY'
+          import re,json
+          idx=open('index.html',encoding='utf-8').read()
+          reps=[('Sabots Style Crocs & Portefeuilles','Sabots Style Crocs'),('Crocs & Portefeuilles','Crocs'),('portefeuilles 129 DH','sabots dès 119 DH'),('Portefeuilles 129 DH','Sabots dès 119 DH'),('et portefeuilles',''),('portefeuilles élégants',''),('portefeuilles','sabots'),('Portefeuilles','Sabots'),('portefeuille','sabot'),('Portefeuille','Sabot'),('wallets','sabots'),('wallet','sabot')]
+          for a,b in reps: idx=idx.replace(a,b)
+          def repl(m):
+              try:data=json.loads(m.group(1))
+              except Exception:return m.group(0)
+              def clean(node):
+                  if isinstance(node,dict):
+                      if node.get('@type')=='ItemList' and 'itemListElement' in node:
+                          node['itemListElement']=[it for it in node['itemListElement'] if not re.search(r'portefeuille|porte-cartes|bundle|pack',json.dumps(it,ensure_ascii=False),re.I)]
+                          node['numberOfItems']=len(node['itemListElement'])
+                          for i,it in enumerate(node['itemListElement'],1):it['position']=i
+                      for v in node.values():clean(v)
+                  elif isinstance(node,list):
+                      for v in node:clean(v)
+              clean(data)
+              return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False,separators=(',',':'))+'</script>'
+          idx,n=re.subn(r'<script type="application/ld\+json">(.*?)</script>',repl,idx,flags=re.S)
+          print('jsonld scripts',n)
+          for name in ['fix9.css','fix9.js','tidy.js']:
+              idx=re.sub(re.escape(name)+r'(\?v=[^"\' ]*)?',name+'?v=crocs1',idx)
+          open('index.html','w',encoding='utf-8').write(idx)
+          js=open('fix9.js',encoding='utf-8').read()
+          if 'WS-NO-WALLETS' not in js:
+              js+=r'''
+          /* WS-NO-WALLETS keep crocs only */
+          (function(){
+          var bad=/portefeuille|porte-cartes|wallet|bundle|pack sabots|packs/i;
+          function run(){
+            document.querySelectorAll('article').forEach(function(c){if(bad.test(c.textContent))c.style.setProperty('display','none','important');});
+            document.querySelectorAll('nav button,button,a').forEach(function(b){
+              var t=(b.textContent||'').trim();
+              if(/^(Portefeuilles|Packs)(\s|→|$)/.test(t)||/Pack sabots \+ portefeuille/.test(t))b.style.setProperty('display','none','important');});
+            document.querySelectorAll('option').forEach(function(o){if(bad.test(o.textContent))o.remove();});
+            if(/categorie=(portefeuilles|packs|bundles)/.test(location.search)||/#produit\/[^#]*(portefeuille|porte-cartes|bundle|pack)/i.test(location.hash)){
+              history.replaceState(null,'',location.pathname+'#produits');}
+            var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;
+            while(n=w.nextNode()){if(/portefeuille/i.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/portefeuilles/gi,'sabots').replace(/portefeuille/gi,'sabot');}
+          }
+          run();setTimeout(run,600);setTimeout(run,1800);
+          document.addEventListener('click',function(){setTimeout(run,450)});
+          document.addEventListener('change',function(){setTimeout(run,450)});
+          })();
+          '''
+          open('fix9.js','w',encoding='utf-8').write(js)
+          djs=open('dashboard.js',encoding='utf-8').read()
+          if 'WS-NO-WALLETS' not in djs:
+              djs+=r'''
+          /* WS-NO-WALLETS dashboard display only, data untouched */
+          (function(){function run(){document.querySelectorAll('#dashboard tr,#dashboard li,#dashboard article').forEach(function(r){if(/portefeuille|porte-cartes|bundle/i.test(r.textContent))r.style.display='none';});}run();setTimeout(run,1000);document.addEventListener('click',function(){setTimeout(run,600)});})();
+          '''
+              open('dashboard.js','w',encoding='utf-8').write(djs)
+          print('done')
+          PY
+          rm -f .github/workflows/no-wallets.yml
+          git config user.name "Youssef87478"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "remove wallets keep crocs only"
+          git push
