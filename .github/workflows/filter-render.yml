@@ -1,0 +1,23 @@
+name: filter-render
+on: {push: {paths: ['.github/workflows/filter-render.yml']}}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in index.html tidy.js fix9.js dashboard.js _worker.js; do echo "== $f"; grep -o -i -E 'portefeuille|porte-cartes|bundle|wallet' $f | sort | uniq -c || true; done
+          python3 - << 'PY'
+          import re
+          s=open('index.html',encoding='utf-8').read()
+          s=re.sub(r'crocs\d+','crocs12',s)
+          s=s.replace(' & Portefeuilles','').replace('Crocs & Portefeuilles','Crocs')
+          script='''<script>/*WS-FILTER-RENDER*/(function(){var RE=/portefeuille|porte-cartes|bundle|wallet|cardholder/i;function clean(){try{Object.keys(localStorage).forEach(function(k){if(RE.test(localStorage.getItem(k)||''))localStorage.removeItem(k);});}catch(e){}if(RE.test(document.title))document.title=document.title.replace(/\s*&\s*Portefeuilles/i,'');document.querySelectorAll('option,button,a,article,li').forEach(function(el){var t=el.textContent||'';if(RE.test(t)&&t.length<260)el.remove();});document.querySelectorAll('p,span,small,div').forEach(function(el){if(el.children.length===0&&RE.test(el.textContent||'')&&(el.textContent||'').length<160)el.textContent=el.textContent.replace(/\s*&\s*portefeuilles/gi,'').replace(/portefeuilles?/gi,'sabots');});}clean();new MutationObserver(function(){clean();}).observe(document.documentElement,{childList:true,subtree:true});})();</script>'''
+          if 'WS-FILTER-RENDER' not in s:
+              s=s.replace('</body>',script+'</body>',1)
+          open('index.html','w',encoding='utf-8').write(s)
+          PY
+          rm .github/workflows/filter-render.yml
+          git config user.name bot;git config user.email bot@users.noreply.github.com
+          git add -A;git commit -m 'filter wallets at render crocs12' || echo nothing;git push
