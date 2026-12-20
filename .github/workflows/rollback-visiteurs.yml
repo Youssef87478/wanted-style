@@ -27,15 +27,14 @@ jobs:
               del lines[s:e]
           block('WS-VISITORS-PANEL', ['WS-DASHFIX','WS-DESIGN','DESIGN-HARMONY','WS-HARMONY'])
           block('WS-DASHFIX4', ['WS-DASHFIX5','WS-DASHFIX6','WS-DASHFIX7','WS-DASHFIX9'])
-          kept=[]
-          for l in lines:
-              if ('presence-analytics' in l or 'visit-sessions' in l) and len(l) < 900:
-                  print('drop analytics line', len(l)); continue
-              if 'ws-visitors' in l:
-                  print('remaining ws-visitors line len', len(l), l[:160].strip())
-              kept.append(l)
-          lines=kept
+          s = next((i for i,l in enumerate(lines) if 'function analytics(){var box=' in l), None)
+          if s is not None:
+              e = next(i for i in range(s, len(lines)) if 'metriques visiteurs' in lines[i])
+              print('remove dashfix7 analytics lines', s+1, 'to', e+1)
+              del lines[s:e+1]
           txt=''.join(lines)
+          txt=txt.replace("function calm(){if(!q('#ws-visitors')||!q('#ws116Nav'))", "function calm(){if(!q('#ws116Nav'))")
+          txt=txt.replace('apply();analytics();setInterval(apply,2000);setInterval(analytics,30000);', 'apply();setInterval(apply,2000);')
           if 'WS-ROLLBACK-VISITEURS' not in txt:
               txt += "\n/* WS-ROLLBACK-VISITEURS: panneau sessions retire; API, donnees et email conserves */\n"
               txt += "(function(){function clean(){var p=document.getElementById('ws-visitors');if(p)p.remove();document.querySelectorAll('button,a,[role=tab]').forEach(function(el){var t=(el.textContent||'').trim();if(/^Visiteurs\\b/.test(t)&&el.closest('aside,nav,[class*=nav],[class*=menu],[class*=sheet],[class*=drawer],[class*=sidebar],[class*=plus]'))el.style.display='none';});}clean();var n=0;var iv=setInterval(function(){clean();if(++n>20)clearInterval(iv);},500);try{new MutationObserver(function(){clean();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}})();\n"
@@ -43,6 +42,7 @@ jobs:
           assert 'presence-analytics' not in txt, 'analytics loop still present'
           assert 'visit-sessions' not in txt, 'sessions fetch still present'
           assert 'WS-DASHFIX3' in txt, 'notifications block lost'
+          assert 'WS-DASHFIX7' in txt and 'WS-DASHFIX9' in txt, 'nav/perf blocks lost'
           p.write_text(txt)
           c = pathlib.Path('dashboard.css'); cl=[l for l in c.read_text().splitlines(True) if not ('ws-visitors' in l and len(l)<800)]
           css=''.join(cl)
