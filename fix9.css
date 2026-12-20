@@ -3104,3 +3104,7 @@ html body .f29-cat span{display:flex!important;align-items:center!important;just
 /* card colour dots round (clear breakage fix) */
 html body #catGrid article.card [role='group']{display:flex!important;align-items:center!important;gap:8px!important;height:28px!important;min-height:28px!important;margin:8px 0!important}
 html body #catGrid article.card [role='group'] button{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;flex:0 0 18px!important;align-self:center!important;border-radius:50%!important;padding:0!important;box-sizing:border-box!important}
+
+/* confirmation static: no spinner/loading/toast animation */
+html body [class*='toast'],html body [class*='Toast'],html body [class*='confirm'],html body [class*='Confirm'],html body [class*='success'],html body [role='status'],html body [aria-live]{animation:none!important;transition:none!important;transform:none!important}
+html body [class*='spinner'],html body [class*='Spinner'],html body [class*='loading'],html body [class*='loader']{display:none!important;animation:none!important}
