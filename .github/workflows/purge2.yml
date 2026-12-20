@@ -1,0 +1,45 @@
+name: purge2
+on:
+  push:
+    paths: ['.github/workflows/purge2.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hide wallets front generation
+        run: |
+          python3 - <<'PY'
+          import re
+          js=open('fix9.js',encoding='utf-8').read()
+          if 'WS-PURGE2' not in js:
+              js+=r'''
+          /* WS-PURGE2 no wallets front */
+          (function(){
+          var bad=/portefeuille|porte-cartes|bundle|pack crocs/i;
+          function run(){
+            document.querySelectorAll('option').forEach(function(o){if(bad.test(o.textContent))o.remove();});
+            document.querySelectorAll('article').forEach(function(c){if(bad.test(c.textContent))c.style.setProperty('display','none','important');});
+            document.querySelectorAll('button,a').forEach(function(b){var t=(b.textContent||'').trim();if(/^(Portefeuilles|Packs)(\s|→|$)/.test(t)||/Pack sabots \+ portefeuille/.test(t))b.style.setProperty('display','none','important');});
+            document.title=document.title.replace(/\s*&\s*Portefeuilles/g,'');
+          }
+          run();setInterval(run,400);
+          try{Object.keys(localStorage).forEach(function(k){var v=localStorage.getItem(k);if(v&&bad.test(v)&&/product/i.test(k))localStorage.removeItem(k);});}catch(e){}
+          })();
+          '''
+              open('fix9.js','w',encoding='utf-8').write(js)
+          idx=open('index.html',encoding='utf-8').read()
+          idx=idx.replace('Sabots Style Crocs & Portefeuilles','Sabots Style Crocs').replace('Crocs & Portefeuilles','Crocs')
+          idx=re.sub(r'fix9\.js\?v=[^"\' ]*','fix9.js?v=crocs9',idx)
+          open('index.html','w',encoding='utf-8').write(idx)
+          print('ok')
+          PY
+          node --check fix9.js
+          rm -f .github/workflows/purge2.yml
+          git config user.name "Youssef87478"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "purge wallets front generation"
+          git push
