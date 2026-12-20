@@ -3076,3 +3076,4 @@ html body .f29-hero .f29-actions .f29-btn{min-height:52px!important}
 #catGrid article h3{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;min-height:44px!important;max-height:44px!important}
 #catGrid article button{opacity:1!important;visibility:visible!important}
 @media(max-width:760px){#catGrid article{height:520px!important}}
+/*WS-DESIGN-HARMONY*/:root{--ink:#111;--red:#e10600;--green:#127a4a;--line:#e5e5e5;--paper:#f6f6f6;--muted:#5b6472}html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}*:hover{transform:none!important}body{color:var(--ink)}button,select,input{min-height:48px}article img{aspect-ratio:1/1;object-fit:contain;background:var(--paper)}article h3{min-height:44px;line-height:1.25}select{border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px}

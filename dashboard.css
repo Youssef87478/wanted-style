@@ -1099,3 +1099,4 @@ dialog:has(.adm-side) [class*=badge]{background:#E10600!important;color:#fff!imp
 #dashboard small{font-size:14px!important}
 #dashboard button,#dashboard input,#dashboard select{min-height:48px!important;font-size:15px!important}
 #dashboard .dash-tabs [role="tab"]{font-size:15px!important;min-height:48px!important}
+/*WS-DESIGN-HARMONY*/#ws-visitors table{font-size:14px}#ws-visitors th,#ws-visitors td{padding:10px;border-bottom:1px solid #e5e5e5;text-align:left;white-space:nowrap}#ws-visitors h2{font-size:20px;color:#111}
