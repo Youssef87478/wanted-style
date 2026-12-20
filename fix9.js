@@ -3254,3 +3254,26 @@ function inject(){
 function run(){fixText();inject();}
 run();setInterval(run,1200);
 })();
+
+/* WS-NO-HOVER-MOTION injected last, highest specificity */
+(function(){
+var css=[
+'html,html body{scroll-behavior:auto!important}',
+'html body *,html body *::before,html body *::after{animation:none!important;animation-duration:0s!important;animation-delay:0s!important;transition:none!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}',
+'html body *:hover,html body *:focus,html body *:active,html body *:hover *,html body *:focus *,html body *:active *{transform:none!important;translate:none!important;scale:none!important;rotate:none!important;animation:none!important;transition:none!important}',
+'html body .f29-promo img,html body .f29-promo:hover img{transform:translateY(-50%)!important}',
+'html body .card:hover,html body .products .card:hover,html body .nc-card:hover,html body .tile:hover,html body .cat-quick-in button:hover{transform:none!important}',
+'html body .card:hover img,html body .products .card:hover img,html body .nc-card:hover img,html body .tile:hover img,html body .fav-btn:hover,html body .f29-cat:hover,html body .f29-cat:hover img{transform:none!important}'
+].join('\n');
+function inject(){
+  var st=document.getElementById('wsNoHoverMotion');
+  if(!st){st=document.createElement('style');st.id='wsNoHoverMotion';st.textContent=css;}
+  if(document.body&&st.parentNode!==document.body)document.body.appendChild(st);
+  else if(document.body&&document.body.lastElementChild!==st)document.body.appendChild(st);
+}
+inject();setInterval(inject,1000);
+var origSIV=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(o){if(o&&typeof o==='object'){o=Object.assign({},o,{behavior:'auto'});}return origSIV.call(this,o);};
+var origST=window.scrollTo.bind(window);
+window.scrollTo=function(a,b){if(a&&typeof a==='object'){return origST(Object.assign({},a,{behavior:'auto'}));}return origST(a,b);};
+})();
