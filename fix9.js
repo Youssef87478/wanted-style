@@ -3304,3 +3304,24 @@ function run(){
 }
 run();setInterval(run,1500);
 })();
+
+/* WS-PROMO-JS align promo cards by button text */
+(function(){
+function cardOf(btn){var el=btn;for(var i=0;i<8&&el;i++){el=el.parentElement;if(el&&el.querySelector('img')&&el.querySelector('h3'))return el;}return null;}
+function run(){
+  var btns=[].filter.call(document.querySelectorAll('button,a'),function(b){return /Découvrir la collection|Voir les Charms/.test(b.textContent);});
+  btns.forEach(function(btn,i){
+    var card=cardOf(btn);if(!card)return;
+    card.style.cssText+=';position:relative!important;overflow:hidden!important;min-height:300px!important;border-radius:20px!important;text-align:left!important;background:'+(i===0?'#111':'#f6f6f6')+'!important;color:'+(i===0?'#fff':'#111')+'!important';
+    var img=card.querySelector('img');
+    if(img)img.style.cssText+=';position:absolute!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important;width:42%!important;height:auto!important;max-height:82%!important;object-fit:contain!important;padding:0!important;background:transparent!important';
+    var h=card.querySelector('h3');var copy=h;
+    for(var j=0;j<4&&copy&&copy.parentElement!==card;j++)copy=copy.parentElement;
+    if(copy&&copy!==card)copy.style.cssText+=';position:relative!important;z-index:2!important;padding:40px!important;max-width:56%!important;box-sizing:border-box!important;background:transparent!important';
+    card.querySelectorAll('h3,p,span').forEach(function(t){t.style.color='inherit';});
+    var parent=card.parentElement;
+    if(parent&&btns.length>1)parent.style.cssText+=';display:grid!important;grid-template-columns:'+(window.innerWidth<=760?'1fr':'1fr 1fr')+'!important;gap:16px!important;max-width:1240px!important;margin:0 auto!important;padding:0 28px!important;box-sizing:border-box!important;background:transparent!important';
+  });
+}
+run();setInterval(run,2000);
+})();
