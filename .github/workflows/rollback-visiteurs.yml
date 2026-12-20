@@ -35,12 +35,15 @@ jobs:
           txt=''.join(lines)
           txt=txt.replace("function calm(){if(!q('#ws-visitors')||!q('#ws116Nav'))", "function calm(){if(!q('#ws116Nav'))")
           txt=txt.replace('apply();analytics();setInterval(apply,2000);setInterval(analytics,30000);', 'apply();setInterval(apply,2000);')
+          txt=txt.replace("[class*=plus]'))", "[class*=plus],[role=tablist]'))")
+          txt=txt.replace('try{new MutationObserver(function(){clean();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}', '')
           if 'WS-ROLLBACK-VISITEURS' not in txt:
               txt += "\n/* WS-ROLLBACK-VISITEURS: panneau sessions retire; API, donnees et email conserves */\n"
-              txt += "(function(){function clean(){var p=document.getElementById('ws-visitors');if(p)p.remove();document.querySelectorAll('button,a,[role=tab]').forEach(function(el){var t=(el.textContent||'').trim();if(/^Visiteurs\\b/.test(t)&&el.closest('aside,nav,[class*=nav],[class*=menu],[class*=sheet],[class*=drawer],[class*=sidebar],[class*=plus]'))el.style.display='none';});}clean();var n=0;var iv=setInterval(function(){clean();if(++n>20)clearInterval(iv);},500);try{new MutationObserver(function(){clean();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}})();\n"
+              txt += "(function(){function clean(){var p=document.getElementById('ws-visitors');if(p)p.remove();document.querySelectorAll('button,a,[role=tab]').forEach(function(el){var t=(el.textContent||'').trim();if(/^Visiteurs\\b/.test(t)&&el.closest('aside,nav,[class*=nav],[class*=menu],[class*=sheet],[class*=drawer],[class*=sidebar],[class*=plus],[role=tablist]'))el.style.display='none';});}clean();var n=0;var iv=setInterval(function(){clean();if(++n>20)clearInterval(iv);},500);})();\n"
           assert 'WS-VISITORS-PANEL' not in txt, 'panel still present'
           assert 'presence-analytics' not in txt, 'analytics loop still present'
           assert 'visit-sessions' not in txt, 'sessions fetch still present'
+          assert 'MutationObserver(function(){clean' not in txt, 'observer loop still present'
           assert 'WS-DASHFIX3' in txt, 'notifications block lost'
           assert 'WS-DASHFIX7' in txt and 'WS-DASHFIX9' in txt, 'nav/perf blocks lost'
           p.write_text(txt)
@@ -50,8 +53,8 @@ jobs:
               css += "\n/* WS-ROLLBACK-VISITEURS */ #ws-visitors{display:none!important}\n"
           c.write_text(css)
           a = pathlib.Path('admin.html'); h=a.read_text()
-          h2=re.sub(r'dashboard\.(js|css)\?v=[^\"\' ]+', r'dashboard.\1?v=rollback1', h)
-          h2=h2.replace('dashfix10','rollback1')
+          h2=re.sub(r'dashboard\.(js|css)\?v=[^\"\' ]+', r'dashboard.\1?v=rollback2', h)
+          h2=h2.replace('dashfix10','rollback2').replace('rollback1','rollback2')
           print('admin cache bump changed', h!=h2)
           a.write_text(h2)
           PY
@@ -62,5 +65,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add dashboard.js dashboard.css admin.html
-          git diff --cached --quiet && echo 'nothing to commit' || git commit -m 'Rollback visiteurs UI: remove sessions panel and analytics loops, keep API email catalogue'
+          git diff --cached --quiet && echo 'nothing to commit' || git commit -m 'Rollback visiteurs UI v3: no observer loop, hide visiteurs tab, keep API email catalogue'
           git push
