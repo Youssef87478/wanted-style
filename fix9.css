@@ -3121,3 +3121,14 @@ html body [class*='spinner'],html body [class*='loader'],html body [class*='load
 
 /* WS-BRIEF-STATIC no motion no overflow */
 html{scroll-behavior:auto!important}html,body{overflow-x:hidden!important}img{max-width:100%}*,*::before,*::after{animation:none!important;transition:none!important;animation-duration:0s!important;transition-duration:0s!important}
+
+/* WS-PROMO-FIX aligned static promo cards */
+.ws-reset-btn{display:none!important}
+.f29-promos{display:grid!important;grid-template-columns:1fr 1fr!important;gap:16px!important;max-width:1240px!important;margin:0 auto!important;padding:0 28px!important;box-sizing:border-box!important;background:transparent!important}
+.f29-promo{position:relative!important;overflow:hidden!important;min-height:300px!important;border-radius:20px!important;text-align:left!important;width:auto!important;margin:0!important}
+.f29-promo.dark{background:#111!important;color:#fff!important}
+.f29-promo.light{background:#f6f6f6!important;color:#111!important}
+.f29-promo-copy{position:relative!important;z-index:2!important;padding:40px!important;max-width:56%!important;box-sizing:border-box!important;background:transparent!important;color:inherit!important}
+.f29-promo-copy h3,.f29-promo-copy p{color:inherit!important}
+.f29-promo img{position:absolute!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important;width:42%!important;height:auto!important;max-height:82%!important;object-fit:contain!important;padding:0!important;background:transparent!important}
+@media(max-width:760px){.f29-promos{grid-template-columns:1fr!important;padding:0 16px!important}.f29-promo{min-height:260px!important}.f29-promo-copy{padding:24px!important;max-width:62%!important}.f29-promo img{width:40%!important;right:12px!important}}

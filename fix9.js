@@ -3269,11 +3269,38 @@ function inject(){
   var st=document.getElementById('wsNoHoverMotion');
   if(!st){st=document.createElement('style');st.id='wsNoHoverMotion';st.textContent=css;}
   if(document.body&&st.parentNode!==document.body)document.body.appendChild(st);
-  else if(document.body&&document.body.lastElementChild!==st)document.body.appendChild(st);
+  
 }
 inject();setInterval(inject,1000);
 var origSIV=Element.prototype.scrollIntoView;
 Element.prototype.scrollIntoView=function(o){if(o&&typeof o==='object'){o=Object.assign({},o,{behavior:'auto'});}return origSIV.call(this,o);};
 var origST=window.scrollTo.bind(window);
 window.scrollTo=function(a,b){if(a&&typeof a==='object'){return origST(Object.assign({},a,{behavior:'auto'}));}return origST(a,b);};
+})();
+
+/* WS-FIX-ALL reset spacing aria */
+(function(){
+function resetFilters(){
+  document.querySelectorAll('input').forEach(function(i){if(/Rechercher/.test(i.placeholder||'')){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));}});
+  document.querySelectorAll('select').forEach(function(sel){var first=sel.options[0]?sel.options[0].text:'';
+    if(/Tous les prix|Toutes|En vedette/.test(first)){sel.selectedIndex=0;sel.dispatchEvent(new Event('change',{bubbles:true}));}});
+  document.querySelectorAll('nav button').forEach(function(b){if(b.textContent.trim()==='Nouveautés')b.click();});
+}
+var aria={'City Ready':'Style urbain','Cozy at Home':'Confort à la maison','Kids Style':'Style enfants'};
+function run(){
+  document.querySelectorAll('a').forEach(function(a){if(a.textContent.indexOf('0708787459')>-1)a.textContent=a.textContent.replace('0708787459','07 08 78 74 59').replace('WhatsApp :07','WhatsApp : 07');});
+  document.querySelectorAll('option').forEach(function(o){if(o.textContent.trim()==='Creme')o.textContent='Crème';});
+  document.querySelectorAll('[aria-label]').forEach(function(el){var v=el.getAttribute('aria-label');for(var k in aria){if(v&&v.indexOf(k)>-1)el.setAttribute('aria-label',v.replace(k,aria[k]));}});
+  document.querySelectorAll('*').forEach(function(el){
+    if(el.children.length===0&&/Aucun produit ne correspond/.test(el.textContent)&&el.offsetParent!==null&&!el.parentNode.querySelector('.ws-reset-btn2')){
+      var b=document.createElement('button');b.className='ws-reset-btn2';b.textContent='Réinitialiser les filtres';
+      b.style.cssText='display:block;margin:16px auto;padding:12px 24px;border:1px solid #111;border-radius:999px;background:#111;color:#fff;font-weight:700;cursor:pointer';
+      b.onclick=resetFilters;el.parentNode.appendChild(b);}});
+  if(!document.getElementById('wsResetFilters2')){
+    var sort=null;document.querySelectorAll('select').forEach(function(sel){if(sel.options[0]&&sel.options[0].text==='En vedette')sort=sel;});
+    if(sort){var r=document.createElement('button');r.id='wsResetFilters2';r.textContent='Réinitialiser';
+      r.style.cssText='height:48px;padding:0 18px;border:1px solid #d1d5db;border-radius:999px;background:#fff;color:#111;font-weight:700;cursor:pointer';
+      r.onclick=resetFilters;sort.parentNode.appendChild(r);}}
+}
+run();setInterval(run,1500);
 })();

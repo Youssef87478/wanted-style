@@ -1199,3 +1199,22 @@
 
 /* v51 design audit — dashboard texts in French */
 (function(){var R=[['Chkon, mn fin, chno commanda, w ch7al.','Qui, d’où, quoi, combien.'],['Li tsjlo','Clients inscrits'],['Chouf chkon dar compte w kayb9a 3ndek','Voir qui a créé un compte'],['Site jdid w sauvegarde dyal kolchi, bach','Nouveau site et sauvegarde complète, pour'],['bach','pour']];function run(){try{var root=document.querySelector('#dashboard');if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var v=n.nodeValue,nv=v;R.forEach(function(r){if(nv.indexOf(r[0])>-1)nv=nv.split(r[0]).join(r[1]);});if(nv!==v)n.nodeValue=nv;}}catch(e){}}setInterval(run,800);run();})();
+
+/* WS-DASH-FIX date duplicates labels */
+(function(){
+function run(){
+  if(!document.getElementById('dashboard'))return;
+  var today=new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  var seen={};
+  document.querySelectorAll('#dashboard *').forEach(function(el){
+    if(el.children.length)return;
+    var t=el.textContent.trim();
+    if(/^(lun|mar|mer|jeu|ven|sam|dim)\.?\s+\d{1,2}\s+\S+\s+2026$/.test(t)&&t!==today)el.textContent=today;
+    if(t==='VisitesCommandes')el.textContent='Visites / Commandes';
+    if(t==='Site jdid w sauvegarde dyal kolchi')el.textContent='Sauvegarde complète du site';
+    if(t==='/'||t==='/admin')el.textContent='Page d’accueil';
+    if(t==='Dernières commandes'){if(seen[t]){var card=el.closest('section,article,div');if(card)card.style.display='none';}seen[t]=1;}
+  });
+}
+run();setInterval(run,2000);
+})();

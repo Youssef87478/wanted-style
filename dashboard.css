@@ -1102,3 +1102,6 @@ dialog:has(.adm-side) [class*=badge]{background:#E10600!important;color:#fff!imp
 
 /* WS-BRIEF-STATIC no motion no overflow */
 html{scroll-behavior:auto!important}html,body{overflow-x:hidden!important}img{max-width:100%}*,*::before,*::after{animation:none!important;transition:none!important;animation-duration:0s!important;transition-duration:0s!important}
+
+/* WS-DASH-FIX hide shop chrome behind dashboard */
+body:has(#dashboard) header,body:has(#dashboard) nav:not(.dash-tabs),body:has(#dashboard) .v104-bottom-nav{display:none!important}
