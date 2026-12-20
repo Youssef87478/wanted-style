@@ -307,17 +307,17 @@ async function openTrash(){
    +'<p class="muted">'+esc(o.phone||'')+(o.city?' · '+esc(o.city):'')+' · <b>'+esc(o.total!=null?o.total+' DH':'')+'</b></p>'
    +(items?'<p>'+items+'</p>':'')
    +'<p class="muted">Commande du '+esc(fmtDate(o.created_at))+' · mise à la corbeille le '+esc(fmtDate(o.deleted_at))+(o.status_before_trash?' · statut avant suppression : '+esc(o.status_before_trash):'')+'</p>'
-   +'<div class="actions"><button class="btn" data-restore="'+esc(o.id)+'">♻️ Restaurer</button>'
+   +'<div class="actions" style="flex-direction:column"><button class="btn" data-restore="'+esc(o.id)+'">♻️ Restaurer</button>'
    +'<button class="btn red" data-permanent="'+esc(o.id)+'">Supprimer définitivement</button></div></div>';
   }).join('');
   box.querySelectorAll('[data-restore]').forEach(function(btn){btn.onclick=async function(){
-   if(btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent='Confirmer la restauration ?';setTimeout(function(){btn.dataset.arm='';btn.textContent='♻️ Restaurer'},6000);return}
+   if(btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent='Confirmer la restauration ?';setTimeout(function(){btn.dataset.arm='';btn.textContent='♻️ Restaurer'},30000);return}
    btn.disabled=true;try{await tapi('/api/admin/orders/'+btn.dataset.restore+'/restore',{method:'POST',body:'{}'});reloadToTrash('Commande restaurée : elle réapparaît dans Commandes et les statistiques.')}catch(e){toast(e.message);btn.disabled=false}
   }});
   box.querySelectorAll('[data-permanent]').forEach(function(btn){btn.onclick=async function(){
    var step=Number(btn.dataset.arm||0);
-   if(step===0){btn.dataset.arm='1';btn.textContent='⚠️ Confirmer la suppression définitive ? (1/2)';setTimeout(function(){btn.dataset.arm='';btn.textContent='Supprimer définitivement'},8000);return}
-   if(step===1){btn.dataset.arm='2';btn.textContent='⛔ Dernière confirmation : supprimer pour toujours ? (2/2)';setTimeout(function(){btn.dataset.arm='';btn.textContent='Supprimer définitivement'},8000);return}
+   if(step===0){btn.dataset.arm='1';btn.textContent='⚠️ Confirmer la suppression définitive ? (1/2)';setTimeout(function(){btn.dataset.arm='';btn.textContent='Supprimer définitivement'},30000);return}
+   if(step===1){btn.dataset.arm='2';btn.textContent='⛔ Dernière confirmation : supprimer pour toujours ? (2/2)';setTimeout(function(){btn.dataset.arm='';btn.textContent='Supprimer définitivement'},30000);return}
    btn.disabled=true;try{await tapi('/api/admin/orders/'+btn.dataset.permanent+'/permanent',{method:'DELETE'});reloadToTrash('Commande supprimée définitivement.')}catch(e){toast(e.message);btn.disabled=false}
   }});
  }
