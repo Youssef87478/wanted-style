@@ -82,15 +82,67 @@ textarea{height:auto;padding:12px}.err{color:var(--red);font-size:13px;font-weig
 .hero{grid-template-columns:1fr;padding-top:18px}.hero h1{font-size:30px}.trust{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr 1fr;gap:12px}
 .toolbar{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}.foot{grid-template-columns:1fr}.card h3{font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Mobile overflow + colour fix (IMG_4709) */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{position:relative}
+*,*::before,*::after{box-sizing:border-box}
+a,button,input,select,textarea{color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{-webkit-appearance:none;appearance:none}
+a:visited,a:active{color:var(--ink)}
+.btn,.btn:visited{color:#fff}.btn.ghost,.btn.add,.btn.ghost:visited{color:var(--ink)}
+.btn.wa{background:var(--ink);border-color:var(--ink);color:#fff}
+header,.top,main,footer{max-width:100%}
+.hbar{width:100%;min-width:0}
+.logo{flex:0 1 auto;min-width:0}
+.search{min-width:0}.search input{min-width:0}
+nav.cats{width:100%;max-width:1240px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.hero>*{min-width:0}.hero h1,.hero p,.price{overflow-wrap:break-word}
+.cta .btn{min-width:0;text-align:center;white-space:normal}
+.grid,.card,.toolbar,.trust,.steps,.foot{min-width:0}.card{min-width:0}
+.bottomnav{max-width:calc(100vw - 16px)}
+.bottomnav button{min-width:0;padding:0 2px;color:var(--ink);overflow:hidden;white-space:nowrap}
+.bottomnav button.on{color:var(--ink)}
+.bottomnav svg,.iconbtn svg{width:21px;height:21px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn{color:var(--ink)}
+@media(max-width:640px){
+ .top{padding:8px 10px;font-size:12px}
+ .hbar{gap:6px;padding:9px 10px}
+ .logo{font-size:15px;letter-spacing:0}
+ .iconbtn{width:40px;height:44px;border-radius:11px;font-size:18px}
+ .acctbtn{height:44px;padding:0 9px;font-size:13px;border-radius:11px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ nav.cats{gap:7px;padding:0 10px 10px}
+ nav.cats button{height:42px;padding:0 14px;font-size:13.5px;color:var(--ink)}
+ nav.cats button.on{color:#fff}
+ main{padding:0 14px}
+ .hero{gap:16px;padding:20px 0 6px}
+ .hero .k{font-size:11px;letter-spacing:.06em}
+ .hero h1{font-size:29px;line-height:1.12}
+ .hero p{font-size:14.5px}
+ .price{font-size:24px}
+ .cta{gap:8px;flex-wrap:nowrap}
+ .cta .btn{flex:1 1 0;height:50px;padding:0 8px;font-size:14px}
+ .heroimg{border-radius:16px}
+ .bottomnav{left:8px;right:8px;padding:5px}
+ .bottomnav button{height:54px;font-size:10.5px;line-height:1.15}
+ .bottomnav button span{font-size:18px;margin-bottom:2px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){
+ .logo{font-size:14px}.acctbtn{padding:0 7px;font-size:12.5px;max-width:82px}
+ .iconbtn{width:38px}.hbar{gap:5px;padding-left:8px;padding-right:8px}
+ .hero h1{font-size:27px}.cta .btn{font-size:13.5px}
+}
+
 </style></head><body>
 <div class="top" id="announce">Livraison offerte à Laâyoune • Paiement à la livraison</div>
 <header><div class="hbar">
 <a class="logo" href="#top" aria-label="WANTED STYLE">WANTED <b>STYLE</b></a>
 <div class="search" id="searchBox"><input id="q" type="search" placeholder="Rechercher : noir, 42, charms…" aria-label="Rechercher"></div>
 <button class="iconbtn" id="searchBtn" aria-label="Recherche">⌕</button>
-<button class="acctbtn" id="accountBtn">👤 Compte</button>
+<button class="acctbtn" id="accountBtn">Compte</button>
 <button class="iconbtn" id="favBtn" aria-label="Favoris">♡<span class="badge" id="favCount" hidden>0</span></button>
-<button class="iconbtn" id="cartBtn" aria-label="Panier">🛒<span class="badge" id="cartCount" hidden>0</span></button>
+<button class="iconbtn" id="cartBtn" aria-label="Panier"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.2 11h10.6l1.7-8H6"/></svg><span class="badge" id="cartCount" hidden>0</span></button>
 </div><nav class="cats" id="cats" aria-label="Catégories"></nav></header>
 
 <main id="top">
@@ -134,8 +186,8 @@ textarea{height:auto;padding:12px}.err{color:var(--red);font-size:13px;font-weig
 <button data-nav="home" class="on"><span>⌂</span>Accueil</button>
 <button data-nav="catalogue"><span>▦</span>Catalogue</button>
 <button data-nav="fav"><span>♡</span>Favoris</button>
-<button data-nav="cart"><span>🛒</span>Panier</button>
-<button data-nav="compte"><span>👤</span>Compte</button>
+<button data-nav="cart"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.2 11h10.6l1.7-8H6"/></svg></span>Panier</button>
+<button data-nav="compte"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></span>Compte</button>
 </nav>
 
 <div class="sheetwrap" id="wrap"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -270,7 +322,7 @@ function buildCats(){$('#cats').innerHTML=CATS.map(([v,l])=>`<button data-cat="$
 function setCat(v){CAT=v==='nouveautes'?'tous':v;FAVONLY=false;SHOWN=24;buildCats();render();$('#produits').scrollIntoView()}
 
 async function api(path,opts={}){const r=await fetch(path,{credentials:'same-origin',headers:{'content-type':'application/json',...(opts.headers||{})},...opts});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Erreur, réessayez.');return d}
-function accountUI(){const b=$('#accountBtn');b.textContent=CLIENT?'👤 '+String(CLIENT.name||'Compte').split(' ')[0]:'👤 Compte';b.classList.toggle('on',!!CLIENT)}
+function accountUI(){const b=$('#accountBtn');b.textContent=CLIENT?String(CLIENT.name||'Compte').split(' ')[0]:'Compte';b.classList.toggle('on',!!CLIENT)}
 async function syncFavs(){if(!CLIENT)return;try{await api('/api/client/favorites',{method:'PUT',body:JSON.stringify({favorites:favs})})}catch(e){}}
 async function setClient(c){CLIENT=c;if(c&&Array.isArray(c.favorites)){favs=[...new Set([...favs,...c.favorites])];save();syncFavs()}accountUI()}
 async function loadMe(){try{const d=await api('/api/client/me');await setClient(d.client)}catch(e){CLIENT=null;accountUI()}}
