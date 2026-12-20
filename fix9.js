@@ -3256,3 +3256,16 @@ function run(){
 run();setTimeout(run,600);setTimeout(run,1800);
 document.addEventListener('click',function(){setTimeout(run,450)});
 })();
+
+/* WS-NO-WALLETS3 continuous option removal */
+(function(){
+var bad=/portefeuille|porte-cartes|bundle|pack crocs/i;
+function run(){
+  document.querySelectorAll('option').forEach(function(o){if(bad.test(o.textContent))o.remove();});
+  document.querySelectorAll('article').forEach(function(c){if(bad.test(c.textContent))c.style.setProperty('display','none','important');});
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;
+  while(n=w.nextNode()){if(/portefeuilles/i.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/,?\s*portefeuilles/gi,'').replace(/portefeuilles/gi,'sabots');}
+}
+run();
+new MutationObserver(function(){run();}).observe(document.body,{childList:true,subtree:true});
+})();
