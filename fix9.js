@@ -3245,3 +3245,14 @@ run();setTimeout(run,600);setTimeout(run,1800);
 document.addEventListener('click',function(){setTimeout(run,450)});
 document.addEventListener('change',function(){setTimeout(run,450)});
 })();
+
+/* WS-NO-WALLETS2 remove renamed wallet options */
+(function(){
+var bad=/^(Sabot|Sabots) (géométrique|motif|tressé|camouflage|lisse|noir|classique) /;
+function run(){
+  document.querySelectorAll('option').forEach(function(o){if(bad.test(o.textContent.trim())&&/129 DH/.test(o.textContent))o.remove();});
+  document.title=document.title.replace(/\s*&\s*Portefeuilles/g,'');
+}
+run();setTimeout(run,600);setTimeout(run,1800);
+document.addEventListener('click',function(){setTimeout(run,450)});
+})();
