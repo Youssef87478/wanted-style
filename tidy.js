@@ -65,7 +65,7 @@ function start(){
   tidy();group();
   var grid=document.getElementById("catGrid");
   if(grid&&window.MutationObserver){var t=null;observer=new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){tidy();group();},150);});observer.observe(grid,{childList:true});}
-  var n=0;var iv=setInterval(function(){tidy();group();if(++n>8)clearInterval(iv);},600);
+  var n=0;var iv=void(function(){tidy();group();if(++n>8)clearInterval(iv);},600);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
@@ -123,5 +123,5 @@ function enhance(){
   });
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);else enhance();
-setInterval(enhance,600);
+void(enhance,600);
 })();
