@@ -3108,3 +3108,13 @@ html body #catGrid article.card [role='group'] button{width:18px!important;heigh
 /* confirmation static: no spinner/loading/toast animation */
 html body [class*='toast'],html body [class*='Toast'],html body [class*='confirm'],html body [class*='Confirm'],html body [class*='success'],html body [role='status'],html body [aria-live]{animation:none!important;transition:none!important;transform:none!important}
 html body [class*='spinner'],html body [class*='Spinner'],html body [class*='loading'],html body [class*='loader']{display:none!important;animation:none!important}
+
+/* ALL MOTION REMOVED: completely static site */
+html{scroll-behavior:auto!important}
+html body *,html body *::before,html body *::after{animation:none!important;animation-duration:0s!important;animation-delay:0s!important;transition:none!important;transition-duration:0s!important;transition-delay:0s!important}
+html body *:hover,html body *:active,html body *:focus{transform:none!important}
+html body .f29-promo img,html body .f29-promo:hover img{transform:translateY(-50%)!important}
+html body #catGrid article.card:hover,html body .f29-cat:hover,html body .f29-promo:hover,html body .f29-mood:hover{transform:none!important;box-shadow:none!important}
+html body #catGrid article.card:hover img,html body .f29-cat:hover img,html body .f29-mood:hover img{transform:none!important}
+html body [class*='reveal'],html body [class*='fade'],html body [class*='slide'],html body .ws52-reveal{opacity:1!important;transform:none!important}
+html body [class*='spinner'],html body [class*='loader'],html body [class*='loading']{display:none!important}
