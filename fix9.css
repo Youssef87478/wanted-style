@@ -3151,3 +3151,10 @@ html body #v70Cats{display:none!important}
 
 
 
+
+/* v64 dots round + filters */
+html body #catGrid article.card [role='group']{display:flex!important;align-items:center!important;gap:8px!important;min-height:28px!important;height:28px!important;margin:8px 0!important}
+html body #catGrid article.card [role='group'] button,html body #catGrid article.card .ws60-dot{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;aspect-ratio:1/1!important;align-self:center!important;flex:0 0 18px!important;border-radius:50%!important;border:1px solid #d1d5db!important;padding:0!important;box-sizing:border-box!important}
+html body #produits .m-filters,html body #produits .toolbar,html body .f9-filters{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:12px!important;align-items:end!important}
+html body #produits select{min-height:48px!important;height:48px!important;width:100%!important}
+@media(max-width:760px){html body #produits .m-filters,html body #produits .toolbar,html body .f9-filters{grid-template-columns:1fr 1fr!important}}
