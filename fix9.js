@@ -3226,3 +3226,22 @@ function run(){
 }
 run();document.addEventListener('click',function(){setTimeout(run,450)});document.addEventListener('change',function(){setTimeout(run,450)});
 })();
+
+/* WS-NO-WALLETS keep crocs only */
+(function(){
+var bad=/portefeuille|porte-cartes|wallet|bundle|pack sabots|packs/i;
+function run(){
+  document.querySelectorAll('article').forEach(function(c){if(bad.test(c.textContent))c.style.setProperty('display','none','important');});
+  document.querySelectorAll('nav button,button,a').forEach(function(b){
+    var t=(b.textContent||'').trim();
+    if(/^(Portefeuilles|Packs)(\s|→|$)/.test(t)||/Pack sabots \+ portefeuille/.test(t))b.style.setProperty('display','none','important');});
+  document.querySelectorAll('option').forEach(function(o){if(bad.test(o.textContent))o.remove();});
+  if(/categorie=(portefeuilles|packs|bundles)/.test(location.search)||/#produit\/[^#]*(portefeuille|porte-cartes|bundle|pack)/i.test(location.hash)){
+    history.replaceState(null,'',location.pathname+'#produits');}
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;
+  while(n=w.nextNode()){if(/portefeuille/i.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/portefeuilles/gi,'sabots').replace(/portefeuille/gi,'sabot');}
+}
+run();setTimeout(run,600);setTimeout(run,1800);
+document.addEventListener('click',function(){setTimeout(run,450)});
+document.addEventListener('change',function(){setTimeout(run,450)});
+})();
