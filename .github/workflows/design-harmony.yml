@@ -1,0 +1,18 @@
+name: design-harmony
+on: {push: {paths: ['.github/workflows/design-harmony.yml']}}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat >> fix9.css << 'CSS'
+          /*WS-DESIGN-HARMONY*/:root{--ink:#111;--red:#e10600;--green:#127a4a;--line:#e5e5e5;--paper:#f6f6f6;--muted:#5b6472}html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}*:hover{transform:none!important}body{color:var(--ink)}button,select,input{min-height:48px}article img{aspect-ratio:1/1;object-fit:contain;background:var(--paper)}article h3{min-height:44px;line-height:1.25}select{border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px}
+          CSS
+          cat >> dashboard.css << 'CSS'
+          /*WS-DESIGN-HARMONY*/#ws-visitors table{font-size:14px}#ws-visitors th,#ws-visitors td{padding:10px;border-bottom:1px solid #e5e5e5;text-align:left;white-space:nowrap}#ws-visitors h2{font-size:20px;color:#111}
+          CSS
+          rm .github/workflows/design-harmony.yml
+          git config user.name bot;git config user.email bot@users.noreply.github.com
+          git add -A;git commit -m 'design harmony visitors dashboard';git push
