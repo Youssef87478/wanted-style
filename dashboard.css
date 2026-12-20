@@ -1099,12 +1099,10 @@ dialog:has(.adm-side) [class*=badge]{background:#E10600!important;color:#fff!imp
 #dashboard small{font-size:14px!important}
 #dashboard button,#dashboard input,#dashboard select{min-height:48px!important;font-size:15px!important}
 #dashboard .dash-tabs [role="tab"]{font-size:15px!important;min-height:48px!important}
-/*WS-DESIGN-HARMONY*/#ws-visitors table{font-size:14px}#ws-visitors th,#ws-visitors td{padding:10px;border-bottom:1px solid #e5e5e5;text-align:left;white-space:nowrap}#ws-visitors h2{font-size:20px;color:#111}
 
 
 /* WS-DASH-MOBILE-FIX 2026-12-20: visitors readable, no scroll trap, white/black/red only, no animation */
 :root{--ws27-gold:#E10600!important;--ws27-gold-d:#B00500!important;--ws38-gold:#E10600!important}
-#dashboard,#dashboard *,#ws116Nav,#ws116Nav *,#ws-visitors,#ws-visitors *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 #dashboard .tab-badge,#dashboard .dash-close:hover{background:#E10600!important;color:#fff!important}
 #ws116Nav{background:#fff!important;border:1px solid #E5E5E5!important;box-shadow:0 8px 24px rgba(17,17,17,.14)!important;width:min(430px,calc(100dvw - 16px))!important;box-sizing:border-box!important}
 #ws116Nav button{color:#5B6472!important;background:transparent!important;flex:1 1 0!important;min-width:0!important;padding:6px 2px!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important}
@@ -1112,32 +1110,12 @@ dialog:has(.adm-side) [class*=badge]{background:#E10600!important;color:#fff!imp
 #ws116Nav button svg{width:20px!important;height:20px!important;flex:none!important}
 #ws116Nav button.active{color:#111!important;background:#F6F6F6!important;box-shadow:inset 0 -3px 0 #E10600!important}
 #ws116Nav button.ws116-plus{background:#E10600!important;color:#fff!important;flex:none!important;width:48px!important;height:48px!important}
-#ws-visitors{position:static!important;box-sizing:border-box!important;max-width:100%!important;overflow:visible!important;touch-action:pan-y!important}
-#ws-visitors>div{overflow:visible!important;touch-action:pan-y!important}
 @media(max-width:760px){
   #dashboard{overflow-x:hidden!important}
   #dashboard .dash-panel{padding-bottom:150px!important}
-  #ws-visitors{margin:12px 12px 150px!important;padding:14px!important}
-  #ws-visitors h2{font-size:18px!important;line-height:1.25!important}
-  #ws-visitors table,#ws-visitors tbody,#ws-visitors tr,#ws-visitors td{display:block!important;width:100%!important;box-sizing:border-box!important}
-  #ws-visitors thead{display:none!important}
-  #ws-visitors tr{background:#F6F6F6!important;border:1px solid #E5E5E5!important;border-radius:12px!important;padding:10px 12px!important;margin:0 0 10px!important}
-  #ws-visitors td{border:0!important;padding:3px 0!important;white-space:normal!important;word-break:break-word!important;font-size:14px!important;color:#111!important;text-align:left!important}
-  #ws-visitors td::before{display:inline-block!important;min-width:92px!important;font-weight:700!important;color:#5B6472!important;font-size:12px!important;text-transform:uppercase!important;letter-spacing:.02em!important}
-  #ws-visitors td:nth-child(1)::before{content:"Entrée"}
-  #ws-visitors td:nth-child(2)::before{content:"Sortie"}
-  #ws-visitors td:nth-child(3)::before{content:"Durée"}
-  #ws-visitors td:nth-child(4)::before{content:"Pages"}
-  #ws-visitors td:nth-child(5)::before{content:"Produit"}
-  #ws-visitors td:nth-child(6)::before{content:"Ville"}
-  #ws-visitors td:nth-child(7)::before{content:"Statut"}
 }
 
 /*WS-DASHFIX2*/
-/* Visiteurs: Accueil (overview) uniquement. Le JS dashfix2 deplace aussi #ws-visitors dans le panneau overview et force display en inline !important (les anciens painters inline noir/or battent les feuilles de style). */
-html body #dashboard:not(:has([data-dpanel="overview"].sel)) #ws-visitors{display:none!important}
-html body #dashboard:has([data-dpanel="orders"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="products"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="edit"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="sizes"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="clients"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="promo"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="content"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="site"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="ai"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="publish"].sel) #ws-visitors,html body #dashboard:has([data-dpanel="login"].sel) #ws-visitors{display:none!important}
-html body #dashboard [data-dpanel="overview"] #ws-visitors{position:static!important;max-width:100%!important;box-sizing:border-box!important;overflow-x:auto!important}
 /* Navigation basse: blanche, plus rouge, libelles sur une ligne. Selecteurs renforces html body + id. */
 html body nav#ws116Nav,html body #dashboard nav#ws116Nav,html body #wsBottom,html body #dashboard #wsBottom{background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;color:#111111!important;border:1px solid #e5e5e5!important;border-top:1px solid #e5e5e5!important;box-shadow:0 8px 24px rgba(17,17,17,.14)!important;animation:none!important;transition:none!important}
 html body nav#ws116Nav>button,html body #dashboard nav#ws116Nav>button,html body #wsBottom>button,html body #dashboard #wsBottom>button{background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;color:#111111!important;border:0!important;box-shadow:none!important;white-space:nowrap!important;overflow:hidden!important;animation:none!important;transition:none!important}
@@ -1147,10 +1125,8 @@ html body nav#ws116Nav>button.active,html body nav#ws116Nav>button.on,html body 
 html body nav#ws116Nav>button.active span,html body nav#ws116Nav>button.on span,html body #wsBottom>button.active span,html body #wsBottom>button.on span{color:#e10600!important}
 html body nav#ws116Nav>button.ws116-plus,html body #dashboard nav#ws116Nav>button.ws116-plus,html body #wsBottom>button.ws116-plus{background:#e10600!important;background-color:#e10600!important;color:#ffffff!important;border-radius:50%!important;box-shadow:none!important}
 html body nav#ws116Nav>button.ws116-plus svg,html body nav#ws116Nav>button.ws116-plus span{color:#ffffff!important}
-@media(max-width:760px){html body nav#ws116Nav,html body #dashboard nav#ws116Nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;background:#ffffff!important}html body nav#ws116Nav>button{min-width:0!important;padding:6px 2px!important;font-size:10px!important}html body #dashboard [data-dpanel="overview"] #ws-visitors{margin:12px 0 150px!important}}
 
 /*WS-DASHFIX3 mobile: visiteurs section normale, nav jamais recouverte, stats non coupees, menu Plus contraint*/
-html body #dashboard [data-dpanel="overview"] #ws-visitors{position:static!important;z-index:1!important;grid-column:1/-1!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-x:auto!important;margin:16px 0 24px!important}
 html body nav#ws116Nav,html body #wsBottom{z-index:99999!important;pointer-events:auto!important}
 html body .ws116-plusmenu,html body #wsPlus{background:#ffffff!important;color:#111111!important;z-index:99998!important;overflow-y:auto!important;animation:none!important;transition:none!important}
 html body .ws116-plusmenu button,html body #wsPlus button{background:#ffffff!important;color:#111111!important;white-space:normal!important}
@@ -1174,3 +1150,5 @@ dialog:has(.adm-side)::backdrop{background:#eef1f5!important}
 #dashboard{display:flex!important;opacity:1!important;visibility:visible!important}
 @media(min-width:1024px){#dashboard{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;grid-template-areas:"side top" "side main"!important}}
 .topbar{display:none!important}
+
+/* WS-ROLLBACK-VISITEURS */ #ws-visitors{display:none!important}
