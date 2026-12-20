@@ -1471,12 +1471,62 @@ return json({ok:true,deleted:id});
       await audit(env,'order_status',(data.ref||id)+' -> '+status);
       return json({ok:true,status,history:data.history});
     }
+// EDIT-ORDER-ROUTE
+    
     if(path==='admin/audit'&&method==='GET'){
       if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
       await migrate(env);
       const r=await env.DB.prepare('SELECT action,detail,created_at FROM audit_log ORDER BY id DESC LIMIT 200').all();
       return json({audit:r.results});
     }
+if(path.startsWith('admin/orders/')&&!path.endsWith('/status')&&(method==='PUT'||method==='PATCH')){
+if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
+await migrate(env);
+const id=Number(path.split('/')[2]);
+const body=await request.json().catch(()=>null);
+if(!id||!body||typeof body!=='object') return json({error:'Données invalides'},400);
+const row=await env.DB.prepare('SELECT data,customer,items FROM orders WHERE id=?').bind(id).first();
+if(!row) return json({error:'Commande introuvable'},404);
+let data={}; try{data=row.data?JSON.parse(row.data):{};}catch(e){}
+let cust={}; try{cust=row.customer?JSON.parse(row.customer):{};}catch(e){}
+const txt=(v,max)=>String(v==null?'':v).trim().slice(0,max);
+const num=(v,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,Math.round(n*100)/100)):null;};
+if(body.name!==undefined)data.name=txt(body.name,120);
+if(body.phone!==undefined)data.phone=txt(body.phone,40);
+if(body.city!==undefined)data.city=txt(body.city,80);
+if(body.address!==undefined)data.address=txt(body.address,300);
+if(body.note!==undefined)data.note=txt(body.note,500);
+if(!data.name||!data.phone) return json({error:'Nom et téléphone requis'},400);
+let oldItems=[]; try{oldItems=Array.isArray(data.items)&&data.items.length?data.items:JSON.parse(row.items||'[]');}catch(e){}
+let items=oldItems;
+if(body.items!==undefined){
+if(!Array.isArray(body.items)||!body.items.length||body.items.length>20) return json({error:'Articles invalides'},400);
+items=[];
+for(const it of body.items){
+if(!it||typeof it!=='object') return json({error:'Article invalide'},400);
+const iname=txt(it.name,160); const price=num(it.price,0,100000); const qty=Math.round(num(it.qty,1,99)||0);
+if(!iname||price===null||!qty) return json({error:'Article incomplet (nom, prix, quantité)'},400);
+items.push({id:txt(it.id,80),name:iname,color:txt(it.color,80),size:txt(it.size,40),qty,price});
+}
+}
+const wasCancelled=['annulée','retournée'].includes(data.status);
+if(body.items!==undefined&&data.stockApplied!==false&&!data.stockRestored&&!wasCancelled){
+try{await adjustStock(env,{items:oldItems},+1); await adjustStock(env,{items},-1);}catch(e){}
+}
+const subtotal=items.reduce((s,it)=>s+(Number(it.price)||0)*(Number(it.qty)||0),0);
+let discount=num(body.discount!==undefined?body.discount:(data.discount||0),0,subtotal); if(discount===null)discount=0;
+const feeRaw=body.fee!==undefined?body.fee:(body.deliveryFee!==undefined?body.deliveryFee:(data.fee||0));
+const fee=num(feeRaw,0,100000); if(fee===null) return json({error:'Frais de livraison invalides'},400);
+data.items=items; data.subtotal=subtotal; data.discount=discount; data.fee=fee;
+data.total=Math.max(0,subtotal-discount+fee);
+data.updatedAt=new Date().toISOString();
+data.history=Array.isArray(data.history)?data.history:[];
+data.history.push({status:data.status||'nouvelle',at:data.updatedAt,note:'modifiée'});
+cust={...cust,name:data.name,phone:data.phone,city:data.city||'',address:data.address||'',total:data.total};
+await env.DB.prepare('UPDATE orders SET data=?,customer=?,items=? WHERE id=?').bind(JSON.stringify(data),JSON.stringify(cust),JSON.stringify(items),id).run();
+await audit(env,'order_edit',String(data.ref||id));
+return json({ok:true,order:data});
+}
     if(path==='admin/notify-status'&&method==='GET'){if(!await requireAdmin(request,env))return json({error:'Non autorisé'},401);return json(orderNotifyStatus(env));}if(path==='admin/notify-test'&&method==='POST'){if(!await requireAdmin(request,env))return json({error:'Non autorisé'},401);const nr=await notifyNewOrder(env,{ref:'TEST',name:'Test notification',phone:'0600000000',city:'Laâyoune',address:'Test',items:[{name:'Crocs (test notification)',size:'42',qty:1,price:109}],subtotal:109,discount:0,fee:0,total:109});return json({ok:nr.sent,sent:nr.sent,provider:nr.provider||null,status:nr.status||null,reason:nr.reason||nr.error||null});}if(path==='orders'&&method==='GET'){
       if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
       const r=await env.DB.prepare('SELECT id,items,customer,created_at,client_id,data FROM orders ORDER BY id DESC LIMIT 200').all();
