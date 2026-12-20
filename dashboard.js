@@ -1232,7 +1232,7 @@ window.addEventListener('resize',apply);setInterval(apply,1500);apply();setTimeo
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#ws27Notif'):null;if(!t)return;setTimeout(function(){var panel=document.querySelector('[data-dpanel="notifications"]');if(!panel)return;qa('[data-dpanel]').forEach(function(p){p.classList.toggle('sel',p===panel);set(p,'display',p===panel?'block':'none');});qa('[data-dtab],.ws27-shortcut').forEach(function(b){var on=b.id==='ws27Notif';b.classList.toggle('active',on);b.classList.toggle('on',on);b.classList.toggle('sel',on);});try{panel.scrollIntoView({block:'start'});}catch(err){}},40);},true);
 function paint(){qa('#dashboard .ws27-shortcut').forEach(function(b){var on=b.classList.contains('active')||b.classList.contains('on')||b.classList.contains('sel');set(b,'background-color',on?'rgb(255, 241, 242)':'rgb(255, 255, 255)');set(b,'color',on?'rgb(225, 6, 0)':'rgb(17, 17, 17)');qa2(b).forEach(function(s){set(s,'color',on?'rgb(225, 6, 0)':'rgb(17, 17, 17)');});});}function qa2(b){return[].slice.call(b.querySelectorAll('span,svg'));}setInterval(paint,1500);paint();})();
 
-/*WS-DASHFIX4 ANALYTICS: metriques reelles D1 visit_sessions dans la carte Visiteurs, section normale de Vue d'ensemble, jamais fixe/flottante. En ligne = heartbeat <2 min et session non terminee. Entrees/Sorties aujourd'hui/7j/30j. Lien Cloudflare Web Analytics. Aucun chiffre invente. */
+/*WS-DASHFIX4 ANALYTICS: metriques reelles D1 visit_sessions dans la carte Visiteurs, section normale de Vue d'ensemble, jamais fixe/flottante. En ligne = heartbeat <2 min et session non terminee. Entr\u00e9es/Sorties aujourd'hui/7j/30j. Lien Cloudflare Web Analytics. Aucun chiffre invente. */
 (function(){'use strict';if(window.__wsAnalytics)return;window.__wsAnalytics=1;var loading=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function card(label,val,sub){return '<div style="background:#f7f8fa;border:1px solid #e5e5e5;border-radius:14px;padding:12px;min-width:0;box-sizing:border-box"><div style="font-size:12px;color:#5b6472;line-height:1.3">'+esc(label)+'</div><div style="font-size:24px;font-weight:900;color:#111;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(val)+'</div>'+(sub?'<div style="font-size:11px;color:#5b6472;line-height:1.3">'+esc(sub)+'</div>':'')+'</div>';}
@@ -1267,18 +1267,18 @@ function card(l,v,s){return '<div style="background:#f7f8fa;border:1px solid #e5
 var empty=!(Number(m.entries)||Number(m.exits)||Number(d.online));
 box.innerHTML=(empty?'<p style="margin:0 0 10px;color:#5b6472">Aucune session visiteur enregistree pour le moment.</p>':'')+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">'
 +card('En ligne maintenant',d.online,'actifs depuis moins de 2 min')
-+card('Entrees aujourd hui',t.entries,(t.visitors||0)+' visiteurs uniques')
-+card('Sorties aujourd hui',t.exits,'fuseau Africa/Casablanca')
-+card('Entrees 7 jours',w.entries,(w.visitors||0)+' visiteurs uniques')
++card('Entr\u00e9es aujourd\u2019hui',t.entries,(t.visitors||0)+' visiteurs uniques')
++card('Sorties aujourd\u2019hui',t.exits,'fuseau Africa/Casablanca')
++card('Entr\u00e9es 7 jours',w.entries,(w.visitors||0)+' visiteurs uniques')
 +card('Sorties 7 jours',w.exits,'7 derniers jours')
-+card('Entrees 30 jours',m.entries,(m.visitors||0)+' visiteurs uniques')
++card('Entr\u00e9es 30 jours',m.entries,(m.visitors||0)+' visiteurs uniques')
 +card('Sorties 30 jours',m.exits,'30 derniers jours')
 +'</div><p style="font-size:12px;color:#5b6472;margin:0">Source reelle: sessions visiteurs D1, heartbeat 20 s. Metriques completes: <a href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener">Ouvrir Cloudflare Web Analytics</a>'+((d.cloudflareWebAnalytics&&d.cloudflareWebAnalytics.configured)?'.':' — beacon non configure: definir CF_WEB_ANALYTICS_TOKEN dans Cloudflare Pages.')+'</p>';
 }).catch(function(){if(box.textContent.indexOf('Chargement')>=0)box.innerHTML='<p style="margin:0;color:#e10600">Impossible de charger les metriques visiteurs. Rechargez la page pour reessayer.</p>';});}
 function calm(){if(!q('#ws-visitors')||!q('#ws116Nav')){setTimeout(calm,4000);return;}
 for(var i=1;i<30000;i++)clearInterval(i);
-apply();analytics();setInterval(apply,2000);setInterval(analytics,30000);}
-document.addEventListener('click',function(){setTimeout(apply,60);setTimeout(apply,350);},true);
+apply();analytics();setInterval(apply,2000);setInterval(analytics,30000);setTimeout(calm,20000);}
+document.addEventListener('click',function(){setTimeout(apply,60);setTimeout(apply,350);setTimeout(calm,1200);},true);
 window.addEventListener('resize',apply);
 setTimeout(calm,3500);setTimeout(calm,9000);
 })();
