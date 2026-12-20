@@ -1,0 +1,55 @@
+name: fix-promo2
+on:
+  push:
+    paths: ['.github/workflows/fix-promo2.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Promo setProperty pointure
+        run: |
+          python3 - <<'PY'
+          js=open('fix9.js',encoding='utf-8').read()
+          if 'WS-PROMO-JS2' not in js:
+              js+=r'''
+          /* WS-PROMO-JS2 setProperty important + pointure aria */
+          (function(){
+          function set(el,prop,val){el.style.setProperty(prop,val,'important');}
+          function run(){
+            var btns=[].filter.call(document.querySelectorAll('button'),function(b){var h=b.querySelector('h3');return h&&/AUDACIEUX PAR DESIGN|PLATFORM CHARMS/.test(h.textContent);});
+            btns.forEach(function(card,i){
+              set(card,'position','relative');set(card,'overflow','hidden');set(card,'min-height','300px');
+              set(card,'border-radius','20px');set(card,'text-align','left');set(card,'width','100%');
+              set(card,'background',i===0?'#111':'#f6f6f6');set(card,'color',i===0?'#fff':'#111');
+              var img=card.querySelector('img');
+              if(img){set(img,'position','absolute');set(img,'right','24px');set(img,'top','50%');set(img,'transform','translateY(-50%)');set(img,'width','42%');set(img,'height','auto');set(img,'max-height','82%');set(img,'object-fit','contain');set(img,'padding','0');set(img,'background','transparent');}
+              var h=card.querySelector('h3');var copy=h;
+              for(var j=0;j<4&&copy&&copy.parentElement!==card;j++)copy=copy.parentElement;
+              if(copy&&copy!==card){set(copy,'position','relative');set(copy,'z-index','2');set(copy,'padding','40px');set(copy,'max-width','56%');set(copy,'box-sizing','border-box');set(copy,'background','transparent');}
+              card.querySelectorAll('h3,p,span').forEach(function(t){t.style.setProperty('color','inherit','important');});
+              var parent=card.parentElement;
+              if(parent&&btns.length>1){set(parent,'display','grid');set(parent,'grid-template-columns',window.innerWidth<=760?'1fr':'1fr 1fr');set(parent,'gap','16px');set(parent,'max-width','1240px');set(parent,'margin','0 auto');set(parent,'padding','0 28px');set(parent,'box-sizing','border-box');set(parent,'background','transparent');}
+            });
+            var wallets=/categorie=portefeuilles/.test(location.search);
+            document.querySelectorAll('select').forEach(function(sel){
+              if((sel.getAttribute('aria-label')||'')==='POINTURE'){
+                var wrap=sel.parentElement;
+                if(wrap)wrap.style.setProperty('visibility',wallets?'hidden':'visible','important');
+                sel.style.setProperty('visibility',wallets?'hidden':'visible','important');
+              }});
+          }
+          run();setInterval(run,1500);
+          })();
+          '''
+              open('fix9.js','w',encoding='utf-8').write(js)
+          print('ok')
+          PY
+          rm -f .github/workflows/fix-promo2.yml
+          git config user.name "Youssef87478"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "promo setProperty and pointure wallets hide"
+          git push
