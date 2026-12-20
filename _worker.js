@@ -596,18 +596,12 @@ const AI_FALLBACK_PRODUCTS=[
  {id:'homme-noir',cat:'clogs',name:'Crocs homme 349-2 — Noir',price:179,sizes:true,sizeList:[40,41,42,43,44]},
  {id:'ab71-noir',cat:'clogs',name:'Crocs fourrure AB-71 — Noir',price:149,sizes:true,sizeList:[36,37,38,39,40,41],desc:'Fourrure chaude'},
  {id:'chat-beige',cat:'clogs',name:'Pantoufles chat — Beige',price:149,sizes:true,sizeList:[37,38,39,40,41]},
- {id:'motif-noir',cat:'wallets',name:'Portefeuille motif — Noir',price:129},
- {id:'classique-noir',cat:'wallets',name:'Portefeuille classique — Noir',price:129},
- {id:'bundle-charms-noir',cat:'bundles',name:'Bundle Crocs Charms Noir + Portefeuille motif Noir',price:249,sizes:true,sizeList:[40,41,42,43,44,45]}
+ 
+ 
+ 
 ];
 function aiNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-function aiRecoIntent(q){
-  const t=aiNorm(q);
-  const product=/sandala|sandale|crocs|clog|pantoufle|chausson|produit|portefeuille|bztam|wallet|pack|bundle|صندالة|كروكس|منتج|محفظة/.test(t);
-  const ask=/9tare7|9tar7|qtareh|qtere7|اقترح|قترح|recommand|conseille|conseil|شنو ناخد|ach nakhod|chno nakhod|chnou nakhod|bghit|nbghi|khassni|je veux|je cherche|khtar liya|ختار/.test(t);
-  const comfort=/confort|mri7|mriha|mريح|مريح|مريحة|راحة|comfortable/.test(t);
-  return (ask&&product)||(comfort&&product)||/^(sandala|crocs).*(confort|mri7)/.test(t);
-}
+function aiRecoIntent(q)
 function aiRecommendProducts(state,q){
   if(!aiRecoIntent(q)) return [];
   const t=aiNorm(q);
@@ -653,9 +647,7 @@ function aiRecommendProducts(state,q){
     }else if(p.stockQty!==undefined&&p.stockQty<=0)sc-=200;
     return {p,sc,sizes};
   }).filter(x=>x.sc>-100);
-  const catOk=x=>{const isPack=x.p.cat==='bundles'||/bundle|pack/.test(aiNorm(x.p.name));
-    const isWallet=!isPack&&(x.p.cat==='wallets'||/portefeuille/.test(aiNorm(x.p.name)));
-    return wantPack?isPack:wantWallet?isWallet:(!isWallet&&!isPack);};
+  const catOk=x=>;
   const inCat=scored.filter(catOk);
   const exact=inCat.filter(x=>(!budget||Number(x.p.price)<=budget)&&(!color||aiNorm(x.p.name).includes(color))&&(!pointure||!x.p.sizes||x.sizes.map(String).includes(String(pointure))));
   const otherColor=inCat.filter(x=>!exact.includes(x)&&(!budget||Number(x.p.price)<=budget));
@@ -711,13 +703,7 @@ function aiFallbackReply(q,cfg,state){
   if(/command|ncommandi|order|kifach|comment/.test(t))
     return 'Bach tcommandi : khtar modèle w pointure f catalogue, zidha l panier, wla sift lina f WhatsApp modèle + pointure + adresse. Paiement à la livraison.'+wa;
   if(/pointure|taille|size|mesure|\b45\b/.test(t)){
-    if(/\b45\b/.test(t)){
-      const m45=((state&&state.products)||[]).filter(p=>p&&!p.hidden&&Array.isArray(p.sizeList)&&p.sizeList.map(String).includes('45'))
-        .map(p=>p.name+' ('+p.price+' DH)');
-      return 'Pointure 45 kayn f : '+(m45.length?m45.join(', '):
-        'Crocs Charms 7 couleurs (149 DH), Pantoufles homme AB-29 (149 DH), Bundle Crocs Charms Noir (249 DH)')+
-        '. Gol liya modèle li bghiti w n2aked lik stock.'+wa;
-    }
+    if(/\b45\b/.test(t))
     return 'Pointures mn 36 tal 45 7sab modèle : crocs femme 36-41, sport 36-40, homme tal 45. Gol liya modèle w pointure dyalek.'+wa;
   }
   if(/prix|taman|x7al|ch7al|combien|price/.test(t))
@@ -1000,7 +986,7 @@ async function handleAdminAnalytics(request,env){
     conversion30:commander?Math.round(orders/commander*1000)/10:null});
 }
 /* ---- v66 lien direct produit : OG nom/prix/photo pour WhatsApp/Instagram/TikTok ---- */
-const WS_PRODUCT_OG={"crocs-h-127-1-noir":["Crocs H-127-1 — Noir",149,"assets/v57/h127-noir.jpg"],"crocs-h-127-1-bleu-clair-menthe":["Crocs H-127-1 — Bleu clair / Menthe",149,"assets/v57/h127-menthe.jpg"],"crocs-h-127-1-bordeaux":["Crocs H-127-1 — Bordeaux",149,"assets/v57/h127-bordeaux.jpg"],"crocs-h-127-1-blanc":["Crocs H-127-1 — Blanc",149,"assets/v57/h127-blanc.jpg"],"crocs-h-138-noir":["Crocs H-138 — Noir",149,"assets/v57/h138-noir.jpg"],"crocs-h-138-blanc":["Crocs H-138 — Blanc",149,"assets/v57/h138-blanc.jpg"],"crocs-h-138-beige":["Crocs H-138 — Beige",149,"assets/v57/h138-beige.jpg"],"crocs-60124-sport-noir":["Crocs 60124 Sport — Noir",179,"assets/v57/sport-noir.jpg"],"crocs-60124-sport-beige-marron":["Crocs 60124 Sport — Beige / Marron",179,"assets/v57/sport-beige.jpg"],"crocs-60124-sport-gris-blanc":["Crocs 60124 Sport — Gris / Blanc",179,"assets/v57/sport-gris.jpg"],"crocs-a-boucle-camel":["Crocs à boucle — Camel",179,"assets/v57/boucle-camel.jpg"],"crocs-a-boucle-noir":["Crocs à boucle — Noir",179,"assets/v57/boucle-noir.jpg"],"crocs-a-boucle-beige":["Crocs à boucle — Beige",179,"assets/v57/boucle-beige.jpg"],"crocs-ab-77-camel":["Crocs AB-77 — Camel",179,"assets/v57/ab77-camel.jpg"],"crocs-ab-77-noir":["Crocs AB-77 — Noir",179,"assets/v57/ab77-noir.jpg"],"crocs-fourrure-ab-68-marron":["Crocs fourrure AB-68 — Marron",179,"assets/v57/ab68-marron.jpg"],"crocs-fourrure-ab-71-camel":["Crocs fourrure AB-71 — Camel",149,"assets/v57/ab71-camel.jpg"],"crocs-fourrure-ab-71-noir":["Crocs fourrure AB-71 — Noir",149,"assets/v57/ab71-noir.jpg"],"crocs-fourrure-ab-53-camel":["Crocs fourrure AB-53 — Camel",149,"assets/v57/ab53-camel.jpg"],"crocs-fourrure-ab-54-beige":["Crocs fourrure AB-54 — Beige",149,"assets/v57/ab54-beige.jpg"],"pantoufles-chat-beige":["Pantoufles chat — Beige",149,"assets/v57/chat-beige.jpg"],"pantoufles-chat-bleu":["Pantoufles chat — Bleu",149,"assets/v57/chat-bleu.jpg"],"crocs-brodees-camel":["Crocs brodées — Camel",149,"assets/v57/brodees-camel.jpg"],"crocs-brodees-bleu-nuit":["Crocs brodées — Bleu nuit",149,"assets/v57/brodees-bleu-nuit.jpg"],"crocs-homme-349-2-noir":["Crocs homme 349-2 — Noir",179,"assets/v57/homme-noir.jpg"],"crocs-homme-349-2-blanc":["Crocs homme 349-2 — Blanc",179,"assets/v57/homme-blanc.jpg"],"pantoufles-homme-ab-29-marron":["Pantoufles homme AB-29 — Marron",149,"assets/v57/pantoufles-homme-marron.jpg"],"chaussons-homme-bleu-nuit":["Chaussons homme — Bleu nuit",149,"assets/v57/chaussons-homme-bleu-nuit.jpg"],"portefeuille-motif-cafe":["Portefeuille motif — Café",129,"assets/v57/motif-cafe.jpg"],"portefeuille-motif-bleu":["Portefeuille motif — Bleu",129,"assets/v57/motif-bleu.jpg"],"portefeuille-motif-noir":["Portefeuille motif — Noir",129,"assets/v57/motif-noir.jpg"],"portefeuille-motif-bleu-nuit":["Portefeuille motif — Bleu nuit",129,"assets/v57/motif-bleu-nuit.jpg"],"portefeuille-motif-brun":["Portefeuille motif — Brun",129,"assets/v57/motif-brun.jpg"],"portefeuille-motif-vert":["Portefeuille motif — Vert",129,"assets/v57/motif-vert.jpg"],"portefeuille-motif-rouge":["Portefeuille motif — Rouge",129,"assets/v57/motif-rouge.jpg"],"portefeuille-classique-noir":["Portefeuille classique — Noir",129,"assets/v57/classique-noir.jpg"],"portefeuille-classique-marron":["Portefeuille classique — Marron",129,"assets/v57/classique-marron.jpg"],"portefeuille-classique-bleu-nuit":["Portefeuille classique — Bleu nuit",129,"assets/v57/classique-bleu-nuit.jpg"],"portefeuille-classique-camel":["Portefeuille classique — Camel",129,"assets/v57/classique-camel.jpg"],"portefeuille-classique-orange":["Portefeuille classique — Orange",129,"assets/v57/classique-orange.jpg"],"portefeuille-classique-noir-embosse":["Portefeuille classique — Noir embossé",129,"assets/v57/classique-noir-embosse.jpg"],"portefeuille-classique-noir-perfore":["Portefeuille classique — Noir perforé",129,"assets/v57/classique-noir-perfore.jpg"],"crocs-charms-gris-orange":["Crocs Charms — Gris / Orange",149,"assets/v57/nc-gris-orange.jpg"],"crocs-charms-bleu":["Crocs Charms — Bleu",149,"assets/v57/nc-bleu.jpg"],"crocs-charms-blanc":["Crocs Charms — Blanc",149,"assets/v57/nc-blanc.jpg"],"crocs-charms-marine-rouge":["Crocs Charms — Marine / Rouge",149,"assets/v57/nc-marine-rouge.jpg"],"crocs-charms-olive":["Crocs Charms — Olive",149,"assets/v57/nc-olive.jpg"],"crocs-charms-gris-neon":["Crocs Charms — Gris / Néon",149,"assets/v57/nc-gris-neon.jpg"],"crocs-charms-noir":["Crocs Charms — Noir",149,"assets/v57/nc-noir.jpg"],"mules-sport-8915-8-noir":["Mules Sport 8915-8 — Noir",179,"assets/v62/mules-sport-8915-8-noir.jpg"],"mules-sport-8915-8-blanc":["Mules Sport 8915-8 — Blanc",179,"assets/v62/mules-sport-8915-8-blanc.jpg"],"mules-sport-8915-8-beige":["Mules Sport 8915-8 — Beige",179,"assets/v62/mules-sport-8915-8-beige.jpg"],"pantoufles-fourrure-ab-66-beige-camel-noir":["Pantoufles fourrure AB-66 — Beige / Camel / Noir",149,"assets/v57/tg-ab66.jpg"],"pantoufles-fourrure-ab-67-camel-noir":["Pantoufles fourrure AB-67 — Camel / Noir",149,"assets/v57/tg-ab67.jpg"],"baskets-slip-on-confort-gris-noir-beige":["Baskets slip-on confort — Gris / Noir / Beige",149,"assets/v57/tg-slipon.jpg"],"pantoufles-fourrure-pompon-24231-beige-noir-marron":["Pantoufles fourrure pompon 24231 — Beige / Noir / Marron",139,"assets/v57/tg-24231.jpg"],"pantoufles-fourrure-24151-noir-camel-marron":["Pantoufles fourrure 24151 — Noir / Camel / Marron",139,"assets/v57/tg-24151.jpg"],"pantoufles-fourrure-noeud-24127-noir-beige-marron":["Pantoufles fourrure nœud 24127 — Noir / Beige / Marron",139,"assets/v57/tg-24127.jpg"],"pantoufles-confort-24114-beige-camel-noir":["Pantoufles confort 24114 — Beige / Camel / Noir",149,"assets/v57/tg-24114.jpg"],"pantoufles-homme-24112-gris-noir-marron":["Pantoufles homme 24112 — Gris / Noir / Marron",149,"assets/v57/tg-24112.jpg"],"pantoufles-fourrure-doree-24137-marron-beige-noir":["Pantoufles fourrure dorée 24137 — Marron / Beige / Noir",139,"assets/v57/tg-24137.jpg"],"pantoufles-fourrure-24212-marron-camel-noir":["Pantoufles fourrure 24212 — Marron / Camel / Noir",139,"assets/v57/tg-24212.jpg"],"pantoufles-fourrure-23110-marron-noir-camel":["Pantoufles fourrure 23110 — Marron / Noir / Camel",139,"assets/v57/tg-23110.jpg"],"pantoufles-fourrure-pois-24131-noir-camel-marron":["Pantoufles fourrure pois 24131 — Noir / Camel / Marron",139,"assets/v57/tg-24131.jpg"],"pantoufles-fourrure-plateforme-2314-camel-noir-beige":["Pantoufles fourrure plateforme 2314 — Camel / Noir / Beige",159,"assets/v57/tg-2314.jpg"],"pantoufles-homme-ml-2275-marine-marron-gris":["Pantoufles homme ML-2275 — Marine / Marron / Gris",159,"assets/v57/tg-ml2275.jpg"],"crocs-h126-gris-noir":["Crocs H126 — Gris / Noir",149,"assets/v57/tg-h126.jpg"],"crocs-h151-ourson-blanc-noir":["Crocs H151 ourson — Blanc / Noir",149,"assets/v57/tg-h151.jpg"],"crocs-h111-charms-blanc":["Crocs H111 charms — Blanc",149,"assets/v57/tg-h111.jpg"],"portefeuille-geometrique-gris":["Portefeuille géométrique — Gris",129,"assets/v57/tg-w-geom-gris.jpg"],"portefeuille-geometrique-bleu":["Portefeuille géométrique — Bleu",129,"assets/v57/tg-w-geom-bleu.jpg"],"portefeuille-motif-noir-et-or":["Portefeuille motif — Noir et or",129,"assets/v57/tg-w-motif-noir-or.jpg"],"portefeuille-tresse-bordeaux":["Portefeuille tressé — Bordeaux",129,"assets/v57/tg-w-tresse-bordeaux.jpg"],"portefeuille-camouflage-bleu":["Portefeuille camouflage — Bleu",129,"assets/v57/tg-w-camo-bleu.jpg"],"porte-cartes-noir":["Porte-cartes — Noir",129,"assets/v57/tg-w-porte-cartes-noir.jpg"],"portefeuille-noir-detail-metal":["Portefeuille noir — Détail métal",129,"assets/v57/tg-w-noir-metal.jpg"],"portefeuille-tresse-gris":["Portefeuille tressé — Gris",129,"assets/v57/tg-w-tresse-gris.jpg"],"portefeuille-noir-et-bleu":["Portefeuille — Noir et bleu",129,"assets/v57/tg-w-noir-bleu.jpg"],"portefeuille-lisse-noir":["Portefeuille lisse — Noir",129,"assets/v57/tg-w-noir-lisse.jpg"],"portefeuille-noir-sangle":["Portefeuille noir — Sangle",129,"assets/v57/tg-w-noir-sangle.jpg"],"portefeuille-noir-rayure":["Portefeuille noir — Rayure",129,"assets/v57/tg-w-noir-rayure.jpg"],"pantoufles-enfants-fourrure-teddy-marron-camel-noir-24-29":["Pantoufles enfants fourrure Teddy — Marron / Camel / Noir",129,"assets/v57/enfants-teddy-24-29.jpg"],"pantoufles-enfants-fourrure-teddy-marron-camel-noir-30-35":["Pantoufles enfants fourrure Teddy — Marron / Camel / Noir",129,"assets/v57/enfants-teddy-30-35.jpg"],"pantoufles-enfants-fourrure-spider-man-noir-camel-gris-24-29":["Pantoufles enfants fourrure Spider-Man — Noir / Camel / Gris",129,"assets/v57/enfants-spider-24-29.jpg"],"pantoufles-enfants-fourrure-spider-man-gris-camel-noir-30-35":["Pantoufles enfants fourrure Spider-Man — Gris / Camel / Noir",129,"assets/v57/enfants-spider-30-35.jpg"],"pantoufles-enfants-fourrure-naruto-marron-bleu-noir-24-29":["Pantoufles enfants fourrure Naruto — Marron / Bleu / Noir",129,"assets/v57/enfants-naruto-24-29.jpg"],"bundle-crocs-charms-noir-portefeuille-motif-noir":["Bundle Crocs Charms Noir + Portefeuille motif Noir",249,"assets/v57/bundle-charms-noir.jpg"],"bundle-crocs-h-127-1-noir-portefeuille-motif-noir":["Bundle Crocs H-127-1 Noir + Portefeuille motif Noir",249,"assets/v57/bundle-h127-noir.jpg"],"bundle-crocs-sport-noir-portefeuille-classique-noir":["Bundle Crocs Sport Noir + Portefeuille classique Noir",279,"assets/v57/bundle-sport-noir.jpg"]};
+const WS_PRODUCT_OG=;
 function wsSlugifyW(s){return String(s||'').replace(/œ/g,'oe').replace(/Œ/g,'Oe').replace(/æ/g,'ae')
   .normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
 function wsSlugOfW(p){let b=wsSlugifyW(p.name);
@@ -1225,10 +1211,10 @@ export async function onRequest({request,env,params}){
       const city=String(cust0.city||(body.order&&body.order.city)||'').trim().slice(0,80);
       if(state){
         const sizedOk=(prod,it)=>prod.sizes&&Array.isArray(prod.sizeList)&&prod.sizeList.map(String).includes(String(it.size));
-        const hasShoe=items.some(it=>{const p=state.products.find(x=>String(x.id)===it.id);return p&&p.sizes&&p.cat!=='bundles';});
+        const hasShoe=items.some(it=>);
         for(const it of items){
           if(it.id==='pack-portefeuille-99'){
-            if(!hasShoe||it.qty!==1) return json({error:'Offre portefeuille 99 DH valable uniquement avec une paire de chaussures.'},400);
+            if(!hasShoe||it.qty!==1) return json(400);
             it.name='Portefeuille (modèle/couleur à confirmer)'; it.price=99; subtotal+=99; continue;
           }
           const prod=state.products.find(p=>String(p.id)===it.id);
