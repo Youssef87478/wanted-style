@@ -3132,3 +3132,10 @@ html{scroll-behavior:auto!important}html,body{overflow-x:hidden!important}img{ma
 .f29-promo-copy h3,.f29-promo-copy p{color:inherit!important}
 .f29-promo img{position:absolute!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important;width:42%!important;height:auto!important;max-height:82%!important;object-fit:contain!important;padding:0!important;background:transparent!important}
 @media(max-width:760px){.f29-promos{grid-template-columns:1fr!important;padding:0 16px!important}.f29-promo{min-height:260px!important}.f29-promo-copy{padding:24px!important;max-width:62%!important}.f29-promo img{width:40%!important;right:12px!important}}
+
+/* WS-STABLE-CARDS identical height buttons always visible */
+#catGrid article{height:620px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important}
+#catGrid article img{aspect-ratio:1/1!important;object-fit:contain!important;width:100%!important;height:auto!important;background:#f6f6f6!important}
+#catGrid article h3{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;min-height:44px!important;max-height:44px!important}
+#catGrid article button{opacity:1!important;visibility:visible!important}
+@media(max-width:760px){#catGrid article{height:520px!important}}

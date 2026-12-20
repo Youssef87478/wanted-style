@@ -3309,9 +3309,9 @@ run();setInterval(run,1500);
 (function(){
 function cardOf(btn){var el=btn;for(var i=0;i<8&&el;i++){el=el.parentElement;if(el&&el.querySelector('img')&&el.querySelector('h3'))return el;}return null;}
 function run(){
-  var btns=[].filter.call(document.querySelectorAll('button,a'),function(b){return /Découvrir la collection|Voir les Charms/.test(b.textContent);});
+  var btns=[].filter.call(document.querySelectorAll('button'),function(b){var h=b.querySelector('h3');return h&&/AUDACIEUX PAR DESIGN|PLATFORM CHARMS/.test(h.textContent);});
   btns.forEach(function(btn,i){
-    var card=cardOf(btn);if(!card)return;
+    var card=btn;
     card.style.cssText+=';position:relative!important;overflow:hidden!important;min-height:300px!important;border-radius:20px!important;text-align:left!important;background:'+(i===0?'#111':'#f6f6f6')+'!important;color:'+(i===0?'#fff':'#111')+'!important';
     var img=card.querySelector('img');
     if(img)img.style.cssText+=';position:absolute!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important;width:42%!important;height:auto!important;max-height:82%!important;object-fit:contain!important;padding:0!important;background:transparent!important';
@@ -3324,4 +3324,36 @@ function run(){
   });
 }
 run();setInterval(run,2000);
+})();
+
+/* WS-STABLE-CARDS-JS image lock voir hide pointure wallets */
+(function(){
+var allow={};
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var lab=(b.getAttribute('aria-label')||'')+' '+b.className;
+  if(/couleur|color|dot|swatch/i.test(lab)){var card=b.closest('article');if(card)allow[card.dataset.pid||card.querySelector('h3').textContent]=Date.now()+3000;}
+},true);
+function run(){
+  document.querySelectorAll('#catGrid article').forEach(function(card){
+    var img=card.querySelector('img');if(!img)return;
+    var key=card.dataset.pid||(card.querySelector('h3')||{}).textContent||'';
+    if(!card.dataset.lockedSrc&&img.getAttribute('src'))card.dataset.lockedSrc=img.getAttribute('src');
+    else if(card.dataset.lockedSrc&&img.getAttribute('src')!==card.dataset.lockedSrc){
+      if(allow[key]&&allow[key]>Date.now())card.dataset.lockedSrc=img.getAttribute('src');
+      else img.setAttribute('src',card.dataset.lockedSrc);
+    }
+    card.querySelectorAll('*').forEach(function(el){if(el.children.length===0&&/VOIR LE PRODUIT/.test(el.textContent))el.style.display='none';});
+  });
+  var wallets=/categorie=portefeuilles/.test(location.search);
+  document.querySelectorAll('nav button').forEach(function(b){if(b.textContent.trim()==='Portefeuilles'&&(b.getAttribute('aria-current')||/active/.test(b.className)))wallets=true;});
+  document.querySelectorAll('select').forEach(function(sel){
+    var first=sel.options[0]?sel.options[0].text:'';
+    if(/Toutes les pointures|pointure/i.test(first+(sel.getAttribute('aria-label')||''))){
+      var wrap=sel.parentElement;
+      if(wrap)wrap.style.visibility=wallets?'hidden':'visible';
+      sel.style.visibility=wallets?'hidden':'visible';
+    }});
+}
+run();setInterval(run,800);
 })();
