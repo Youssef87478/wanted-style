@@ -3223,3 +3223,13 @@ function run(){
 run();
 new MutationObserver(function(){run();}).observe(document.body,{childList:true,subtree:true});
 })();
+
+/* WS-NO-WALLETS5 guarded removal */
+(function(){
+var bad=/portefeuille|porte-cartes|bundle|pack crocs/i;var busy=false;
+function run(){if(busy)return;busy=true;
+  document.querySelectorAll('option').forEach(function(o){if(bad.test(o.textContent))o.remove();});
+  document.querySelectorAll('article').forEach(function(c){if(bad.test(c.textContent))c.style.setProperty('display','none','important');});
+  busy=false;}
+run();setInterval(run,500);
+})();
