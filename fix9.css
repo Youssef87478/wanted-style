@@ -3140,3 +3140,7 @@ html body .f29-promo,html body .f29-promo.ws58-anim,html body .f29-promo.ws58-an
 html body .f29-promo:hover,html body .f29-promo:active{transform:none!important;box-shadow:none!important}
 html body .f29-promo img,html body .f29-promo:hover img{transform:translateY(-50%)!important}
 html body .f29-promo:hover .f29-pill{transform:none!important}
+
+/* v60 card colour dots alignment */
+html body #produits #catGrid article.card .ws60-dots,html body #produits #catGrid article.card [role='group']{display:flex!important;align-items:center!important;gap:8px!important;min-height:28px!important;margin:8px 0!important}
+html body #produits #catGrid article.card [role='group'] button,html body #produits #catGrid article.card .ws60-dot{width:18px!important;height:18px!important;min-width:18px!important;border-radius:50%!important;border:1px solid #d1d5db!important;padding:0!important;flex:0 0 18px!important}
