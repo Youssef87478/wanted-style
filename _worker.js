@@ -1299,7 +1299,7 @@ export async function onRequest({request,env,params}){
       const ins=await env.DB.prepare('INSERT INTO orders(items,customer,created_at,client_id,data,idem_key) VALUES(?,?,?,?,?,?)')
         .bind(JSON.stringify(items),JSON.stringify(customer),Date.now(),
           me?me.id:null,JSON.stringify(data),idemKey||null).run();
-      await capiPurchase(env,ref,total,custPhone,items);
+      await capiPurchase(env,ref,total,custPhone,items);await notifyNewOrder(env,data);
       return json({ok:true,id:ins.meta&&ins.meta.last_row_id,ref,total,subtotal,discount,fee,
         seeded:!!state,client:!!me});
     }
@@ -1477,7 +1477,7 @@ return json({ok:true,deleted:id});
       const r=await env.DB.prepare('SELECT action,detail,created_at FROM audit_log ORDER BY id DESC LIMIT 200').all();
       return json({audit:r.results});
     }
-    if(path==='orders'&&method==='GET'){
+    if(path==='admin/notify-status'&&method==='GET'){if(!await requireAdmin(request,env))return json({error:'Non autorisé'},401);return json(orderNotifyStatus(env));}if(path==='admin/notify-test'&&method==='POST'){if(!await requireAdmin(request,env))return json({error:'Non autorisé'},401);const nr=await notifyNewOrder(env,{ref:'TEST',name:'Test notification',phone:'0600000000',city:'Laâyoune',address:'Test',items:[{name:'Crocs (test notification)',size:'42',qty:1,price:109}],subtotal:109,discount:0,fee:0,total:109});return json({ok:nr.sent,sent:nr.sent,provider:nr.provider||null,status:nr.status||null,reason:nr.reason||nr.error||null});}if(path==='orders'&&method==='GET'){
       if(!await requireAdmin(request,env)) return json({error:'Non autorisé'},401);
       const r=await env.DB.prepare('SELECT id,items,customer,created_at,client_id,data FROM orders ORDER BY id DESC LIMIT 200').all();
       return json({orders:r.results});
@@ -1534,3 +1534,25 @@ else if(u.pathname.startsWith('/api/')){res=await onRequest({request,env,params:
 /*WS-VISIT-SESSIONS*/
 async function __ensureVisits(env){await env.DB.prepare("CREATE TABLE IF NOT EXISTS visit_sessions(id TEXT PRIMARY KEY,visitor TEXT,started INTEGER,last_seen INTEGER,ended INTEGER,pages INTEGER,last_page TEXT,product TEXT,device TEXT,referrer TEXT,city TEXT,country TEXT)").run();}
 export default {async fetch(req,env,ctx){const u=new URL(req.url);try{if(u.pathname==='/api/visit-session'&&req.method==='POST'){await __ensureVisits(env);const b=await req.json().catch(()=>({}));const now=Date.now();const cf=req.cf||{};await env.DB.prepare("INSERT INTO visit_sessions(id,visitor,started,last_seen,ended,pages,last_page,product,device,referrer,city,country) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET last_seen=excluded.last_seen,ended=excluded.ended,pages=excluded.pages,last_page=excluded.last_page,product=excluded.product").bind(String(b.id||''),String(b.visitor||''),Number(b.started||now),now,b.ended?now:null,Number(b.pages||1),String(b.page||'').slice(0,200),String(b.product||'').slice(0,200),String(b.device||'').slice(0,120),String(b.referrer||'').slice(0,200),String(cf.city||''),String(cf.country||'')).run();return json({ok:true});}if(u.pathname==='/api/admin/visit-sessions'){const sess=await getAdminSession(req,env);if(!sess)return json({error:'Non autorisé'},401);await __ensureVisits(env);const r=await env.DB.prepare('SELECT * FROM visit_sessions ORDER BY started DESC LIMIT 200').all();return json({sessions:r.results||[]});}}catch(e){return json({error:String(e&&e.message||e)},500);}return __orig.fetch(req,env,ctx);}};
+
+
+/* WS-ORDER-NOTIFY 2026-12-20: email on server-confirmed new order. Uses RESEND_API_KEY, or SENDGRID_API_KEY+ORDER_NOTIFY_FROM, or MAILGUN_API_KEY+MAILGUN_DOMAIN. Never blocks or fails the order. */
+async function notifyNewOrder(env,order){
+  try{
+    const NL=String.fromCharCode(10);
+    const to=String(env.ORDER_NOTIFY_EMAIL||'alilouyoussef6@gmail.com').trim();
+    const items=Array.isArray(order.items)?order.items:[];
+    const lines=items.map(it=>'- '+String(it.name||it.title||it.product||it.id||'Produit')+(it.size?' | Taille: '+it.size:'')+' | Qté: '+(it.qty||it.quantity||1)+(it.price?' | '+it.price+' DH':'')).join(NL);
+    const subject='Nouvelle commande WANTED STYLE '+(order.ref||'');
+    const text=['Nouvelle commande reçue sur WANTED STYLE','Référence: '+(order.ref||''),'Client: '+(order.name||''),'Téléphone: '+(order.phone||''),'Ville: '+(order.city||''),'Adresse: '+(order.address||''),'','Produits:',lines||'-','','Sous-total: '+(order.subtotal==null?'':order.subtotal)+' DH','Remise: '+(order.discount||0)+' DH','Livraison: '+(order.fee==null?'':order.fee)+' DH','Total: '+(order.total==null?'':order.total)+' DH','','Dashboard: https://wanted-style.pages.dev/admin'].join(NL);
+    const from=String(env.ORDER_NOTIFY_FROM||'WANTED STYLE <onboarding@resend.dev>');
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),6000);
+    try{
+      if(env.RESEND_API_KEY){const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:ctrl.signal,headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'},body:JSON.stringify({from:from,to:[to],subject:subject,text:text})});return{sent:r.ok,provider:'resend',status:r.status};}
+      if(env.SENDGRID_API_KEY){const m=from.match(/<([^>]+)>/);const sgFrom=m?m[1]:String(env.ORDER_NOTIFY_FROM||'');if(!sgFrom||sgFrom.indexOf('@')<0)return{sent:false,provider:'sendgrid',reason:'ORDER_NOTIFY_FROM manquant ou invalide'};const r=await fetch('https://api.sendgrid.com/v3/mail/send',{method:'POST',signal:ctrl.signal,headers:{authorization:'Bearer '+env.SENDGRID_API_KEY,'content-type':'application/json'},body:JSON.stringify({personalizations:[{to:[{email:to}]}],from:{email:sgFrom,name:'WANTED STYLE'},subject:subject,content:[{type:'text/plain',value:text}]})});return{sent:r.ok,provider:'sendgrid',status:r.status};}
+      if(env.MAILGUN_API_KEY&&env.MAILGUN_DOMAIN){const form=new URLSearchParams({from:env.ORDER_NOTIFY_FROM||('WANTED STYLE <postmaster@'+env.MAILGUN_DOMAIN+'>'),to:to,subject:subject,text:text});const r=await fetch('https://api.mailgun.net/v3/'+env.MAILGUN_DOMAIN+'/messages',{method:'POST',signal:ctrl.signal,headers:{authorization:'Basic '+btoa('api:'+env.MAILGUN_API_KEY)},body:form});return{sent:r.ok,provider:'mailgun',status:r.status};}
+      return{sent:false,provider:null,reason:'Aucune clé e-mail configurée: RESEND_API_KEY ou SENDGRID_API_KEY ou MAILGUN_API_KEY+MAILGUN_DOMAIN'};
+    }finally{clearTimeout(timer);}
+  }catch(e){return{sent:false,error:String(e&&e.message||e)};}
+}
+function orderNotifyStatus(env){return{emailConfigured:!!(env.RESEND_API_KEY||env.SENDGRID_API_KEY||(env.MAILGUN_API_KEY&&env.MAILGUN_DOMAIN)),provider:env.RESEND_API_KEY?'resend':env.SENDGRID_API_KEY?'sendgrid':((env.MAILGUN_API_KEY&&env.MAILGUN_DOMAIN)?'mailgun':null),to:String(env.ORDER_NOTIFY_EMAIL||'alilouyoussef6@gmail.com')};}
