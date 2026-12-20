@@ -1199,6 +1199,3 @@
 
 /* v51 design audit — dashboard texts in French */
 (function(){var R=[['Chkon, mn fin, chno commanda, w ch7al.','Qui, d’où, quoi, combien.'],['Li tsjlo','Clients inscrits'],['Chouf chkon dar compte w kayb9a 3ndek','Voir qui a créé un compte'],['Site jdid w sauvegarde dyal kolchi, bach','Nouveau site et sauvegarde complète, pour'],['bach','pour']];function run(){try{var root=document.querySelector('#dashboard');if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var v=n.nodeValue,nv=v;R.forEach(function(r){if(nv.indexOf(r[0])>-1)nv=nv.split(r[0]).join(r[1]);});if(nv!==v)n.nodeValue=nv;}}catch(e){}}setInterval(run,800);run();})();
-
-/* WS-NO-WALLETS dashboard display only, data untouched */
-(function(){function run(){document.querySelectorAll('#dashboard tr,#dashboard li,#dashboard article').forEach(function(r){if(/portefeuille|porte-cartes|bundle/i.test(r.textContent))r.style.display='none';});}run();setTimeout(run,1000);document.addEventListener('click',function(){setTimeout(run,600)});})();
