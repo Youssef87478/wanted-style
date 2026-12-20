@@ -1,0 +1,62 @@
+name: fix-promo3
+on:
+  push:
+    paths: ['.github/workflows/fix-promo3.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Promo classes pointure options
+        run: |
+          python3 - <<'PY'
+          css=open('fix9.css',encoding='utf-8').read()
+          if 'WS-PROMO-CLASS' not in css:
+              css+=r'''
+          /* WS-PROMO-CLASS */
+          html body .ws-promos-wrap{display:grid!important;grid-template-columns:1fr 1fr!important;gap:16px!important;max-width:1240px!important;margin:0 auto!important;padding:0 28px!important;box-sizing:border-box!important;background:transparent!important}
+          html body button.ws-promo-a,html body button.ws-promo-b{position:relative!important;overflow:hidden!important;min-height:300px!important;height:300px!important;border-radius:20px!important;text-align:left!important;width:100%!important;margin:0!important;padding:0!important}
+          html body button.ws-promo-a{background:#111!important;color:#fff!important}
+          html body button.ws-promo-b{background:#f6f6f6!important;color:#111!important}
+          html body button.ws-promo-a img,html body button.ws-promo-b img{position:absolute!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important;width:42%!important;height:auto!important;max-height:82%!important;object-fit:contain!important;padding:0!important;background:transparent!important}
+          html body button.ws-promo-a h3,html body button.ws-promo-b h3,html body button.ws-promo-a p,html body button.ws-promo-b p{color:inherit!important}
+          @media(max-width:760px){html body .ws-promos-wrap{grid-template-columns:1fr!important;padding:0 16px!important}}
+          '''
+              open('fix9.css','w',encoding='utf-8').write(css)
+          js=open('fix9.js',encoding='utf-8').read()
+          if 'WS-PROMO-CLASS-JS' not in js:
+              js+=r'''
+          /* WS-PROMO-CLASS-JS + pointure by options */
+          (function(){
+          function run(){
+            var btns=[].filter.call(document.querySelectorAll('button'),function(b){var h=b.querySelector('h3');return h&&/AUDACIEUX PAR DESIGN|PLATFORM CHARMS/.test(h.textContent);});
+            btns.forEach(function(card,i){
+              card.classList.add(i===0?'ws-promo-a':'ws-promo-b');
+              if(card.parentElement)card.parentElement.classList.add('ws-promos-wrap');
+              var h=card.querySelector('h3');var copy=h;
+              for(var j=0;j<4&&copy&&copy.parentElement!==card;j++)copy=copy.parentElement;
+              if(copy&&copy!==card){copy.style.setProperty('position','relative','important');copy.style.setProperty('z-index','2','important');copy.style.setProperty('padding','40px','important');copy.style.setProperty('max-width','56%','important');copy.style.setProperty('background','transparent','important');}
+            });
+            var wallets=/categorie=portefeuilles/.test(location.search);
+            document.querySelectorAll('select').forEach(function(sel){
+              var texts=[].map.call(sel.options,function(o){return o.text;}).join(' ');
+              if(/Homme 40/.test(texts)){
+                var wrap=sel.parentElement;
+                if(wrap)wrap.style.setProperty('visibility',wallets?'hidden':'visible','important');
+                sel.style.setProperty('visibility',wallets?'hidden':'visible','important');
+              }});
+          }
+          run();setInterval(run,400);
+          })();
+          '''
+              open('fix9.js','w',encoding='utf-8').write(js)
+          print('ok')
+          PY
+          rm -f .github/workflows/fix-promo3.yml
+          git config user.name "Youssef87478"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "promo classes and pointure by options"
+          git push
