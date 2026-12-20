@@ -3132,3 +3132,11 @@ html body .f29-promo.light .f29-pill{background:#111!important;color:#fff!import
 html body .f29-promo-copy{background:transparent!important}
 html body .f29-promo img{padding:0!important;background:#f5f5f4!important;mix-blend-mode:normal!important;box-sizing:border-box!important}
 html body .f29-promo.light img{background:#fff!important}
+
+/* v59 remove animation */
+html{scroll-behavior:auto!important}
+html body *,html body *::before,html body *::after{animation:none!important;transition:none!important}
+html body .f29-promo,html body .f29-promo.ws58-anim,html body .f29-promo.ws58-anim.ws58-in{opacity:1!important;transform:none!important}
+html body .f29-promo:hover,html body .f29-promo:active{transform:none!important;box-shadow:none!important}
+html body .f29-promo img,html body .f29-promo:hover img{transform:translateY(-50%)!important}
+html body .f29-promo:hover .f29-pill{transform:none!important}
