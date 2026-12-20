@@ -285,7 +285,7 @@ div.querySelector('#ord-delete').onclick=function(e){deleteOrder(findOrder(id)||
 /* WS-TRASH 2026-12-20: section Corbeille (Plus + acces Commandes), restauration et suppression definitive a double confirmation. */
 (function(){
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function toast(t,ok){var e=document.querySelector('#msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'err');e.style.display='block';setTimeout(function(){e.style.display='none'},5000)}else alert(t)}
+function toast(t,ok){var app=document.querySelector('#app');if(!app){alert(t);return}var e=document.createElement('div');e.className=ok?'ok':'err';e.textContent=t;app.prepend(e);setTimeout(function(){e.remove()},6000)}
 async function tapi(path,opts){var r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},opts||{}));var d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||('Erreur '+r.status));return d}
 function odata(o){var c={},d={};try{c=JSON.parse(o.customer||'{}')}catch(e){}try{d=JSON.parse(o.data||'{}')}catch(e){}var items=[];try{items=JSON.parse(o.items||'[]')}catch(e){}return Object.assign({},c,d,{id:o.id,created_at:o.created_at,items:(d.items&&d.items.length?d.items:items)})}
 function fmtDate(s){if(!s)return '';var d=new Date(s);return isNaN(d)?String(s):d.toLocaleString('fr-FR')}
@@ -293,7 +293,7 @@ var trashCache=null,trashAt=0;
 async function loadTrash(force){if(!force&&trashCache&&Date.now()-trashAt<10000)return trashCache;var d=await tapi('/api/admin/orders-trash');trashCache=(d.orders||[]).map(odata);trashAt=Date.now();return trashCache}
 function reloadToTrash(msgText){try{sessionStorage.setItem('ws_trash_open','1');if(msgText)sessionStorage.setItem('ws_trash_msg',msgText)}catch(e){}location.reload()}
 async function openTrash(){
- var view=document.querySelector('#view');if(!view)return;
+ var view=document.querySelector('#app');if(!view)return;
  view.innerHTML='<h2>🗑️ Corbeille</h2><p class="muted">Commandes supprimées : elles sont cachées des Commandes et des statistiques. Restaurez-les ou supprimez-les définitivement.</p><div class="actions"><button class="btn ghost" id="trash-back">← Retour à Plus</button><button class="btn ghost" id="trash-refresh">↻ Actualiser</button></div><div id="trash-list"><p class="muted">Chargement…</p></div>';
  view.querySelector('#trash-back').onclick=function(){var b=document.querySelector('[data-tab="plus"]');if(b)b.click()};
  view.querySelector('#trash-refresh').onclick=function(){loadTrash(true).then(draw).catch(function(e){toast(e.message)} )};
@@ -324,8 +324,8 @@ async function openTrash(){
  try{draw(await loadTrash(true))}catch(e){var box=view.querySelector('#trash-list');if(box)box.innerHTML='<div class="card"><p>'+esc(e.message)+'</p></div>'}
 }
 function inject(){
- var view=document.querySelector('#view');if(!view||view.querySelector('#trash-entry'))return;
- var h=view.querySelector('h2');var title=h?h.textContent.trim():'';
+ var view=document.querySelector('#app');if(!view||view.querySelector('#trash-entry'))return;
+ var h=view.querySelector('h1');var title=h?h.textContent.trim():'';
  if(title!=='Plus'&&title!=='Commandes')return;
  var card=document.createElement('div');card.id='trash-entry';
  if(title==='Plus'){
@@ -345,7 +345,7 @@ setTimeout(inject,800);
 try{
  if(sessionStorage.getItem('ws_trash_open')==='1'){
   var tries=0;var iv=setInterval(function(){
-   tries++;var b=document.querySelector('[data-tab="plus"]');var view=document.querySelector('#view');
+   tries++;var b=document.querySelector('[data-tab="plus"]');var view=document.querySelector('#app');
    if(b&&view&&view.textContent.trim()&&b.offsetParent!==null){clearInterval(iv);sessionStorage.removeItem('ws_trash_open');b.click();setTimeout(function(){openTrash();var m=sessionStorage.getItem('ws_trash_msg');if(m){sessionStorage.removeItem('ws_trash_msg');toast(m,1)}},350)}
    else if(tries>24){clearInterval(iv);sessionStorage.removeItem('ws_trash_open')}
   },500);
