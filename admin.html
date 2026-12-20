@@ -200,3 +200,83 @@ function openClient(id){
 boot();
 </script>
 </body></html>
+
+<script>
+/* Actions commande : accepter, refuser, modifier, supprimer definitivement */
+(function(){
+var _openOrder=openOrder;
+function findOrder(id){return (S.orders||[]).find(function(o){return String(o.id)===String(id);});}
+async function setOrderStatus(id,status,label){
+try{await api('/api/admin/orders/'+id+'/status',{method:'PUT',body:JSON.stringify({status:status})});await loadAll();closeSheet();render();msg(label,1);}
+catch(e){msg(e.message);}
+}
+async function deleteOrder(o){
+if(!confirm('Supprimer définitivement la commande '+(o.ref||o.id)+' ? Cette action est irréversible.'))return;
+if(!confirm('Confirmer la suppression définitive de '+(o.ref||o.id)+' ?'))return;
+try{await api('/api/admin/orders/'+o.id,{method:'DELETE'});await loadAll();closeSheet();render();msg('Commande supprimée définitivement.',1);}
+catch(e){msg(e.message);}
+}
+function editOrder(o){
+var items=(o.items&&o.items.length?o.items:[{name:'',color:'',size:'',qty:1,price:0}]).map(function(it){return Object.assign({},it);});
+var prods=(S.state&&S.state.products)||[];
+function itemHtml(it,i){
+var opts=prods.map(function(p){return '<option value="'+esc(p.id)+'"'+(String(p.id)===String(it.id)?' selected':'')+'>'+esc(p.name)+' — '+esc(p.price)+' DH</option>';}).join('');
+return '<div class="card" data-item="'+i+'" style="margin:10px 0">'
++'<label>Produit</label><select data-f="pid"><option value="">— Produit libre / autre —</option>'+opts+'</select>'
++'<label>Nom du produit</label><input data-f="name" value="'+esc(it.name||'')+'">'
++'<div class="two"><div><label>Couleur</label><input data-f="color" value="'+esc(it.color||'')+'"></div>'
++'<div><label>Pointure / taille</label><input data-f="size" value="'+esc(it.size||'')+'"></div></div>'
++'<div class="two"><div><label>Quantité</label><input data-f="qty" type="number" min="1" max="99" step="1" value="'+esc(it.qty||1)+'"></div>'
++'<div><label>Prix unitaire (DH)</label><input data-f="price" type="number" min="0" step="0.01" value="'+esc(it.price||0)+'"></div></div>'
++'<button type="button" class="btn ghost small" data-del="'+i+'">Retirer cet article</button></div>';
+}
+function sync(){
+document.querySelectorAll('#eo-items [data-item]').forEach(function(c,i){
+items[i]={id:c.querySelector('[data-f=pid]').value||(items[i]&&items[i].id)||'',name:c.querySelector('[data-f=name]').value,color:c.querySelector('[data-f=color]').value,size:c.querySelector('[data-f=size]').value,qty:Number(c.querySelector('[data-f=qty]').value)||1,price:Number(c.querySelector('[data-f=price]').value)||0};});
+}
+function draw(){
+sheet('<div class="sheethead"><h2>Modifier la commande '+esc(o.ref||o.id)+'</h2><button class="x" data-close>×</button></div>'
++'<label>Nom du client</label><input id="eo-name" value="'+esc(o.name||'')+'">'
++'<label>Téléphone</label><input id="eo-phone" value="'+esc(o.phone||'')+'">'
++'<div class="two"><div><label>Ville</label><input id="eo-city" value="'+esc(o.city||'')+'"></div>'
++'<div><label>Frais de livraison (DH)</label><input id="eo-fee" type="number" min="0" step="0.01" value="'+esc(o.fee||0)+'"></div></div>'
++'<label>Adresse</label><input id="eo-address" value="'+esc(o.address||'')+'">'
++'<div id="eo-items">'+items.map(itemHtml).join('')+'</div>'
++'<button type="button" class="btn ghost" id="eo-add">+ Ajouter un article</button>'
++'<label>Remise (DH)</label><input id="eo-discount" type="number" min="0" step="0.01" value="'+esc(o.discount||0)+'">'
++'<label>Notes</label><textarea id="eo-note">'+esc(o.note||'')+'</textarea>'
++'<p class="muted" id="eo-total"></p>'
++'<div class="actions"><button class="btn" id="eo-save">Enregistrer les modifications</button>'
++'<button class="btn ghost" id="eo-cancel">Annuler</button></div>');
+function upd(){var sub=0;document.querySelectorAll('#eo-items [data-item]').forEach(function(c){sub+=(Number(c.querySelector('[data-f=price]').value)||0)*(Number(c.querySelector('[data-f=qty]').value)||0);});var fee=Number(document.querySelector('#eo-fee').value)||0;var disc=Number(document.querySelector('#eo-discount').value)||0;document.querySelector('#eo-total').textContent='Sous-total '+money(sub)+' · Livraison '+money(fee)+' · Remise '+money(disc)+' · Total '+money(Math.max(0,sub-disc+fee))+' (recalculé aussi par le serveur)';}
+document.querySelectorAll('#eo-items input,#eo-fee,#eo-discount').forEach(function(el){el.oninput=upd;});upd();
+document.querySelectorAll('#eo-items [data-f=pid]').forEach(function(sel){sel.onchange=function(){var p=prods.find(function(x){return String(x.id)===sel.value;});if(!p)return;var c=sel.closest('[data-item]');c.querySelector('[data-f=name]').value=p.name;c.querySelector('[data-f=price]').value=p.price;upd();};});
+document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){sync();items.splice(Number(b.dataset.del),1);if(!items.length)items.push({name:'',color:'',size:'',qty:1,price:0});draw();};});
+document.querySelector('#eo-add').onclick=function(){sync();items.push({name:'',color:'',size:'',qty:1,price:0});draw();};
+document.querySelector('#eo-cancel').onclick=function(){openOrder(o.id);};
+document.querySelector('#eo-save').onclick=async function(e){sync();e.target.disabled=true;
+var payload={name:document.querySelector('#eo-name').value,phone:document.querySelector('#eo-phone').value,city:document.querySelector('#eo-city').value,address:document.querySelector('#eo-address').value,note:document.querySelector('#eo-note').value,fee:Number(document.querySelector('#eo-fee').value)||0,discount:Number(document.querySelector('#eo-discount').value)||0,items:items};
+try{await api('/api/admin/orders/'+o.id,{method:'PUT',body:JSON.stringify(payload)});await loadAll();closeSheet();render();msg('Commande modifiée. Total recalculé par le serveur.',1);}
+catch(x){msg(x.message);e.target.disabled=false;}};
+}
+draw();
+}
+openOrder=function(id){
+_openOrder(id);
+var o=findOrder(id);if(!o)return;
+var box=document.querySelector('#sheet .sheetbox');if(!box||box.querySelector('#ord-actions'))return;
+var div=document.createElement('div');div.id='ord-actions';
+div.innerHTML='<h3>Actions</h3><div class="actions">'
++'<button class="btn" id="ord-accept">Accepter / Confirmer</button>'
++'<button class="btn ghost" id="ord-refuse">Refuser / Annuler</button></div>'
++'<div class="actions"><button class="btn ghost" id="ord-edit">Modifier la commande</button>'
++'<button class="btn red" id="ord-delete">Supprimer définitivement</button></div>'
++'<p class="muted">Détail, WhatsApp, Appeler et changement de statut sont ci-dessus.</p>';
+box.appendChild(div);
+div.querySelector('#ord-accept').onclick=function(){setOrderStatus(id,'confirmée','Commande acceptée / confirmée.');};
+div.querySelector('#ord-refuse').onclick=function(){if(confirm('Refuser / annuler la commande '+(o.ref||id)+' ?'))setOrderStatus(id,'annulée','Commande refusée / annulée.');};
+div.querySelector('#ord-edit').onclick=function(){editOrder(findOrder(id)||o);};
+div.querySelector('#ord-delete').onclick=function(){deleteOrder(findOrder(id)||o);};
+};
+})();
+</script>
