@@ -3139,3 +3139,12 @@ html{scroll-behavior:auto!important}html,body{overflow-x:hidden!important}img{ma
 #catGrid article h3{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;min-height:44px!important;max-height:44px!important}
 #catGrid article button{opacity:1!important;visibility:visible!important}
 @media(max-width:760px){#catGrid article{height:520px!important}}
+
+/* WS-PROMO-CLASS */
+html body .ws-promos-wrap{display:grid!important;grid-template-columns:1fr 1fr!important;gap:16px!important;max-width:1240px!important;margin:0 auto!important;padding:0 28px!important;box-sizing:border-box!important;background:transparent!important}
+html body button.ws-promo-a,html body button.ws-promo-b{position:relative!important;overflow:hidden!important;min-height:300px!important;height:300px!important;border-radius:20px!important;text-align:left!important;width:100%!important;margin:0!important;padding:0!important}
+html body button.ws-promo-a{background:#111!important;color:#fff!important}
+html body button.ws-promo-b{background:#f6f6f6!important;color:#111!important}
+html body button.ws-promo-a img,html body button.ws-promo-b img{position:absolute!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important;width:42%!important;height:auto!important;max-height:82%!important;object-fit:contain!important;padding:0!important;background:transparent!important}
+html body button.ws-promo-a h3,html body button.ws-promo-b h3,html body button.ws-promo-a p,html body button.ws-promo-b p{color:inherit!important}
+@media(max-width:760px){html body .ws-promos-wrap{grid-template-columns:1fr!important;padding:0 16px!important}}

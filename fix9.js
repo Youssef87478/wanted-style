@@ -3386,3 +3386,26 @@ function run(){
 }
 run();setInterval(run,1500);
 })();
+
+/* WS-PROMO-CLASS-JS + pointure by options */
+(function(){
+function run(){
+  var btns=[].filter.call(document.querySelectorAll('button'),function(b){var h=b.querySelector('h3');return h&&/AUDACIEUX PAR DESIGN|PLATFORM CHARMS/.test(h.textContent);});
+  btns.forEach(function(card,i){
+    card.classList.add(i===0?'ws-promo-a':'ws-promo-b');
+    if(card.parentElement)card.parentElement.classList.add('ws-promos-wrap');
+    var h=card.querySelector('h3');var copy=h;
+    for(var j=0;j<4&&copy&&copy.parentElement!==card;j++)copy=copy.parentElement;
+    if(copy&&copy!==card){copy.style.setProperty('position','relative','important');copy.style.setProperty('z-index','2','important');copy.style.setProperty('padding','40px','important');copy.style.setProperty('max-width','56%','important');copy.style.setProperty('background','transparent','important');}
+  });
+  var wallets=/categorie=portefeuilles/.test(location.search);
+  document.querySelectorAll('select').forEach(function(sel){
+    var texts=[].map.call(sel.options,function(o){return o.text;}).join(' ');
+    if(/Homme 40/.test(texts)){
+      var wrap=sel.parentElement;
+      if(wrap)wrap.style.setProperty('visibility',wallets?'hidden':'visible','important');
+      sel.style.setProperty('visibility',wallets?'hidden':'visible','important');
+    }});
+}
+run();setInterval(run,400);
+})();
