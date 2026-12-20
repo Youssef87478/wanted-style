@@ -1170,3 +1170,7 @@ main>*:not(dialog){display:none!important}
 dialog:has(.adm-side){display:block!important;opacity:1!important;visibility:visible!important;background:#eef1f5!important}
 dialog:has(.adm-side)::backdrop{background:#eef1f5!important}
 #dashboard,#dashboard *,#ws116Nav,#ws116Nav *{animation:none!important;transition:none!important}
+/*WS-DASHFIX9b: #dashboard est display:none sans .open (admin.html) -> dialog blanc vide avant le JS. Visible des le premier rendu, meme grille desktop que .dash.open.*/
+#dashboard{display:flex!important;opacity:1!important;visibility:visible!important}
+@media(min-width:1024px){#dashboard{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;grid-template-areas:"side top" "side main"!important}}
+.topbar{display:none!important}
