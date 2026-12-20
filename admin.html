@@ -210,9 +210,9 @@ async function setOrderStatus(id,status,label){
 try{await api('/api/admin/orders/'+id+'/status',{method:'PUT',body:JSON.stringify({status:status})});await loadAll();closeSheet();render();msg(label,1);}
 catch(e){msg(e.message);}
 }
-async function deleteOrder(o){
-if(!confirm('Supprimer définitivement la commande '+(o.ref||o.id)+' ? Cette action est irréversible.'))return;
-if(!confirm('Confirmer la suppression définitive de '+(o.ref||o.id)+' ?'))return;
+async function deleteOrder(o,btn){
+if(btn&&btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent='Confirmer la suppression définitive ?';return;}
+/* confirmation integree : second clic requis */
 try{await api('/api/admin/orders/'+o.id,{method:'DELETE'});await loadAll();closeSheet();render();msg('Commande supprimée définitivement.',1);}
 catch(e){msg(e.message);}
 }
@@ -274,9 +274,9 @@ div.innerHTML='<h3>Actions</h3><div class="actions">'
 +'<p class="muted">Détail, WhatsApp, Appeler et changement de statut sont ci-dessus.</p>';
 box.appendChild(div);
 div.querySelector('#ord-accept').onclick=function(){setOrderStatus(id,'confirmée','Commande acceptée / confirmée.');};
-div.querySelector('#ord-refuse').onclick=function(){if(confirm('Refuser / annuler la commande '+(o.ref||id)+' ?'))setOrderStatus(id,'annulée','Commande refusée / annulée.');};
+div.querySelector('#ord-refuse').onclick=function(e){var b=e.currentTarget;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirmer le refus / annulation ?';return;}setOrderStatus(id,'annulée','Commande refusée / annulée.');};
 div.querySelector('#ord-edit').onclick=function(){editOrder(findOrder(id)||o);};
-div.querySelector('#ord-delete').onclick=function(){deleteOrder(findOrder(id)||o);};
+div.querySelector('#ord-delete').onclick=function(e){deleteOrder(findOrder(id)||o,e.currentTarget);};
 };
 })();
 </script>
