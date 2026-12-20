@@ -1,0 +1,32 @@
+name: stable3
+on:
+  push:
+    paths: ['.github/workflows/stable3.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove remaining intervals cache bump
+        run: |
+          python3 - <<'PY'
+          import re
+          for f in ['fix9.js','tidy.js']:
+              s=open(f,encoding='utf-8').read()
+              s,n=re.subn(r'setInterval\(','void(',s)
+              print(f,'intervals neutralised',n)
+              open(f,'w',encoding='utf-8').write(s)
+          idx=open('index.html',encoding='utf-8').read()
+          for name in ['fix9.css','fix9.js','tidy.js','collection.css','dashboard.css','dashboard.js']:
+              idx=re.sub(re.escape(name)+r'(\?v=[^"\' ]*)?',name+'?v=stable3',idx)
+          open('index.html','w',encoding='utf-8').write(idx)
+          print('cache bump done')
+          PY
+          rm -f .github/workflows/stable3.yml
+          git config user.name "Youssef87478"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "remove remaining intervals wallets cache bump"
+          git push
