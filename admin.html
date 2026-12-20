@@ -211,9 +211,9 @@ try{await api('/api/admin/orders/'+id+'/status',{method:'PUT',body:JSON.stringif
 catch(e){msg(e.message);}
 }
 async function deleteOrder(o,btn){
-if(btn&&btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent='Confirmer la suppression définitive ?';return;}
+if(btn&&btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent='Confirmer : mettre à la corbeille ?';return;}
 /* confirmation integree : second clic requis */
-try{await api('/api/admin/orders/'+o.id,{method:'DELETE'});await loadAll();closeSheet();render();msg('Commande supprimée définitivement.',1);}
+try{await api('/api/admin/orders/'+o.id+'/trash',{method:'POST',body:'{}'});await loadAll();closeSheet();render();msg('Commande mise à la corbeille. Restauration possible dans Plus › Corbeille.',1);}
 catch(e){msg(e.message);}
 }
 function editOrder(o){
@@ -270,7 +270,7 @@ div.innerHTML='<h3>Actions</h3><div class="actions">'
 +'<button class="btn" id="ord-accept">Accepter / Confirmer</button>'
 +'<button class="btn ghost" id="ord-refuse">Refuser / Annuler</button></div>'
 +'<div class="actions"><button class="btn ghost" id="ord-edit">Modifier la commande</button>'
-+'<button class="btn red" id="ord-delete">Supprimer définitivement</button></div>'
++'<button class="btn red" id="ord-delete">Supprimer (corbeille)</button></div>'
 +'<p class="muted">Détail, WhatsApp, Appeler et changement de statut sont ci-dessus.</p>';
 box.appendChild(div);
 div.querySelector('#ord-accept').onclick=function(){setOrderStatus(id,'confirmée','Commande acceptée / confirmée.');};
@@ -278,5 +278,79 @@ div.querySelector('#ord-refuse').onclick=function(e){var b=e.currentTarget;if(b.
 div.querySelector('#ord-edit').onclick=function(){editOrder(findOrder(id)||o);};
 div.querySelector('#ord-delete').onclick=function(e){deleteOrder(findOrder(id)||o,e.currentTarget);};
 };
+})();
+</script>
+
+<script>
+/* WS-TRASH 2026-12-20: section Corbeille (Plus + acces Commandes), restauration et suppression definitive a double confirmation. */
+(function(){
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t,ok){var e=document.querySelector('#msg');if(e){e.textContent=t;e.className='msg '+(ok?'ok':'err');e.style.display='block';setTimeout(function(){e.style.display='none'},5000)}else alert(t)}
+async function tapi(path,opts){var r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},opts||{}));var d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||('Erreur '+r.status));return d}
+function odata(o){var c={},d={};try{c=JSON.parse(o.customer||'{}')}catch(e){}try{d=JSON.parse(o.data||'{}')}catch(e){}var items=[];try{items=JSON.parse(o.items||'[]')}catch(e){}return Object.assign({},c,d,{id:o.id,created_at:o.created_at,items:(d.items&&d.items.length?d.items:items)})}
+function fmtDate(s){if(!s)return '';var d=new Date(s);return isNaN(d)?String(s):d.toLocaleString('fr-FR')}
+var trashCache=null,trashAt=0;
+async function loadTrash(force){if(!force&&trashCache&&Date.now()-trashAt<10000)return trashCache;var d=await tapi('/api/admin/orders-trash');trashCache=(d.orders||[]).map(odata);trashAt=Date.now();return trashCache}
+function reloadToTrash(msgText){try{sessionStorage.setItem('ws_trash_open','1');if(msgText)sessionStorage.setItem('ws_trash_msg',msgText)}catch(e){}location.reload()}
+async function openTrash(){
+ var view=document.querySelector('#view');if(!view)return;
+ view.innerHTML='<h2>🗑️ Corbeille</h2><p class="muted">Commandes supprimées : elles sont cachées des Commandes et des statistiques. Restaurez-les ou supprimez-les définitivement.</p><div class="actions"><button class="btn ghost" id="trash-back">← Retour à Plus</button><button class="btn ghost" id="trash-refresh">↻ Actualiser</button></div><div id="trash-list"><p class="muted">Chargement…</p></div>';
+ view.querySelector('#trash-back').onclick=function(){var b=document.querySelector('[data-tab="plus"]');if(b)b.click()};
+ view.querySelector('#trash-refresh').onclick=function(){loadTrash(true).then(draw).catch(function(e){toast(e.message)} )};
+ function draw(list){
+  var box=view.querySelector('#trash-list');if(!box)return;
+  if(!list.length){box.innerHTML='<div class="card"><h3>Corbeille vide</h3><p class="muted">Aucune commande supprimée.</p></div>';return}
+  box.innerHTML=list.map(function(o){
+   var items=(o.items||[]).map(function(i){return esc(i.name||'Article')+(i.size?' '+esc(i.size):'')+(i.color?' '+esc(i.color):'')+' ×'+esc(i.qty||1)}).join(', ');
+   return '<div class="card" data-trash-id="'+esc(o.id)+'">'
+   +'<h3>'+esc(o.ref||('#'+o.id))+' — '+esc(o.name||'Client')+'</h3>'
+   +'<p class="muted">'+esc(o.phone||'')+(o.city?' · '+esc(o.city):'')+' · <b>'+esc(o.total!=null?o.total+' DH':'')+'</b></p>'
+   +(items?'<p>'+items+'</p>':'')
+   +'<p class="muted">Commande du '+esc(fmtDate(o.created_at))+' · mise à la corbeille le '+esc(fmtDate(o.deleted_at))+(o.status_before_trash?' · statut avant suppression : '+esc(o.status_before_trash):'')+'</p>'
+   +'<div class="actions"><button class="btn" data-restore="'+esc(o.id)+'">♻️ Restaurer</button>'
+   +'<button class="btn red" data-permanent="'+esc(o.id)+'">Supprimer définitivement</button></div></div>';
+  }).join('');
+  box.querySelectorAll('[data-restore]').forEach(function(btn){btn.onclick=async function(){
+   if(btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent='Confirmer la restauration ?';setTimeout(function(){btn.dataset.arm='';btn.textContent='♻️ Restaurer'},6000);return}
+   btn.disabled=true;try{await tapi('/api/admin/orders/'+btn.dataset.restore+'/restore',{method:'POST',body:'{}'});reloadToTrash('Commande restaurée : elle réapparaît dans Commandes et les statistiques.')}catch(e){toast(e.message);btn.disabled=false}
+  }});
+  box.querySelectorAll('[data-permanent]').forEach(function(btn){btn.onclick=async function(){
+   var step=Number(btn.dataset.arm||0);
+   if(step===0){btn.dataset.arm='1';btn.textContent='⚠️ Confirmer la suppression définitive ? (1/2)';setTimeout(function(){btn.dataset.arm='';btn.textContent='Supprimer définitivement'},8000);return}
+   if(step===1){btn.dataset.arm='2';btn.textContent='⛔ Dernière confirmation : supprimer pour toujours ? (2/2)';setTimeout(function(){btn.dataset.arm='';btn.textContent='Supprimer définitivement'},8000);return}
+   btn.disabled=true;try{await tapi('/api/admin/orders/'+btn.dataset.permanent+'/permanent',{method:'DELETE'});reloadToTrash('Commande supprimée définitivement.')}catch(e){toast(e.message);btn.disabled=false}
+  }});
+ }
+ try{draw(await loadTrash(true))}catch(e){var box=view.querySelector('#trash-list');if(box)box.innerHTML='<div class="card"><p>'+esc(e.message)+'</p></div>'}
+}
+function inject(){
+ var view=document.querySelector('#view');if(!view||view.querySelector('#trash-entry'))return;
+ var h=view.querySelector('h2');var title=h?h.textContent.trim():'';
+ if(title!=='Plus'&&title!=='Commandes')return;
+ var card=document.createElement('div');card.id='trash-entry';
+ if(title==='Plus'){
+  card.className='card';
+  card.innerHTML='<h3>🗑️ Corbeille <span class="muted" id="trash-count"></span></h3><p class="muted">Commandes supprimées, restaurables. Elles ne comptent pas dans les Commandes ni les statistiques.</p><div class="actions"><button class="btn ghost" id="trash-open">Ouvrir la corbeille</button></div>';
+  view.appendChild(card);
+ }else{
+  card.innerHTML='<div class="actions" style="margin:8px 0"><button class="btn ghost small" id="trash-open">🗑️ Corbeille <span id="trash-count"></span></button></div>';
+  view.insertBefore(card,view.children[1]||null);
+ }
+ card.querySelector('#trash-open').onclick=openTrash;
+ loadTrash(false).then(function(list){var c=card.querySelector('#trash-count');if(c)c.textContent=list.length?'('+list.length+')':'(vide)'}).catch(function(){});
+}
+var obs=new MutationObserver(function(){clearTimeout(obs._t);obs._t=setTimeout(inject,150)});
+obs.observe(document.body,{childList:true,subtree:true});
+setTimeout(inject,800);
+try{
+ if(sessionStorage.getItem('ws_trash_open')==='1'){
+  var tries=0;var iv=setInterval(function(){
+   tries++;var b=document.querySelector('[data-tab="plus"]');var view=document.querySelector('#view');
+   if(b&&view&&view.textContent.trim()&&b.offsetParent!==null){clearInterval(iv);sessionStorage.removeItem('ws_trash_open');b.click();setTimeout(function(){openTrash();var m=sessionStorage.getItem('ws_trash_msg');if(m){sessionStorage.removeItem('ws_trash_msg');toast(m,1)}},350)}
+   else if(tries>24){clearInterval(iv);sessionStorage.removeItem('ws_trash_open')}
+  },500);
+ }
+}catch(e){}
+window.__wsOpenTrash=openTrash;
 })();
 </script>
