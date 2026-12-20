@@ -1,0 +1,22 @@
+name: filter6
+on: {push: {paths: ['.github/workflows/filter6.yml']}}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - << 'PY'
+          block=open('crocs-only.js',encoding='utf-8').read()
+          s=open('tidy.js',encoding='utf-8').read()
+          if 'WS-CROCS-ONLY' not in s:
+              open('tidy.js','w',encoding='utf-8').write(block+'\n'+s)
+          import re
+          h=open('index.html',encoding='utf-8').read();h=re.sub(r'crocs\d+','crocs18',h);open('index.html','w',encoding='utf-8').write(h)
+          PY
+          node --check tidy.js
+          grep -c WS-CROCS-ONLY tidy.js
+          rm .github/workflows/filter6.yml crocs-only.js
+          git config user.name bot;git config user.email bot@users.noreply.github.com
+          git add -A;git commit -m 'wallet filter in tidy crocs18';git push
