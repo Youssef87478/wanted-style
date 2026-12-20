@@ -12,26 +12,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Restore dashboard UI to pre-visiteurs dc2c8b6
+      - name: Restore full dashboard UI to pre-visiteurs dc2c8b6
         run: |
-          git show dc2c8b6:dashboard.js > dashboard.js
-          git show dc2c8b6:dashboard.css > dashboard.css
+          for f in dashboard.js dashboard.css admin.html fix9.css fix9.js tidy.js; do git show dc2c8b6:$f > $f; done
           python3 <<'PY'
           import re, pathlib
           a=pathlib.Path('admin.html'); h=a.read_text()
-          h2=re.sub(r'dashboard\.(js|css)\?v=[^\"\' ]+', r'dashboard.\1?v=rollback3', h)
+          h2=re.sub(r'(dashboard\.(?:js|css))\?v=[^\"\' ]+', r'\1?v=rollback4', h)
+          h2=h2.replace('dashboard.js\"','dashboard.js?v=rollback4\"').replace('dashboard.css\"','dashboard.css?v=rollback4\"')
           a.write_text(h2)
-          print('admin cache rollback3', h!=h2)
+          print('admin cache rollback4', h!=h2)
           PY
           node --check dashboard.js
-          ! grep -q 'WS-VISITORS-PANEL' dashboard.js
-          ! grep -q 'presence-analytics' dashboard.js
-          ! grep -q 'visit-sessions' dashboard.js
-          ! grep -q 'WS-DASHFIX' dashboard.js
+          ! grep -q 'WS-VISITORS-PANEL' dashboard.js admin.html
+          ! grep -q 'presence-analytics' dashboard.js admin.html
+          ! grep -q 'visit-sessions' dashboard.js admin.html
           git diff --stat
           if git diff --name-only | grep -E '^(index.html|_worker.js)$'; then echo 'ERROR catalogue/email touched'; exit 1; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add dashboard.js dashboard.css admin.html
-          git diff --cached --quiet && echo 'nothing' || git commit -m 'Restore dashboard UI exactly to pre-visiteurs dc2c8b6, keep catalogue orders email API'
+          git add dashboard.js dashboard.css admin.html fix9.css fix9.js tidy.js
+          git diff --cached --quiet && echo 'nothing' || git commit -m 'Restore full dashboard UI to pre-visiteurs dc2c8b6, keep catalogue orders email API'
           git push
