@@ -3193,3 +3193,5 @@ function run(){if(busy)return;busy=true;
   busy=false;}
 run();setInterval(run,600);
 })();
+
+/*WS-CROCS-ONLY*/(function(){function clean(){try{Object.keys(localStorage).forEach(function(k){var v=localStorage.getItem(k)||'';if(/portefeuille|porte-cartes|bundle/i.test(v))localStorage.removeItem(k);});}catch(e){}document.title=document.title.replace(/\s*&\s*Portefeuilles/i,'');document.querySelectorAll('button,a,option,article,li').forEach(function(el){var t=(el.textContent||'');if(/portefeuille|porte-cartes|bundle|pack sabots/i.test(t)&&t.length<220)el.remove();});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean);else clean();window.addEventListener('load',clean);})();
