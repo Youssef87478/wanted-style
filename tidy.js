@@ -1,23 +1,8 @@
 (function(){
 "use strict";
 var ORDER=["Mind Sport","Platform Charms","Camo Branches","Bayaband","Echo Sport","Classic","Baya","Style Sport"];
-function modelOf(card){
-  var h=card.querySelector("h3");
-  var t=((h?h.textContent:"")+" "+card.textContent+" "+(card.querySelector("img")?card.querySelector("img").alt:"")).toLowerCase();
-  if(/bundle|pack crocs/.test(t))return "Packs";
-  if(/portefeuille|porte-cartes/.test(t))return "Portefeuilles";
-  if(/kids|enfants|teddy|spider|naruto|fourr/.test(t))return "Enfants";
-  if(t.indexOf("mind")>-1)return "Mind Sport";if(t.indexOf("platform charms")>-1||t.indexOf("platform marble")>-1)return "Platform Charms";
-  if(t.indexOf("camo")>-1)return "Camo Branches";
-  if(/bayaband|baya band/.test(t))return "Bayaband";
-  if(t.indexOf("echo")>-1)return "Echo Sport";
-  if(t.indexOf("classic")>-1)return "Classic";
-  if(t.indexOf("baya")>-1)return "Baya";
-  if(t.indexOf("style sport")>-1)return "Style Sport";
-  var name=h?h.textContent.trim().replace(/^Crocs\s+/i,""):"Autres modèles";
-  return name||"Autres modèles";
-}
-function rank(m){var i=ORDER.indexOf(m);if(i>-1)return i;if(m==="Enfants")return 90;if(m==="Portefeuilles")return 91;if(m==="Packs")return 92;return 50;}
+function modelOf(card)
+function rank(m)
 var observer=null;
 function group(){
   var grid=document.getElementById("catGrid");if(!grid)return;
@@ -49,10 +34,7 @@ function hide(el){if(el&&el.style.display!=="none")el.style.setProperty("display
 function tidy(){
   hide(document.querySelector('nav[aria-label="Navigation principale"]'));
   ["promo-pack","guide-pointures","suivi","avis","faq","wsFilters"].forEach(function(id){hide(document.getElementById(id));});
-  document.querySelectorAll("h2,h3").forEach(function(h){
-    var x=h.textContent.trim();
-    if(x==="Livraison, paiement & échanges"||x.indexOf("Crocs + Portefeuille")===0||x==="Ils ont commandé chez nous"||x==="Quelle pointure choisir ?"||x==="Où est ma commande ?"||x==="On vous répond")hide(h.closest("section")||h.parentElement);
-  });
+  document.querySelectorAll("h2,h3").forEach(function(h));
   document.querySelectorAll("footer h4").forEach(function(h){var x=h.textContent.trim();if(x==="Catalogue"||x==="Informations")hide(h.parentElement);});
   document.querySelectorAll("h3").forEach(function(h){
     if(h.textContent.trim()!=="Livraison")return;
