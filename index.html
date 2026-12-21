@@ -163,7 +163,7 @@ nav.cats{padding:0 32px 16px}main{padding:0 32px}
 <button class="tile" data-catlink="homme">Homme<small>Voir →</small></button>
 <button class="tile" data-catlink="enfants">Enfants<small>Voir →</small></button>
 </section>
-<section class="promoBand">Promo jusqu'à -46% · Paiement à la livraison <button data-catlink="promo">Voir les promos</button></section>
+<section class="promoBand">Promo jusqu'à -46% <button data-catlink="promo">Voir les promos</button></section>
 <section class="best"><h2>Meilleures ventes</h2><div class="bestRow" id="bestRow"></div></section>
 <section class="trust">
 <div><b>Livraison gratuite</b><span>À Laâyoune</span></div>
@@ -185,11 +185,11 @@ nav.cats{padding:0 32px 16px}main{padding:0 32px}
 <section><h2 class="sec">Comment commander</h2><p class="sub">Sans compte, sans paiement en ligne.</p>
 <div class="steps"><div><b>1. Choisissez votre modèle</b><p>Produit, couleur et pointure dans le catalogue.</p></div>
 <div><b>2. Envoyez votre commande</b><p>Confirmez sur le site ou sur WhatsApp.</p></div>
-<div><b>3. Payez à la livraison</b><p>Vous payez uniquement à la réception.</p></div></div></section>
+<div><b>3. Payez à la livraison</b></div></div></section>
 </main>
 
 <footer><div class="foot">
-<div><b>WANTED STYLE</b><p>Sabots Style Crocs à Laâyoune. Livraison offerte à Laâyoune, paiement à la livraison. Modèles inspirés, non affilié à Crocs®.</p></div>
+<div><b>WANTED STYLE</b><p>Sabots Style Crocs à Laâyoune. Modèles inspirés, non affilié à Crocs®.</p></div>
 <div><b>Catalogue</b><a href="#produits">Tous les produits</a><a href="#produits" data-catlink="femme">Femme</a><a href="#produits" data-catlink="homme">Homme</a><a href="#produits" data-catlink="enfants">Enfants</a></div>
 <div><b>Contact</b><a href="#compte" id="footAccount">Mon compte / Se connecter</a><a href="https://wa.me/212708787459" target="_blank" rel="noopener">WhatsApp 0708787459</a><a href="https://www.instagram.com/wantedstore.ma/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@wanted.style.ma" target="_blank" rel="noopener">TikTok</a></div>
 </div></footer>
@@ -215,7 +215,7 @@ let cart=JSON.parse(localStorage.getItem('ws_cart')||'[]'),favs=JSON.parse(local
 const save=()=>{localStorage.setItem('ws_cart',JSON.stringify(cart));localStorage.setItem('ws_favs',JSON.stringify(favs));badges()};
 function badges(){const n=cart.reduce((a,i)=>a+i.qty,0);$('#cartCount').hidden=!n;$('#cartCount').textContent=n;$('#favCount').hidden=!favs.length;$('#favCount').textContent=favs.length}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
-const imgSrc=p=>{let s=String(p.img||'');return s.startsWith('http')||s.startsWith('/')?s:'/'+s};
+const imgSrc=p=>{let s=String(p.img||'').trim().replace('/assets/views/','/assets/views-hd/').replace('/images/views/','/images/views-hd/').replace(/^assets\/views\//,'assets/views-hd/').replace(/^images\/views\//,'images/views-hd/');return s.startsWith('http')||s.startsWith('/')?s:'/'+s};
 const sizesOf=p=>(p.sizeList||[]).map(String);
 const stockOf=(p,s)=>p.sizes?Number((p.stock||{})[s]??10):Number(p.stockQty??10);
 const audience=p=>{const a=norm(p.audience||'');if(a.includes('enfant')||p.cat==='enfants')return'enfants';if(a.includes('femme'))return'femme';if(a.includes('homme'))return'homme';const ss=sizesOf(p).map(Number);if(ss.length&&Math.max(...ss)<=35)return'enfants';if(ss.length&&Math.min(...ss)>=40)return'homme';return'femme'};
@@ -235,11 +235,11 @@ function filtered(){const q=norm($('#q').value),sz=$('#fSize').value,pr=$('#fPri
  else list.sort((a,b)=>(a.id==='air-orange-noir'?-1:b.id==='air-orange-noir'?1:a.id==='mind-sport-creme'?-1:b.id==='mind-sport-creme'?1:0));
  return list}
 
-function renderBest(){const el=document.querySelector('#bestRow');if(!el||!PRODUCTS.length)return;const top=[...PRODUCTS].sort((a,b)=>((b.old||b.price)-b.price)-((a.old||a.price)-a.price)).slice(0,8);el.innerHTML=top.map(p=>`<button class="bestCard" data-best="${p.id}"><img loading="lazy" src="${imgSrc(p)}" alt=""><div><b>${esc(p.name||'')}</b><span>${p.price} DH</span></div></button>`).join('');el.querySelectorAll('[data-best]').forEach(b=>b.onclick=()=>openProduct(b.dataset.best))}
+function renderBest(){const el=document.querySelector('#bestRow');if(!el||!PRODUCTS.length)return;const top=[...PRODUCTS].sort((a,b)=>((b.old||b.price)-b.price)-((a.old||a.price)-a.price)).slice(0,8);el.innerHTML=top.map(p=>`<button class="bestCard" data-best="${p.id}"><img loading="lazy" decoding="async" src="${imgSrc(p)}" alt=""><div><b>${esc(p.name||'')}</b><span>${p.price} DH</span></div></button>`).join('');el.querySelectorAll('[data-best]').forEach(b=>b.onclick=()=>openProduct(b.dataset.best))}
 function render(){renderBest();const list=filtered();$('#count').textContent=list.length+' produit'+(list.length>1?'s':'')+(FAVONLY?' en favoris':'');
  $('#empty').hidden=list.length>0;$('#moreBtn').hidden=list.length<=SHOWN;
  $('#grid').innerHTML=list.slice(0,SHOWN).map(p=>{const off=p.old>p.price?Math.round((1-p.price/p.old)*100):0;
- return `<article class="card"><div class="ph" data-open="${esc(p.id)}"><img loading="lazy" decoding="async" src="${esc(imgSrc(p))}" alt="${esc(p.alt||p.name)}">${off?`<span class="tag">-${off}%</span>`:''}<button class="heart ${favs.includes(p.id)?'on':''}" data-fav="${esc(p.id)}" aria-label="Favori">${favs.includes(p.id)?'♥':'♡'}</button></div>
+ return `<article class="card"><div class="ph" data-open="${esc(p.id)}"><img loading="lazy" decoding="async" decoding="async" src="${esc(imgSrc(p))}" alt="${esc(p.alt||p.name)}">${off?`<span class="tag">-${off}%</span>`:''}<button class="heart ${favs.includes(p.id)?'on':''}" data-fav="${esc(p.id)}" aria-label="Favori">${favs.includes(p.id)?'♥':'♡'}</button></div>
  <div class="bd"><div class="cat">${esc(audience(p))}</div><h3>${esc(p.name)}</h3><div class="sizes">${sizesOf(p).length?'Pointures '+esc(sizesOf(p).join(' · ')):''}</div>
  <div class="pr">${p.price} DH ${p.old>p.price?`<s>${p.old} DH</s>`:''}</div>
  <div class="acts"><button class="btn cmd" data-open="${esc(p.id)}">COMMANDER</button><button class="btn add" data-add="${esc(p.id)}">Ajouter au panier</button></div></div></article>`}).join('')}
