@@ -16,10 +16,10 @@ jobs:
           command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick fonts-dejavu-core)
           F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
           convert assets/nc/cote-1.jpg -resize 980x980 /tmp/photo.jpg
-          convert -size 1200x1500 xc:white /tmp/base.jpg
-          convert /tmp/base.jpg /tmp/photo.jpg -geometry +110+300 -composite \
+          convert -size 1200x1500 xc:white -type TrueColor /tmp/base.png
+          convert /tmp/base.png /tmp/photo.jpg -geometry +222+300 -composite \
             -fill '#111111' -draw 'rectangle 0,1320 1200,1500' \
-            -fill '#E10600' -draw 'circle 1015,118 1040,118' \
+            -fill '#E10600' -draw 'circle 935,118 960,118' \
             -font $F -fill '#111111' -pointsize 104 -gravity North -annotate +0+52 'WANTED' \
             -font $F -fill '#111111' -pointsize 54 -gravity North -annotate +0+172 'S T Y L E' \
             -font $F -fill '#E10600' -pointsize 44 -gravity North -annotate +0+242 'NOUVELLE COLLECTION' \
