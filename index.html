@@ -215,7 +215,7 @@ let cart=JSON.parse(localStorage.getItem('ws_cart')||'[]'),favs=JSON.parse(local
 const save=()=>{localStorage.setItem('ws_cart',JSON.stringify(cart));localStorage.setItem('ws_favs',JSON.stringify(favs));badges()};
 function badges(){const n=cart.reduce((a,i)=>a+i.qty,0);$('#cartCount').hidden=!n;$('#cartCount').textContent=n;$('#favCount').hidden=!favs.length;$('#favCount').textContent=favs.length}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
-const imgSrc=p=>{let s=String(p.img||'').trim().replace('/assets/views/','/assets/views-hd/').replace('/images/views/','/images/views-hd/').replace(/^assets\/views\//,'assets/views-hd/').replace(/^images\/views\//,'images/views-hd/');return s.startsWith('http')||s.startsWith('/')?s:'/'+s};
+const imgSrc=p=>{let s=String(p.img||'').trim().replace('/assets/views/','/assets/views-hd/').replace('/images/views/','/images/views-hd/').replace(/^assets\/views\//,'assets/views-hd/').replace(/^images\/views\//,'images/views-hd/');return s.startsWith('http')||s.startsWith('/')||s.startsWith('data:image/')||s.startsWith('blob:')?s:'/'+s};
 const sizesOf=p=>(p.sizeList||[]).map(String);
 const stockOf=(p,s)=>p.sizes?Number((p.stock||{})[s]??10):Number(p.stockQty??10);
 const audience=p=>{const a=norm(p.audience||'');if(a.includes('enfant')||p.cat==='enfants')return'enfants';if(a.includes('femme'))return'femme';if(a.includes('homme'))return'homme';const ss=sizesOf(p).map(Number);if(ss.length&&Math.max(...ss)<=35)return'enfants';if(ss.length&&Math.min(...ss)>=40)return'homme';return'femme'};
@@ -248,7 +248,7 @@ function closeSheet(){$('#wrap').classList.remove('open');document.body.style.ov
 $('#wrap').addEventListener('click',e=>{if(e.target.id==='wrap')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function openProduct(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
- const gal=[imgSrc(p),...((p.gallery||[]).map(g=>{let s=String(g.src||g);return s.startsWith('http')||s.startsWith('/')?s:'/'+s}))].filter((v,i,a)=>a.indexOf(v)===i);
+ const gal=[imgSrc(p),...((p.gallery||[]).map(g=>{let s=String(g.src||g);return s.startsWith('http')||s.startsWith('/')||s.startsWith('data:image/')||s.startsWith('blob:')?s:'/'+s}))].filter((v,i,a)=>a.indexOf(v)===i);
  let size='',qty=1;
  openSheet(`<div class="gal"><img id="galImg" src="${esc(gal[0])}" alt="${esc(p.alt||p.name)}"></div>
  ${gal.length>1?`<div class="thumbs">${gal.map((g,i)=>`<button data-gal="${esc(g)}" class="${i?'':'on'}"><img src="${esc(g)}" alt=""></button>`).join('')}</div>`:''}
