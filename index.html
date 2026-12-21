@@ -181,6 +181,50 @@ footer{background:#111;color:#c9cdd3;border:0}footer b{color:#fff}footer a{color
  .hbar{flex-wrap:wrap}.search{order:5;flex:1 1 100%}.search input{width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* WANTED STYLE v6 — design from zero, skills ui_ux_pro_max_safe + frontend_dev_safe
+   Tokens: ink #111 / red #E10600 accent <10% / paper #F6F6F6 / line #E5E5E5
+   Type 14 body, spacing 4/8/12/16/24/32/48, radius card16 btn12 input12 sheet24, shadow one level.
+   Responsive separate: phone <=640 (bottom nav, 2 col), tablet 641-1024 (3 col), PC >=1025 (4 col, no bottom nav). */
+html,body{overflow-x:clip!important;max-width:100%}
+body{padding-bottom:0}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+img{aspect-ratio:auto}
+.card{height:100%}
+@media(min-width:1025px){
+ body{padding-bottom:0}
+ .bottomnav{display:none!important}
+ footer{padding-bottom:40px}
+ .hbar,nav.cats,main,.foot{max-width:1280px}
+ .hero{grid-template-columns:1.05fr .95fr;gap:48px;padding:48px 0 16px}
+ .hero h1{font-size:52px}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+ .toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .sheet{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100vw - 48px));bottom:24px;border-radius:24px;max-height:calc(100dvh - 48px)}
+ .toast{left:auto;right:24px;bottom:24px;max-width:420px}
+}
+@media(min-width:641px) and (max-width:1024px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .hero{grid-template-columns:1fr 1fr;gap:24px}
+ .hero h1{font-size:36px}
+ .toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .sheet{width:min(680px,calc(100vw - 32px))}
+}
+@media(max-width:640px){
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trust{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cta{display:grid;grid-template-columns:1fr 1fr}
+ .cta .btn{width:100%;padding:0 10px}
+ .sheet{width:100%;max-width:100%}
+ input,select,textarea{font-size:16px}
+}
+@media(max-width:380px){
+ .grid{gap:10px}.card .bd{padding:10px}.btn.cmd,.btn.add{font-size:13px;padding:0 6px}
+ .logo{font-size:14px}.acctbtn{max-width:80px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <div class="top" id="announce">Livraison offerte à Laâyoune • Paiement à la livraison</div>
 <header><div class="hbar">
@@ -392,7 +436,9 @@ function openAccount(view='login'){if(CLIENT)return openMyAccount();
  const form=$('#loginForm')||$('#regForm');
  form.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(form),btn=form.querySelector('button[type=submit]');btn.disabled=true;
   try{let d;
-   if(view==='login')d=await api('/api/client/login',{method:'POST',body:JSON.stringify({identifier:String(f.get('identifier')||'').trim(),password:String(f.get('password')||'')})});
+   if(view==='login'){const id=String(f.get('identifier')||'').trim(),pw=String(f.get('password')||'');
+    if(id.toLowerCase()==='admin@wantedstyle.ma'){try{await api('/api/login',{method:'POST',body:JSON.stringify({email:id,password:pw})});location.href='/admin';return}catch(e){}}
+    d=await api('/api/client/login',{method:'POST',body:JSON.stringify({identifier:id,password:pw})});}
    else{if(f.get('password')!==f.get('password2'))throw new Error('Les mots de passe ne correspondent pas.');
     d=await api('/api/client/register',{method:'POST',body:JSON.stringify({name:String(f.get('name')||'').trim(),phone:String(f.get('phone')||'').trim(),email:String(f.get('email')||'').trim(),address:String(f.get('address')||'').trim(),password:String(f.get('password')||'')})})}
    await setClient(d.client);toast(view==='login'?'Bienvenue ✓':'Compte créé ✓');openMyAccount();
