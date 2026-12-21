@@ -10,27 +10,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Make professional Facebook poster with logo
+      - name: Make professional Facebook poster with logo colour
         run: |
           set -e
           command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick fonts-dejavu-core)
           F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
-          convert assets/nc/cote-1.jpg -resize 980x980 /tmp/photo.jpg
-          convert -size 1200x1500 xc:white -type TrueColor /tmp/base.png
-          convert /tmp/base.png /tmp/photo.jpg -geometry +222+300 -composite \
-            -fill '#111111' -draw 'rectangle 0,1320 1200,1500' \
-            -fill '#E10600' -draw 'circle 935,118 960,118' \
-            -font $F -fill '#111111' -pointsize 104 -gravity North -annotate +0+52 'WANTED' \
-            -font $F -fill '#111111' -pointsize 54 -gravity North -annotate +0+172 'S T Y L E' \
-            -font $F -fill '#E10600' -pointsize 44 -gravity North -annotate +0+242 'NOUVELLE COLLECTION' \
-            -font $F -fill white -pointsize 64 -gravity South -annotate +0+92 '119 DH  -  Pointures 40-44' \
-            -font $F -fill white -pointsize 36 -gravity South -annotate +0+34 'Livraison partout au Maroc - Paiement a la livraison' \
-            -quality 90 assets/nc/cote-fb.jpg
+          curl -sL https://wanted-style.pages.dev/api/media/med-afe2374ce0d874bbf6e2 -o /tmp/src.jpg
+          convert /tmp/src.jpg -crop 758x900+35+460 +repage -colorspace sRGB -filter Lanczos -resize 760x980 -sharpen 0x1.2 /tmp/photo.jpg
+          convert -size 1200x1500 xc:white -colorspace sRGB -type TrueColor /tmp/base.png
+          convert /tmp/base.png /tmp/photo.jpg -geometry +220+310 -composite -colorspace sRGB -type TrueColor -fill '#111111' -draw 'rectangle 0,1320 1200,1500' -fill '#E10600' -draw 'circle 935,118 960,118' -font $F -fill '#111111' -pointsize 104 -gravity North -annotate +0+52 'WANTED' -font $F -fill '#111111' -pointsize 54 -gravity North -annotate +0+172 'S T Y L E' -font $F -fill '#E10600' -pointsize 44 -gravity North -annotate +0+242 'NOUVELLE COLLECTION' -font $F -fill white -pointsize 64 -gravity South -annotate +0+92 '119 DH  -  Pointures 40-44' -font $F -fill white -pointsize 36 -gravity South -annotate +0+34 'Livraison partout au Maroc - Paiement a la livraison' -colorspace sRGB -type TrueColor -quality 92 assets/nc/cote-fb.jpg
           ls -lh assets/nc/cote-fb.jpg
       - name: Commit poster
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add assets/nc/cote-fb.jpg
-          git diff --cached --quiet || git commit -m 'Affiche Facebook pro sabots coteles avec logo'
+          git diff --cached --quiet || git commit -m 'Affiche Facebook pro couleur sabots coteles logo'
           git push
