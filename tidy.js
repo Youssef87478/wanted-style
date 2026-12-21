@@ -302,3 +302,30 @@ fix();
 var n=0;var iv=setInterval(function(){fix();if(++n>40)clearInterval(iv)},500);
 if(window.MutationObserver){var tm=null;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(fix,150)}).observe(document.body,{childList:true,subtree:true})}
 })();
+
+/* v4 : vraies images séparées assets/nc (5 par produit), plus de collage */
+(function(){
+"use strict";
+var M={"med-10ac54028191cac8f987":"pantoufles","med-02c26dfd1bfb6c5e4bd3":"ours","med-6884e4def62cf5bc7c9c":"ca6259","med-afe2374ce0d874bbf6e2":"cote"};
+function slug(src){for(var k in M){if(src&&src.indexOf(k)>-1)return M[k]}return null}
+function clean(img,fit){img.style.cssText="width:100%;height:100%;object-fit:"+fit+";display:block;position:static;transform:none;max-width:100%"}
+function badge(card){if(!card||card.querySelector(".ws-nc-badge"))return;if(getComputedStyle(card).position==="static")card.style.position="relative";var b=document.createElement("span");b.className="ws-nc-badge";b.textContent="⭐ NOUVELLE COLLECTION";card.appendChild(b)}
+function fix(){
+ document.querySelectorAll("article img").forEach(function(img){
+  var s=slug(img.currentSrc||img.src);if(!s)return;
+  badge(img.closest("article"));
+  img.src="/assets/nc/"+s+"-1.jpg";clean(img,"cover");
+  if(img.parentElement){img.parentElement.style.aspectRatio="1/1";img.parentElement.style.overflow="hidden"}
+ });
+ var wrap=document.querySelector(".ws-gal-wrap");
+ if(wrap){var s2=slug(wrap.dataset.src||"");
+  if(s2){wrap.querySelectorAll(".ws-gal-slide img").forEach(function(img,i){img.src="/assets/nc/"+s2+"-"+(i+1)+".jpg";clean(img,"contain")});
+  wrap.querySelectorAll(".ws-gal-thumb img").forEach(function(img,i){img.src="/assets/nc/"+s2+"-"+(i+1)+".jpg";clean(img,"cover")});}
+ }
+ var sel=null;document.querySelectorAll("select").forEach(function(x){for(var i=0;i<x.options.length;i++){if(x.options[i].value==="nouvelle-collection")sel=x}});
+ if(sel&&sel.value==="nouvelle-collection"){document.querySelectorAll("nav button,button").forEach(function(b){var t=b.textContent.trim();if(t==="Nouveautés")b.classList.add("on");if(t==="Tous")b.classList.remove("on")})}
+}
+fix();
+var n=0;var iv=setInterval(function(){fix();if(++n>60)clearInterval(iv)},500);
+if(window.MutationObserver){var tm=null;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(fix,120)}).observe(document.body,{childList:true,subtree:true})}
+})();
