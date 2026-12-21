@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Dashboard — WANTED STYLE</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Dashboard — WANTED</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f6f6f6;color:#111;font-size:15px;line-height:1.45}
 button,input,select,textarea{font:inherit}button{cursor:pointer}img{max-width:100%}
@@ -54,7 +54,7 @@ input:focus,select:focus,textarea:focus{border-color:#111;outline:none}
  .grid{gap:10px}.card{padding:14px}.kpi{font-size:26px}.toolbar{flex-wrap:wrap}.toolbar .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 html,body{overflow-x:clip!important;max-width:100%}body{background:#F6F6F6}input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}.card,.row{border-radius:16px;box-shadow:0 2px 12px rgba(17,17,17,.06)}.btn{border-radius:12px;min-height:48px}input,select,textarea{border-radius:12px;font-size:16px;min-height:48px}@media(min-width:1025px){.nav{left:16px;right:auto;top:16px;bottom:16px;width:216px;display:flex;flex-direction:column;gap:8px;border-radius:20px;padding:16px}.nav button{width:100%;min-height:52px;text-align:left;padding:0 16px}.wrap{margin-left:248px;max-width:1180px;padding:32px 32px 48px}.login{max-width:440px;margin:10dvh auto}.sheetbox{width:min(760px,calc(100vw - 48px))}}@media(min-width:641px) and (max-width:1024px){.wrap{max-width:860px;margin:auto;padding:24px 24px 124px}}@media(max-width:640px){.wrap{padding:14px 14px calc(124px + env(safe-area-inset-bottom))}.actions{display:grid;grid-template-columns:1fr 1fr}.actions .btn{width:100%;min-width:0}.login{margin:24px 14px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}} @media(min-width:1025px){.nav{justify-content:flex-start}.nav button{flex:none;height:52px}.top{margin-left:248px}}</style></head><body>
-<header class="top"><div class="logo">WANTED <span>STYLE</span></div><div class="sp"></div><a href="/" >Voir le site</a></header>
+<header class="top"><div class="logo">WANTED</div><div class="sp"></div><a href="/" >Voir le site</a></header>
 <main class="wrap" id="app"><p class="muted">Chargement…</p></main>
 <nav class="nav hidden" id="nav">
 <button data-tab="home" class="active">Accueil</button><button data-tab="orders">Commandes</button><button data-tab="add" class="plus" aria-label="Ajouter un produit">+</button><button data-tab="products">Produits</button><button data-tab="plus">Plus</button>
@@ -124,7 +124,7 @@ function renderOrders(){
 }
 function openOrder(id){
  const o=S.orders.find(x=>x.id===id);if(!o)return;
- const items=(o.items||[]).map(it=>`<div class="row"><div class="grow"><div class="title">${esc(it.name||it.id||'Produit')}</div><div class="muted">Pointure ${esc(it.size||'-')} · Quantité ${esc(it.qty||1)}</div></div><div class="price">${money((Number(it.price)||0)*(Number(it.qty)||1))}</div></div>`).join('');
+ const items=(o.items||[]).map(it=>{const p=((S.state&&S.state.products)||[]).find(x=>String(x.id)===String(it.id))||{};const img=it.img||p.img||(p.photos&&p.photos[0]&&(p.photos[0].src||p.photos[0]))||'';const link='/#produit/'+encodeURIComponent(it.id||p.id||'');return `<div class="row">${img?`<a href="${link}" target="_blank" rel="noopener"><img src="${esc(img)}" alt="${esc(it.name||it.id||'Produit')}" style="width:72px;height:72px;object-fit:cover;border-radius:14px;display:block"></a>`:''}<div class="grow"><div class="title"><a href="${link}" target="_blank" rel="noopener">${esc(it.name||it.id||'Produit')}</a></div><div class="muted">Pointure ${esc(it.size||'-')} · Quantité ${esc(it.qty||1)}</div><a href="${link}" target="_blank" rel="noopener">Voir le produit</a></div><div class="price">${money((Number(it.price)||0)*(Number(it.qty)||1))}</div></div>`;}).join('')+'<p><a class="btn ghost" href="/admin.html#commande/'+encodeURIComponent(o.id)+'">Lien direct dashboard de cette commande</a></p>';
  sheet(`<div class="sheethead"><h2>${esc(o.ref||('WS-'+o.id))}</h2><button class="x" data-close>×</button></div>
  <p><b>${esc(o.name||'')}</b><br>${esc(o.phone||'')}<br>${esc(o.city||'')} ${esc(o.address||'')}</p>
  <div class="list">${items||'<p class="muted">Aucun article.</p>'}</div>
@@ -224,7 +224,7 @@ function openClient(id){
 }
 boot();
 </script>
-</body></html>
+<script>(function(){var m=location.hash.match(/^#commande\/(.+)$/);if(!m)return;var id=decodeURIComponent(m[1]),n=0;var t=setInterval(function(){n++;try{if(typeof openOrder==='function'&&window.S&&Array.isArray(S.orders)&&S.orders.some(function(o){return String(o.id)===String(id);})){openOrder(isNaN(Number(id))?id:Number(id));clearInterval(t);}}catch(e){}if(n>60)clearInterval(t);},500);})();</script></body></html>
 
 <script>
 /* Actions commande : accepter, refuser, modifier, supprimer definitivement */
