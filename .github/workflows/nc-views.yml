@@ -26,7 +26,7 @@ jobs:
           crop pantoufles 3 303x450+400+1265
           crop pantoufles 4 566x429+0+1715
           crop pantoufles 5 410x429+566+1715
-          crop ours 1 976x836+0+429
+          crop ours 1 976x360+0+540
           crop ours 2 488x450+0+1265
           crop ours 3 488x450+488+1265
           crop ours 4 488x429+0+1715
@@ -36,7 +36,7 @@ jobs:
           crop ca6259 3 224x750+264+1394
           crop ca6259 4 224x750+488+1394
           crop ca6259 5 264x750+712+1394
-          crop cote 1 828x1048+0+484
+          crop cote 1 828x1072+0+460
           crop cote 2 828x287+0+520
           crop cote 3 828x305+0+788
           crop cote 4 828x448+0+1075
