@@ -483,3 +483,6 @@ document.querySelectorAll("h3").forEach(function(h){var k=slug(h.textContent);if
 }
 build();setInterval(build,900);if(window.MutationObserver){var tm=null;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(build,150)}).observe(document.body,{childList:true,subtree:true})}
 })();
+
+/* v11 pastilles cotelees + images HD v11 */
+(function(){var M={'Couleur Noir':0,'Couleur Orange':0,'Couleur Gris':1,'Couleur Crème':1,'Couleur Olive':2};function f(){document.querySelectorAll('.ws10 img,article img').forEach(function(im){if(im.src.indexOf('/assets/nc/')>-1&&im.src.indexOf('v=11')<0)im.src=im.src.replace('v=10','v=11')});var g=document.querySelector('.ws10[data-k="cote"]');if(!g)return;var tr=g.querySelector('.ws10-track');g.parentElement.querySelectorAll('.ws10-sw button').forEach(function(b){var n=M[b.getAttribute('aria-label')];if(n===undefined)return;b.onclick=function(){tr.scrollTo({left:n*tr.clientWidth,behavior:'smooth'})}})}f();setInterval(f,800)})();
