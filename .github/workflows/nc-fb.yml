@@ -10,20 +10,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Make professional Facebook poster with logo colour
+      - name: Poster pro logo couleur PIL
         run: |
-          set -e
-          command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick fonts-dejavu-core)
-          F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
-          curl -sL https://wanted-style.pages.dev/api/media/med-afe2374ce0d874bbf6e2 -o /tmp/src.jpg
-          convert /tmp/src.jpg -crop 758x900+35+460 +repage -colorspace sRGB -filter Lanczos -resize 760x980 -sharpen 0x1.2 /tmp/photo.jpg
-          convert -size 1200x1500 xc:white -colorspace sRGB -type TrueColor /tmp/base.png
-          convert /tmp/base.png /tmp/photo.jpg -geometry +220+310 -composite -colorspace sRGB -type TrueColor -fill '#111111' -draw 'rectangle 0,1320 1200,1500' -fill '#E10600' -draw 'circle 935,118 960,118' -font $F -fill '#111111' -pointsize 104 -gravity North -annotate +0+52 'WANTED' -font $F -fill '#111111' -pointsize 54 -gravity North -annotate +0+172 'S T Y L E' -font $F -fill '#E10600' -pointsize 44 -gravity North -annotate +0+242 'NOUVELLE COLLECTION' -font $F -fill white -pointsize 64 -gravity South -annotate +0+92 '119 DH  -  Pointures 40-44' -font $F -fill white -pointsize 36 -gravity South -annotate +0+34 'Livraison partout au Maroc - Paiement a la livraison' -colorspace sRGB -type TrueColor -quality 92 assets/nc/cote-fb.jpg
-          ls -lh assets/nc/cote-fb.jpg
+          pip install -q pillow requests
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
+          python3 - <<'PY'
+          import requests
+          from PIL import Image,ImageDraw,ImageFont,ImageFilter
+          open('/tmp/src','wb').write(requests.get('https://wanted-style.pages.dev/api/media/med-afe2374ce0d874bbf6e2',timeout=60).content)
+          src=Image.open('/tmp/src').convert('RGB');print(src.size,src.mode)
+          photo=src.crop((35,460,793,1360));photo.thumbnail((760,980),Image.LANCZOS);photo=photo.filter(ImageFilter.UnsharpMask(2,80,3))
+          out=Image.new('RGB',(1200,1500),'white');d=ImageDraw.Draw(out);F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          def T(y,s,size,color):
+              f=ImageFont.truetype(F,size);d.text(((1200-d.textlength(s,font=f))/2,y),s,font=f,fill=color)
+          T(45,'WANTED',104,(17,17,17));d.ellipse((945,95,985,135),fill=(225,6,0));T(165,'S T Y L E',54,(17,17,17));T(235,'NOUVELLE COLLECTION',44,(225,6,0))
+          out.paste(photo,((1200-photo.width)//2,310));d.rectangle((0,1320,1200,1500),fill=(17,17,17));T(1345,'119 DH - Pointures 40-44',62,'white');T(1430,'Livraison partout au Maroc - Paiement a la livraison',34,'white')
+          out.save('assets/nc/cote-fb.jpg',quality=92)
+          PY
       - name: Commit poster
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
+          git pull --rebase
           git add assets/nc/cote-fb.jpg
-          git diff --cached --quiet || git commit -m 'Affiche Facebook pro couleur sabots coteles logo'
+          git diff --cached --quiet || git commit -m 'Affiche Facebook pro logo couleur PIL'
           git push
