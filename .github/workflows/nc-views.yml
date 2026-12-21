@@ -10,42 +10,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate 5 separate single-colour HD views per new product
+      - name: Generate 5 separate single-colour HD colour views
         run: |
-          set -e
-          command -v convert >/dev/null || sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
-          mkdir -p assets/nc /tmp/src
-          B=https://wanted-style.pages.dev/api/media
-          curl -sL $B/med-10ac54028191cac8f987 -o /tmp/src/pantoufles.jpg
-          curl -sL $B/med-02c26dfd1bfb6c5e4bd3 -o /tmp/src/ours.jpg
-          curl -sL $B/med-6884e4def62cf5bc7c9c -o /tmp/src/ca6259.jpg
-          curl -sL $B/med-afe2374ce0d874bbf6e2 -o /tmp/src/cote.jpg
-          crop(){ convert /tmp/src/$1.jpg -crop $3 +repage -filter Lanczos -resize '1100x1100' -background '#f4f1ec' -gravity center -extent 1200x1200 -sharpen 0x1.2 -quality 92 assets/nc/$1-$2.jpg; }
-          crop pantoufles 1 360x400+20+1290
-          crop pantoufles 2 400x450+0+1265
-          crop pantoufles 3 303x450+400+1265
-          crop pantoufles 4 566x429+0+1715
-          crop pantoufles 5 410x429+566+1715
-          crop ours 1 448x410+20+1285
-          crop ours 2 488x450+0+1265
-          crop ours 3 488x450+488+1265
-          crop ours 4 488x429+0+1715
-          crop ours 5 488x429+488+1715
-          crop ca6259 1 244x700+10+1420
-          crop ca6259 2 264x750+0+1394
-          crop ca6259 3 224x750+264+1394
-          crop ca6259 4 224x750+488+1394
-          crop ca6259 5 264x750+712+1394
-          crop cote 1 758x214+35+460
-          crop cote 2 758x214+35+674
-          crop cote 3 758x214+35+888
-          crop cote 4 758x214+35+1102
-          crop cote 5 758x230+35+1302
+          pip install -q pillow requests
+          python3 - <<'PY'
+          import requests,os
+          from PIL import Image,ImageFilter
+          os.makedirs('assets/nc',exist_ok=True)
+          B='https://wanted-style.pages.dev/api/media/'
+          S={'pantoufles':'med-10ac54028191cac8f987','ours':'med-02c26dfd1bfb6c5e4bd3','ca6259':'med-6884e4def62cf5bc7c9c','cote':'med-afe2374ce0d874bbf6e2'}
+          C={'pantoufles':[(20,1290,380,1690),(0,1265,400,1715),(400,1265,703,1715),(0,1715,566,2144),(566,1715,976,2144)],'ours':[(20,1285,468,1695),(0,1265,488,1715),(488,1265,976,1715),(0,1715,488,2144),(488,1715,976,2144)],'ca6259':[(10,1420,254,2120),(0,1394,264,2144),(264,1394,488,2144),(488,1394,712,2144),(712,1394,976,2144)],'cote':[(35,460,793,853),(35,830,793,1220),(35,1200,793,1532),(200,520,793,853),(200,1240,793,1532)]}
+          for k,mid in S.items():
+              open('/tmp/'+k,'wb').write(requests.get(B+mid,timeout=60).content)
+              im=Image.open('/tmp/'+k).convert('RGB');print(k,im.size)
+              for i,box in enumerate(C[k],1):
+                  p=im.crop(box);p.thumbnail((1100,1100),Image.LANCZOS)
+                  if max(p.size)<1100:
+                      s=1100/max(p.size);p=p.resize((round(p.width*s),round(p.height*s)),Image.LANCZOS)
+                  out=Image.new('RGB',(1200,1200),(244,241,236));out.paste(p,((1200-p.width)//2,(1200-p.height)//2))
+                  out.filter(ImageFilter.UnsharpMask(2,80,3)).save(f'assets/nc/{k}-{i}.jpg',quality=92)
+          PY
           ls -lh assets/nc
       - name: Commit views
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
+          git pull --rebase
           git add assets/nc
-          git diff --cached --quiet || git commit -m 'Nouvelle Collection: 5 vues HD une couleur par produit'
+          git diff --cached --quiet || git commit -m 'Photos HD couleur une couleur par vue fond site'
           git push
