@@ -433,3 +433,15 @@ document.addEventListener("click",function(e){
  if(t==="Nouveautés"){setTimeout(function(){mark("Nouveautés")},80)}
 },true);
 })();
+
+/* v8 : Accueil/logo réinitialise à Tous */
+(function(){
+"use strict";
+document.addEventListener("click",function(e){
+ var a=e.target.closest?e.target.closest("a,button"):null;if(!a)return;
+ var t=a.textContent.trim();
+ if(t==="WANTED STYLE"||t==="Accueil"||t==="Home"){
+  setTimeout(function(){document.querySelectorAll("nav.cats button,nav button").forEach(function(b){if(b.textContent.trim()==="Tous")b.click()});window.scrollTo({top:0,behavior:"smooth"})},80);
+ }
+},true);
+})();
