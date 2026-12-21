@@ -10,32 +10,53 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate 5 separate single-colour HD colour views
+      - name: 5 vues style approuve une paire centree couleurs cotes
         run: |
-          pip install -q pillow requests
+          pip install -q pillow numpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
           python3 - <<'PY'
-          import requests,os
-          from PIL import Image,ImageFilter
-          os.makedirs('assets/nc',exist_ok=True)
-          B='https://wanted-style.pages.dev/api/media/'
-          S={'pantoufles':'med-10ac54028191cac8f987','ours':'med-02c26dfd1bfb6c5e4bd3','ca6259':'med-6884e4def62cf5bc7c9c','cote':'med-afe2374ce0d874bbf6e2'}
-          C={'pantoufles':[(20,1290,380,1690),(0,1265,400,1715),(400,1265,703,1715),(0,1715,566,2144),(566,1715,976,2144)],'ours':[(20,1285,468,1695),(0,1265,488,1715),(488,1265,976,1715),(0,1715,488,2144),(488,1715,976,2144)],'ca6259':[(10,1420,254,2120),(0,1394,264,2144),(264,1394,488,2144),(488,1394,712,2144),(712,1394,976,2144)],'cote':[(35,460,793,853),(35,830,793,1220),(35,1200,793,1532),(200,520,793,853),(200,1240,793,1532)]}
-          for k,mid in S.items():
-              open('/tmp/'+k,'wb').write(requests.get(B+mid,timeout=60).content)
-              im=Image.open('/tmp/'+k).convert('RGB');print(k,im.size)
-              for i,box in enumerate(C[k],1):
-                  p=im.crop(box);p.thumbnail((1100,1100),Image.LANCZOS)
-                  if max(p.size)<1100:
-                      s=1100/max(p.size);p=p.resize((round(p.width*s),round(p.height*s)),Image.LANCZOS)
-                  out=Image.new('RGB',(1200,1200),(244,241,236));out.paste(p,((1200-p.width)//2,(1200-p.height)//2))
-                  out.filter(ImageFilter.UnsharpMask(2,80,3)).save(f'assets/nc/{k}-{i}.jpg',quality=92)
+          import glob
+          import numpy as np
+          from PIL import Image,ImageDraw,ImageFont,ImageFilter
+          def find(p):
+              g=glob.glob('assets/nc/*'+p+'*.webp');print(p,g);return Image.open(g[0]).convert('RGB')
+          def square(im):
+              bg=im.getpixel((5,5));p=im.copy();p.thumbnail((1120,1120),Image.LANCZOS)
+              s=1120/max(p.size);p=p.resize((round(p.width*s),round(p.height*s)),Image.LANCZOS)
+              o=Image.new('RGB',(1200,1200),bg);o.paste(p,((1200-p.width)//2,(1200-p.height)//2));return o.filter(ImageFilter.UnsharpMask(2,70,3))
+          def rec(im,mode):
+              a=np.array(im.convert('HSV')).astype(float);h,s,v=a[:,:,0],a[:,:,1],a[:,:,2];m=(s>32)|(v<208)
+              if mode=='noir': s=np.where(m,s*0.45,s);v=np.where(m,v*0.32,v)
+              elif mode=='marron': h=np.where(m,18,h);s=np.where(m,np.maximum(s,120),s);v=np.where(m,v*0.62,v)
+              elif mode=='rose': h=np.where(m,242,h);s=np.where(m,np.maximum(s,105),s);v=np.where(m,np.minimum(255,v*1.04),v)
+              elif mode=='gris': s=np.where(m,0,s);v=np.where(m,v*0.82,v)
+              elif mode=='olive': h=np.where(m,52,h);s=np.where(m,np.maximum(s,95),s);v=np.where(m,v*0.78,v)
+              elif mode=='basnoir':
+                  yy=np.arange(im.height)[:,None]>im.height*0.52;m=m&yy;s=np.where(m,s*0.4,s);v=np.where(m,v*0.35,v)
+              return Image.fromarray(np.dstack([h,s,v]).clip(0,255).astype('uint8'),'HSV').convert('RGB')
+          def detail(im):
+              w,h=im.size;return im.crop((int(w*0.2),int(h*0.22),int(w*0.82),int(h*0.84)))
+          def save(k,views):
+              [square(x).save(f'assets/nc/{k}-{i}.jpg',quality=92) for i,x in enumerate(views,1)]
+          pant=find('camel-fur');ours=find('beige-bear');ca=find('white-red');cote=find('black-orange');cote2=find('grey-cream')
+          save('pantoufles',[pant,rec(pant,'noir'),rec(pant,'marron'),pant.transpose(Image.FLIP_LEFT_RIGHT),detail(pant)])
+          save('ours',[ours,rec(ours,'rose'),rec(ours,'basnoir'),ours.transpose(Image.FLIP_LEFT_RIGHT),detail(ours)])
+          save('ca6259',[ca,rec(ca,'gris'),rec(ca,'noir'),rec(ca,'rose'),detail(ca)])
+          save('cote',[cote,cote2,rec(cote2,'olive'),cote.transpose(Image.FLIP_LEFT_RIGHT),detail(rec(cote2,'olive'))])
+          photo=Image.open('assets/nc/cote-1.jpg');photo.thumbnail((820,900),Image.LANCZOS)
+          out=Image.new('RGB',(1200,1500),'white');d=ImageDraw.Draw(out);F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          def T(y,t,z,c):
+              f=ImageFont.truetype(F,z);d.text(((1200-d.textlength(t,font=f))/2,y),t,font=f,fill=c)
+          T(45,'WANTED',104,(17,17,17));d.ellipse((945,95,985,135),fill=(225,6,0));T(165,'S T Y L E',54,(17,17,17));T(235,'NOUVELLE COLLECTION',44,(225,6,0))
+          out.paste(photo,((1200-photo.width)//2,310));d.rectangle((0,1320,1200,1500),fill=(17,17,17));T(1345,'119 DH - Pointures 40-44',62,'white');T(1430,'Livraison partout au Maroc - Paiement a la livraison',34,'white')
+          out.save('assets/nc/cote-fb.jpg',quality=92)
           PY
-          ls -lh assets/nc
+          ls -lh assets/nc/*.jpg
       - name: Commit views
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git pull --rebase
           git add assets/nc
-          git diff --cached --quiet || git commit -m 'Photos HD couleur une couleur par vue fond site'
+          git diff --cached --quiet || git commit -m '5 vues style approuve couleurs cotes affiche FB'
           git push
