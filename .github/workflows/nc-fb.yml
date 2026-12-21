@@ -1,0 +1,36 @@
+name: nc-fb
+on:
+  push:
+    paths: ['.github/workflows/nc-fb.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  poster:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make professional Facebook poster with logo
+        run: |
+          set -e
+          command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick fonts-dejavu-core)
+          F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          convert assets/nc/cote-1.jpg -resize 980x980 /tmp/photo.jpg
+          convert -size 1200x1500 xc:white /tmp/base.jpg
+          convert /tmp/base.jpg /tmp/photo.jpg -geometry +110+300 -composite \
+            -fill '#111111' -draw 'rectangle 0,1320 1200,1500' \
+            -fill '#E10600' -draw 'circle 1015,118 1040,118' \
+            -font $F -fill '#111111' -pointsize 104 -gravity North -annotate +0+52 'WANTED' \
+            -font $F -fill '#111111' -pointsize 54 -gravity North -annotate +0+172 'S T Y L E' \
+            -font $F -fill '#E10600' -pointsize 44 -gravity North -annotate +0+242 'NOUVELLE COLLECTION' \
+            -font $F -fill white -pointsize 64 -gravity South -annotate +0+92 '119 DH  -  Pointures 40-44' \
+            -font $F -fill white -pointsize 36 -gravity South -annotate +0+34 'Livraison partout au Maroc - Paiement a la livraison' \
+            -quality 90 assets/nc/cote-fb.jpg
+          ls -lh assets/nc/cote-fb.jpg
+      - name: Commit poster
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add assets/nc/cote-fb.jpg
+          git diff --cached --quiet || git commit -m 'Affiche Facebook pro sabots coteles avec logo'
+          git push
