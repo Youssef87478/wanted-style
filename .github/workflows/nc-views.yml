@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate 5 separate views per new product
+      - name: Generate 5 separate single-colour HD views per new product
         run: |
           set -e
           command -v convert >/dev/null || sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
@@ -20,32 +20,32 @@ jobs:
           curl -sL $B/med-02c26dfd1bfb6c5e4bd3 -o /tmp/src/ours.jpg
           curl -sL $B/med-6884e4def62cf5bc7c9c -o /tmp/src/ca6259.jpg
           curl -sL $B/med-afe2374ce0d874bbf6e2 -o /tmp/src/cote.jpg
-          crop(){ convert /tmp/src/$1.jpg -crop $3 +repage -filter Lanczos -resize '1200x' -sharpen 0x1.2 -quality 92 assets/nc/$1-$2.jpg; }
-          crop pantoufles 1 976x943+0+322
+          crop(){ convert /tmp/src/$1.jpg -crop $3 +repage -filter Lanczos -resize '1100x1100' -background '#f4f1ec' -gravity center -extent 1200x1200 -sharpen 0x1.2 -quality 92 assets/nc/$1-$2.jpg; }
+          crop pantoufles 1 360x400+20+1290
           crop pantoufles 2 400x450+0+1265
           crop pantoufles 3 303x450+400+1265
           crop pantoufles 4 566x429+0+1715
           crop pantoufles 5 410x429+566+1715
-          crop ours 1 976x360+0+540
+          crop ours 1 448x410+20+1285
           crop ours 2 488x450+0+1265
           crop ours 3 488x450+488+1265
           crop ours 4 488x429+0+1715
           crop ours 5 488x429+488+1715
-          crop ca6259 1 976x1051+0+343
+          crop ca6259 1 244x700+10+1420
           crop ca6259 2 264x750+0+1394
           crop ca6259 3 224x750+264+1394
           crop ca6259 4 224x750+488+1394
           crop ca6259 5 264x750+712+1394
-          crop cote 1 758x1072+35+460
-          crop cote 2 758x287+35+520
-          crop cote 3 758x305+35+788
-          crop cote 4 758x448+35+1075
-          crop cote 5 704x448+124+1075
+          crop cote 1 758x214+35+460
+          crop cote 2 758x214+35+674
+          crop cote 3 758x214+35+888
+          crop cote 4 758x214+35+1102
+          crop cote 5 758x230+35+1302
           ls -lh assets/nc
       - name: Commit views
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add assets/nc
-          git diff --cached --quiet || git commit -m 'Nouvelle Collection: 5 vues separees par produit (20 images)'
+          git diff --cached --quiet || git commit -m 'Nouvelle Collection: 5 vues HD une couleur par produit'
           git push
