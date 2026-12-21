@@ -445,3 +445,28 @@ document.addEventListener("click",function(e){
  }
 },true);
 })();
+
+/* v9 : pastilles couleurs, un produit une couleur par photo */
+(function(){
+"use strict";
+var C={cote:[["Noir / Orange","#111111",1],["Gris / Crème","#6b7280",2],["Olive","#5b6236",3]],pantoufles:[["Camel","#c69a6d",1],["Noir","#111111",2],["Marron","#6b4226",3]],ours:[["Beige","#e8dcc3",1],["Rose","#f4a7b9",2],["Beige / Noir","#111111",3]],ca6259:[["Blanc / Rouge","#dc2626",1],["Gris","#6b7280",2],["Noir","#111111",3],["Rose","#f4a7b9",4]]};
+function add(){
+ var wrap=document.querySelector(".ws-gal-wrap");if(!wrap||wrap.querySelector(".ws-swatches"))return;
+ var s=wrap.dataset.slug;if(!C[s])return;
+ var track=wrap.querySelector(".ws-gal-track");if(!track)return;
+ var row=document.createElement("div");row.className="ws-swatches";row.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 2px 2px;background:#fff";
+ var lab=document.createElement("span");lab.textContent="Couleur :";lab.style.cssText="font:700 13px system-ui";row.appendChild(lab);
+ C[s].forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Couleur "+c[0]);
+  b.style.cssText="display:inline-flex;align-items:center;gap:7px;border:1px solid #ddd;background:#fff;border-radius:999px;padding:6px 11px;font:600 12px system-ui;cursor:pointer";
+  var d=document.createElement("span");d.style.cssText="width:18px;height:18px;border-radius:50%;border:1px solid #ccc;background:"+c[1];
+  b.appendChild(d);b.appendChild(document.createTextNode(c[0]));
+  b.onclick=function(){track.scrollTo({left:c[2]*track.clientWidth,behavior:"smooth"});row.querySelectorAll("button").forEach(function(x){x.style.borderColor="#ddd"});b.style.borderColor="#b91c1c"};
+  row.appendChild(b);
+ });
+ wrap.appendChild(row);
+}
+add();
+var n=0;var iv=setInterval(function(){add();if(++n>160)clearInterval(iv)},500);
+if(window.MutationObserver){var tm=null;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(add,120)}).observe(document.body,{childList:true,subtree:true})}
+})();
