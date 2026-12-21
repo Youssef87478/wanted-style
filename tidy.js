@@ -418,3 +418,18 @@ build();
 var n=0;var iv=setInterval(function(){build();if(++n>160)clearInterval(iv)},500);
 if(window.MutationObserver){var tm=null;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(build,120)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["src","style","class"]})}
 })();
+
+/* v7 : barre catégories Tous/Nouveautés/Femme/Homme/Enfants/Accueil synchronisée */
+(function(){
+"use strict";
+function catSelect(){var sel=null;document.querySelectorAll("select").forEach(function(x){for(var i=0;i<x.options.length;i++){if(x.options[i].value==="nouvelle-collection")sel=x}});return sel}
+function setCat(v){var sel=catSelect();if(!sel)return;sel.value=v;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}))}
+function mark(t){document.querySelectorAll("nav.cats button,nav button").forEach(function(b){b.classList.toggle("on",b.textContent.trim()===t)})}
+document.addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+ var t=b.textContent.trim();
+ if(["Tous","Femme","Homme","Enfants"].indexOf(t)>-1){var sel=catSelect();if(sel&&sel.value==="nouvelle-collection")setCat(sel.options[0].value);setTimeout(function(){mark(t)},60)}
+ if(t==="Accueil"||t==="Home"){var s2=catSelect();if(s2&&s2.value==="nouvelle-collection")setCat(s2.options[0].value);setTimeout(function(){mark("Tous");window.scrollTo({top:0,behavior:"smooth"})},60)}
+ if(t==="Nouveautés"){setTimeout(function(){mark("Nouveautés")},80)}
+},true);
+})();
