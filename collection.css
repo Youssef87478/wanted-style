@@ -41,7 +41,7 @@ body{background:#fff!important;color:var(--ws-black)}
 #wsFilters select{background:#fff!important;border:1px solid #d8d8d8!important;border-radius:4px!important;color:var(--ws-black)!important;min-height:40px!important}
 .ws-f-clear{background:var(--ws-black)!important;color:#fff!important;border-radius:4px!important}
 #produits .card .ph{height:270px!important;aspect-ratio:auto!important}
-#produits .card .ph img{object-fit:cover!important}
+#produits .card .ph img{object-fit:contain!important}
 @media(max-width:640px){#produits .card .ph{height:190px!important}}
 
 main h1{width:min(1216px,calc(100% - 64px))!important;margin:30px auto 6px!important;text-align:left!important;font-size:clamp(26px,3vw,38px)!important;line-height:1.15!important}
@@ -112,7 +112,7 @@ main h1::before{font-size:27px}
 #produits .products{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 12px!important}
 #produits .card{border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;min-width:0!important;overflow:visible!important}
 #produits .card .ph{position:relative!important;height:auto!important;aspect-ratio:1/1!important;border-radius:12px!important;background:#f7f5f2!important;overflow:hidden!important}
-#produits .card .ph img{width:100%!important;height:100%!important;object-fit:cover!important}
+#produits .card .ph img{width:100%!important;height:100%!important;object-fit:contain!important}
 #produits .card .badge{top:8px!important;left:8px!important;background:#111!important;color:#fff!important;border-radius:999px!important;font-size:10px!important;padding:4px 8px!important}
 #produits .products .card:nth-child(-n+6) .ph::after{content:"Nouveaut\00e9s";position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.94);color:#111;font-size:10px;font-weight:750;padding:4px 8px;border-radius:999px;z-index:2}
 #produits .card .body,#produits .card-body{position:relative!important;padding:10px 50px 0 2px!important}
@@ -130,7 +130,7 @@ main h1{margin:0!important;width:100%!important}
 #catTiles{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;margin:12px -16px 6px!important;padding:2px 16px 10px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #catTiles::-webkit-scrollbar{display:none}
 #catTiles .tile{flex:0 0 118px!important;height:98px!important;position:relative!important;border-radius:14px!important;overflow:hidden!important;padding:0!important;border:1px solid #ececec!important;background:#f6f1ea!important;text-align:left!important;opacity:1!important;transform:none!important}
-#catTiles .tile img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#catTiles .tile img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important}
 #catTiles .tile>*:not(img){position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:1!important;display:block!important;background:rgba(255,255,255,.92)!important;padding:6px 9px!important;font-size:12px!important;font-weight:750!important;color:#111!important}
 #produits .toolbar .m-filters{display:flex!important;gap:8px!important;flex:1 1 100%!important;width:100%!important}
 #produits .toolbar .m-filters label{flex:1 1 0!important;min-width:0!important;font-size:10px!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.05em;color:#666}
@@ -149,7 +149,7 @@ main h1::before{letter-spacing:-.035em}
 #catTiles::-webkit-scrollbar{display:none}
 #catTiles .tile{flex:1 0 150px!important;height:118px!important;position:relative!important;border-radius:20px!important;overflow:hidden!important;padding:0!important;border:1px solid var(--ws-line)!important;background:var(--ws-cream)!important;box-shadow:0 10px 28px rgba(18,18,18,.07);transition:transform .25s ease,box-shadow .25s ease}
 #catTiles .tile:hover{transform:translateY(-3px);box-shadow:var(--ws-shadow)}
-#catTiles .tile img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#catTiles .tile img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important}
 #catTiles .tile>*:not(img){position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:1!important;display:block!important;background:linear-gradient(transparent,rgba(255,255,255,.96) 42%)!important;padding:18px 12px 10px!important;font-size:13px!important;font-weight:800!important;color:var(--ws-ink)!important;text-align:left!important}
 #produits .toolbar{background:rgba(255,255,255,.88)!important;border:1px solid var(--ws-line)!important;border-radius:22px!important;padding:14px!important;box-shadow:0 12px 34px rgba(18,18,18,.06)!important}
 #produits .toolbar .search input{border-radius:999px!important;border:1px solid var(--ws-line)!important;background:#f7f5f1!important;min-height:50px}
@@ -175,7 +175,7 @@ main h1::before{letter-spacing:-.035em}
 dialog#productModal{border:0!important;border-radius:30px!important;padding:0!important;box-shadow:0 34px 90px rgba(0,0,0,.34)!important;overflow:hidden}
 dialog#productModal::backdrop{background:rgba(10,10,10,.62)!important;backdrop-filter:blur(8px)}
 #productModal .gal-main{background:var(--ws-cream)!important;border-radius:26px!important;overflow:hidden!important}
-#productModal .gal-main img{object-fit:cover!important}
+#productModal .gal-main img{object-fit:contain!important}
 #productModal button{border-radius:999px!important;font-weight:800}
 #productModal .v112-cmd,#productModal .v113-cmd{background:var(--ws-red)!important;color:#fff!important;border:0!important;min-height:54px;font-size:16px!important;box-shadow:0 16px 34px rgba(225,6,0,.26)}
 #productModal input,#productModal select,#productModal textarea{border-radius:14px!important;border:1px solid var(--ws-line)!important;min-height:48px;font-size:16px!important}
