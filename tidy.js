@@ -240,3 +240,34 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 var n=0;var iv=setInterval(function(){run();if(++n>20)clearInterval(iv)},700);
 if(window.MutationObserver){var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,250)}).observe(document.body,{childList:true,subtree:true})}
 })();
+
+/* correctif v2 : hauteur des cartes recadrées + clic Nouveautés/bannière prioritaire */
+(function(){
+"use strict";
+var IDS=["med-10ac54028191cac8f987","med-02c26dfd1bfb6c5e4bd3","med-6884e4def62cf5bc7c9c","med-afe2374ce0d874bbf6e2"];
+function fix(){
+ document.querySelectorAll("article img").forEach(function(img){
+  var src=img.currentSrc||img.src||"";
+  if(!IDS.some(function(id){return src.indexOf(id)>-1}))return;
+  var par=img.parentElement;
+  if(par){par.style.aspectRatio="1/1";par.style.width="100%";par.style.overflow="hidden";if(getComputedStyle(par).position==="static")par.style.position="relative"}
+ });
+}
+function go(){
+ var sel=null;
+ document.querySelectorAll("select").forEach(function(s){for(var i=0;i<s.options.length;i++){if(s.options[i].value==="nouvelle-collection")sel=s}});
+ if(sel){sel.value="nouvelle-collection";sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}))}
+ setTimeout(function(){var g=document.getElementById("catGrid")||document.querySelector("article");if(g)g.scrollIntoView({behavior:"smooth",block:"start"})},100);
+}
+document.addEventListener("click",function(e){
+ var el=e.target.closest?e.target.closest("button,a,div,p,span"):null;
+ if(!el)return;
+ var t=(el.textContent||"").trim();
+ var isBtn=(el.tagName==="BUTTON"||el.tagName==="A")&&t==="Nouveautés";
+ var isBanner=!el.closest("article")&&!el.closest("#productModal")&&t.length<140&&/NOUVELLE COLLECTION/.test(t)&&el.children.length===0;
+ if(isBtn||isBanner){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();go()}
+},true);
+fix();
+var n=0;var iv=setInterval(function(){fix();if(++n>30)clearInterval(iv)},600);
+if(window.MutationObserver){var tm=null;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(fix,200)}).observe(document.body,{childList:true,subtree:true})}
+})();
