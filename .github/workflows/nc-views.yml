@@ -1,0 +1,51 @@
+name: nc-views
+on:
+  push:
+    paths: ['.github/workflows/nc-views.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  views:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate 5 separate views per new product
+        run: |
+          set -e
+          command -v convert >/dev/null || sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          mkdir -p assets/nc /tmp/src
+          B=https://wanted-style.pages.dev/api/media
+          curl -sL $B/med-10ac54028191cac8f987 -o /tmp/src/pantoufles.jpg
+          curl -sL $B/med-02c26dfd1bfb6c5e4bd3 -o /tmp/src/ours.jpg
+          curl -sL $B/med-6884e4def62cf5bc7c9c -o /tmp/src/ca6259.jpg
+          curl -sL $B/med-afe2374ce0d874bbf6e2 -o /tmp/src/cote.jpg
+          crop(){ convert /tmp/src/$1.jpg -crop $3 +repage -resize '900x900>' -quality 88 assets/nc/$1-$2.jpg; }
+          crop pantoufles 1 976x943+0+322
+          crop pantoufles 2 400x450+0+1265
+          crop pantoufles 3 303x450+400+1265
+          crop pantoufles 4 566x429+0+1715
+          crop pantoufles 5 410x429+566+1715
+          crop ours 1 976x836+0+429
+          crop ours 2 488x450+0+1265
+          crop ours 3 488x450+488+1265
+          crop ours 4 488x429+0+1715
+          crop ours 5 488x429+488+1715
+          crop ca6259 1 976x1051+0+343
+          crop ca6259 2 264x750+0+1394
+          crop ca6259 3 224x750+264+1394
+          crop ca6259 4 224x750+488+1394
+          crop ca6259 5 264x750+712+1394
+          crop cote 1 828x1048+0+484
+          crop cote 2 828x287+0+520
+          crop cote 3 828x305+0+788
+          crop cote 4 828x448+0+1075
+          crop cote 5 704x448+124+1075
+          ls -lh assets/nc
+      - name: Commit views
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add assets/nc
+          git diff --cached --quiet || git commit -m 'Nouvelle Collection: 5 vues separees par produit (20 images)'
+          git push
